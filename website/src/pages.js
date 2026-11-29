@@ -45,6 +45,29 @@ function interestForm(name, id) {
   </form>`;
 }
 
+// ---------- Live course pages (courses other than Claude) ----------
+function coursePage(c, mods) {
+  const minutes = mods.reduce(function (t, m) { return t + (m.minutes || 0); }, 0);
+  const list = mods.map(function (m) {
+    return `<li><a href="../modules/${m.id.toLowerCase()}.html"><span class="mid">${m.id}</span><span class="mtitle">${esc(m.title)}</span><span class="mmin">${m.minutes} min</span></a></li>`;
+  }).join('');
+  return pageHead(c.tool + ' · ' + mods.length + ' modules · ' + hours(minutes), c.name, esc(c.summary)) + `
+<section class="band" style="padding-top:1rem"><div class="wrap two-col">
+  <div>
+    <p class="prose"><strong>Who it's for:</strong> ${esc(c.who)}</p>
+    <p class="prose">${esc(c.why)}</p>
+    <h2 class="h3" style="margin-top:1.5rem">By the end, learners can</h2>
+    <ul class="ticks">${c.learn.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('')}</ul>
+    <p class="prose" style="margin-top:1.5rem">Included in the <a href="../pricing.html#full-suite">full suite</a>, with the Claude course and every new course as it opens.</p>
+    <div class="actions"><a class="btn btn-primary" href="../pricing.html#full-suite">Get it in the full suite: US$60 per learner, per year</a></div>
+  </div>
+  <div>
+    <h2 class="h3">Modules in this course</h2>
+    <ol class="mod-list">${list}</ol>
+  </div>
+</div></section>`;
+}
+
 // ---------- Coming-soon course pages ----------
 function comingSoon(c) {
   const mods = c.modules.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('');
@@ -118,7 +141,7 @@ function landing(key) {
 }
 
 // ---------- Courses ----------
-function courses(modules) {
+function courses(modules, all) {
   const paths = pathwayStats(modules);
   const map = paths.map(function (p) {
     const items = modules.filter(function (m) { return m.level === p.level; }).map(function (m) {
@@ -134,7 +157,7 @@ function courses(modules) {
     return `<tr><th scope="row"><a href="pathways/${p.slug}.html">${esc(p.level)}</a></th><td>${esc(OUTCOMES[p.level].who)}</td><td class="num">${p.count}</td><td class="num">${hours(p.minutes)}</td></tr>`;
   }).join('');
   return pageHead('Courses', 'Courses for everyone who uses AI at work',
-    'Start with our Claude course today. Courses that work with any AI tool are on the way: tell us which ones you want and we\'ll let you know when they open.') + `
+    'Our Claude course and AI at Work Essentials, which works with any AI tool, are available now. More courses are on the way: tell us which ones you want and we\'ll let you know when they open.') + `
 <section class="band" style="padding-top:1rem" aria-labelledby="all-h"><div class="wrap">
   <h2 id="all-h" class="visually-hidden">All courses</h2>
   ${courseGrid('')}
@@ -159,6 +182,19 @@ function courses(modules) {
     <tbody>${rows}</tbody>
   </table></div>
 </div></section>
+${COURSES.filter(function (c) { return c.live && c.level; }).map(function (c) {
+    const mods = (all || []).filter(function (m) { return m.level === c.level; });
+    const minutes = mods.reduce(function (t, m) { return t + (m.minutes || 0); }, 0);
+    return `<section class="band alt" id="${c.slug}" aria-labelledby="${c.slug}-h"><div class="wrap">
+  <div class="section-head">
+    <p class="eyebrow">Available now · ${esc(c.tool)}</p>
+    <h2 id="${c.slug}-h">${esc(c.name)}: ${mods.length} modules</h2>
+    <p>${esc(c.summary)} About ${hours(minutes)} in all, and included in the full suite.</p>
+  </div>
+  <ol class="mod-list">${mods.map(function (m) { return `<li><a href="modules/${m.id.toLowerCase()}.html"><span class="mid">${m.id}</span><span class="mtitle">${esc(m.title)}</span><span class="mmin">${m.minutes} min</span></a></li>`; }).join('')}</ol>
+  <p><a href="courses/${c.slug}.html">More about ${esc(c.name)}</a></p>
+</div></section>`;
+  }).join('\n')}
 <section class="band"><div class="wrap"><div class="cta">
   <div><h2>Not sure where to start?</h2><p>Try F3, Your first prompts, free. No sign-up needed.</p></div>
   <a class="btn btn-primary" href="try-f3.html">Try a module free</a>
@@ -191,10 +227,13 @@ function modulePage(m, listing, next) {
   const btn = free
     ? '<a class="btn btn-primary" href="../try-f3.html">Try this module free</a>'
     : '<a class="btn btn-primary" href="../pricing.html' + (m.level === 'Foundations' ? '#foundations' : '#full-suite') + '">Get this module</a>';
-  const slug = m.level.toLowerCase();
+  const course = COURSES.find(function (c) { return c.level && c.level === m.level; });
+  const partOf = course
+    ? `Part of the <a href="../courses/${course.slug}.html">${esc(course.name)}</a> course.`
+    : `Part of the <a href="../pathways/${m.level.toLowerCase()}.html">${esc(m.level)} pathway</a>.`;
   const nextLine = next
     ? `Next module: <a href="${next.id.toLowerCase()}.html">${next.id}, ${esc(next.title)}</a>.`
-    : 'This is the last module in the pathway.';
+    : 'This is the last module in the ' + (course ? 'course.' : 'pathway.');
   return pageHead(m.level + ' · ' + m.id + ' · ' + m.minutes + ' minutes', m.title, esc(listing.summary)) + `
 <section class="band" style="padding-top:1rem"><div class="wrap two-col">
   <div>
@@ -205,7 +244,7 @@ function modulePage(m, listing, next) {
   <div class="note-card">
     <h2 class="h3">What's inside</h2>
     <p>A workplace story, interactive practice, a short quiz, and a one-page job aid card to keep.</p>
-    <p>Part of the <a href="../pathways/${slug}.html">${esc(m.level)} pathway</a>. ${nextLine}</p>
+    <p>${partOf} ${nextLine}</p>
   </div>
 </div></section>`;
 }
@@ -231,7 +270,9 @@ function tryF3() {
 }
 
 // ---------- Pricing ----------
-function pricing(modules) {
+function pricing(modules, all) {
+  const live = COURSES.filter(function (c) { return c.live && c.level; });
+  const total = (all || modules).length;
   const faq = [
     ['Can I buy for just myself?', 'Yes. Buy one seat and you\'re both the buyer and the learner.'],
     ['Can I add more learners later?', 'Yes. Buy extra seats from your team admin page at any time. They renew on the same date as your other seats.'],
@@ -252,12 +293,12 @@ function pricing(modules) {
     <div class="price featured" id="full-suite">
       <h2 class="h3">Full suite</h2>
       <p class="amount">$60<small>per learner, per year</small></p>
-      <ul><li>All ${modules.length} Claude modules, five pathways</li><li>Every new course as it opens, at no extra cost</li><li>Updates, progress reports and certificates</li></ul>
+      <ul><li>All ${modules.length} Claude modules, five pathways</li>${live.map(function (c) { return '<li>' + esc(c.name) + ' (' + (all || []).filter(function (m) { return m.level === c.level; }).length + ' modules)</li>'; }).join('')}<li>Every new course as it opens, at no extra cost</li><li>Updates, progress reports and certificates</li></ul>
     </div>
     <div class="price" id="scorm">
       <h2 class="h3">Your own LMS (SCORM)</h2>
       <p class="amount">$20,000<small>per year, up to 1,000 staff</small></p>
-      <ul><li>All ${modules.length} modules as SCORM 2004 files</li><li>Updates included</li><li>Larger organisations by quote</li></ul>
+      <ul><li>All ${total} modules as SCORM 2004 files</li><li>Updates included</li><li>Larger organisations by quote</li></ul>
       <a class="btn btn-secondary" href="contact.html">Ask about SCORM</a>
     </div>
   </div>
@@ -314,7 +355,7 @@ function howItWorks() {
 <section class="band alt"><div class="wrap two-col">
   <div>
     <h2 class="h3">For organisations with their own LMS</h2>
-    <p class="prose">The SCORM licence gives you all 34 Claude modules as SCORM 2004 files to upload to your learning management system. Your LMS tracks completion and quiz scores.</p>
+    <p class="prose">The SCORM licence gives you every module in the full suite as SCORM 2004 files to upload to your learning management system. Your LMS tracks completion and quiz scores.</p>
     <p class="prose">When we update a module, you can download the new version from your admin page, with a note on what changed. We release bigger updates about twice a year and tell you in advance.</p>
     <div class="actions"><a class="btn btn-secondary" href="contact.html">Ask about SCORM</a></div>
   </div>
@@ -386,4 +427,4 @@ function legal(title) {
 </div></section>`;
 }
 
-module.exports = { comingSoon, toolkitPage, landing, courses, pathway, modulePage, tryF3, pricing, howItWorks, about, contact, legal, notFound, pageHead, OUTCOMES };
+module.exports = { coursePage, comingSoon, toolkitPage, landing, courses, pathway, modulePage, tryF3, pricing, howItWorks, about, contact, legal, notFound, pageHead, OUTCOMES };

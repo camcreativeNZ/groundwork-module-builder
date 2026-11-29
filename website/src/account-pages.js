@@ -4,6 +4,7 @@
 const { esc } = require('./layout');
 const { pageHead } = require('./pages');
 const { PATHWAYS } = require('./home');
+const { COURSES } = require('./catalogue');
 
 // The parts every account form shares: a message area for errors and a status area for good news.
 function messages(prefix) {
@@ -59,7 +60,9 @@ function reset() {
 
 // My learning: every module, grouped by pathway. account.js marks what is open, started and finished.
 function myLearning(modules) {
-  const groups = PATHWAYS.map(function (p) {
+  // The Claude pathways, then each other live course as one group.
+  const others = COURSES.filter(function (c) { return c.live && c.level; }).map(function (c) { return { level: c.level, slug: c.slug }; });
+  const groups = PATHWAYS.concat(others).map(function (p) {
     const list = modules.filter(function (m) { return m.level === p.level; });
     const items = list.map(function (m) {
       const aid = m.jobAid ? `<a class="ml-aid" href="learn/${m.id}/assets/${esc(m.jobAid)}" hidden>Job aid<span class="visually-hidden"> for ${m.id} (PDF)</span></a>` : '';

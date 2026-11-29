@@ -232,7 +232,7 @@ test('course pages are accessible, links work, and "tell me when it\'s ready" em
   const pages = ['/', '/courses.html', '/pricing.html', '/for-educators.html', '/for-small-business.html',
     '/courses/ai-at-work-essentials.html', '/courses/safe-ai-use.html', '/courses/leading-ai-at-work.html',
     '/courses/ai-for-small-business.html', '/courses/ai-for-educators.html', '/courses/building-with-claude.html',
-    '/courses/ai-rollout-toolkit.html'];
+    '/courses/ai-rollout-toolkit.html', '/modules/w1.html'];
   const page = await newPage();
   const links = new Set();
   for (const p of pages) {

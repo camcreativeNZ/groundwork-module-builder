@@ -103,3 +103,35 @@ L3:
 L4:
   summary: Kenji's firm has just finished a 30-person pilot of Claude, and he has to decide what's next. Learn to judge the return on investment in AI.
   learn: [count the real costs, measure the benefits fairly, make and explain a clear decision]
+
+# AI at Work Essentials (works with any AI tool)
+W1:
+  summary: Joel asks an AI tool to book a team lunch, and it confidently says it's done, though nothing was booked. Learn how AI tools work, which tasks suit them, and what should stay with a person.
+  learn: [explain what AI tools are good at and where they fall short, spot answers that need careful checking, keep decisions about people with a person]
+W2:
+  summary: Lucía uploads a 40-page client contract to a free website she found online. Learn four questions to ask before you use any AI tool for work.
+  learn: [check whether a tool is approved at work, find out where your information goes, choose the right tool for the job]
+W3:
+  summary: Ngozi asks an AI tool to "write something" about a first-aid course and gets a vague, generic announcement. Learn the three parts of a clear request, and watch her invitation become ready to send.
+  learn: [give the tool a clear goal, add the facts and audience it can't guess, "describe the finished result: length, tone and layout"]
+W4:
+  summary: Zara's first job advert is close, but not quite right. Learn how to give feedback that gets a better second draft, and when an example helps.
+  learn: [say what to keep, say what to change, explain why so the next answer is better]
+W5:
+  summary: Kwame's briefing on a four-day week looks polished, but some of its figures and sources don't hold up. Learn four quick checks before you rely on AI output.
+  learn: [check facts and figures, check that sources exist and say what's claimed, spot unfair or one-sided content]
+W6:
+  summary: Yara pastes 200 customer complaints into a free AI account on her phone. Learn what's safe to share, what to check first, and what never goes into an AI tool.
+  learn: ["sort information into OK to share, check your rules, and don't share", use work accounts rather than personal ones, find out what your organisation allows]
+W7:
+  summary: Dev has a long Monday list and a meeting at 11. Learn to use an AI tool to draft, rewrite, summarise and ask questions about a file in minutes.
+  learn: [draft a first version quickly, rewrite for tone and clarity, summarise documents and ask about a file]
+W8:
+  summary: Noor's client report, written with AI, includes a figure nobody can trace. Learn to be open about AI use, own the work you send, and follow your organisation's rules.
+  learn: [decide when and how to say you used AI, take responsibility for what you send, follow your organisation's rules on AI use]
+W9:
+  summary: Kai asks an AI image tool for a library poster in the style of a famous cartoon. Learn to make images that are clear, original and safe to use.
+  learn: [describe the image you want clearly, refine it one change at a time, check images before you use them]
+W10:
+  summary: Marta's AI note-taker emails a private comment to everyone at the meeting, including the client. Learn to use AI meeting tools safely and fairly, before, during and after a meeting.
+  learn: [tell people and give them a choice before you record, pause the tool for personal or confidential topics, check a summary before you share it]

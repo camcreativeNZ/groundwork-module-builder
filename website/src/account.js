@@ -164,7 +164,7 @@
       var notice = $('ml-notice');
       function note(html, warn) { notice.innerHTML = html; notice.className = 'notice' + (warn ? ' warn' : ''); notice.hidden = false; }
       var locked = q.get('locked');
-      if (locked && /^[FPAML]\d{1,2}$/.test(locked)) note(locked + ' isn\'t in your plan. <a href="pricing.html#full-suite">See the full suite</a> to open every module.', true);
+      if (locked && /^[FPAMLW]\d{1,2}$/.test(locked)) note(locked + ' isn\'t in your plan. <a href="pricing.html#full-suite">See the full suite</a> to open every module.', true);
 
       // Link any team invitations sent to this email before the account existed, and show admins their Team page.
       var linked = sb.rpc('link_my_invites').then(function () { return null; }, function () { return null; });

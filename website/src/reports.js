@@ -5,7 +5,7 @@
   var root = document.getElementById('reports');
   if (!GW || !root) return;
   var $ = function (id) { return document.getElementById(id); };
-  var LEVELS = ['Foundations', 'Practitioner', 'Advanced', 'Manager', 'Leader'];
+  var LEVELS = ['Foundations', 'Practitioner', 'Advanced', 'Manager', 'Leader', 'AI at Work Essentials'];
   var data = null;
   var range = { from: '', to: '' };
   var tables = {};         // the figures on screen, ready for the spreadsheet downloads

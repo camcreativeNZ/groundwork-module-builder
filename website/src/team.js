@@ -285,7 +285,7 @@
         info.appendChild(el('strong', {}, p.level));
         info.appendChild(el('span', { class: 'dl-meta' }, ' · ' + plural(p.count, 'module', 'modules') + ' · ' + size(p.size)));
         li.appendChild(info);
-        li.appendChild(dlButton(p.file, 'Download all', p.level + ' pathway', l.active));
+        li.appendChild(dlButton(p.file, 'Download all', p.level + (p.course ? ' course' : ' pathway'), l.active));
         paths.appendChild(li);
       });
 

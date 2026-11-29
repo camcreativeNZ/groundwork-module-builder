@@ -15,6 +15,8 @@ test('Foundations opens only F modules; the full suite opens all; no plan opens 
   assert.equal(planAllows('foundations', 'P1'), false);
   assert.equal(planAllows('full', 'L4'), true);
   assert.equal(planAllows('full', 'P10'), true);
+  assert.equal(planAllows('full', 'W10'), true);
+  assert.equal(planAllows('foundations', 'W1'), false);
   assert.equal(planAllows(null, 'F1'), false);
   assert.equal(planAllows('full', '../etc'), false);
   assert.equal(planAllows('full', ''), false);

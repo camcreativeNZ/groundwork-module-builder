@@ -1,6 +1,7 @@
 'use strict';
 // Every Groundwork course, live or coming soon. The Claude course's modules come from the module files;
-// the others list their planned modules until they are built. Words follow "New courses beyond Claude"
+// the others list their planned modules until they are built. A live course other than Claude has a
+// level (the level in its module files), and its modules then come from the module files too. Words follow "New courses beyond Claude"
 // (approved by Cam, 30 November 2026). Coming-soon courses show no price. Never claim a course makes an
 // organisation "compliant" with any law.
 
@@ -13,7 +14,7 @@ const COURSES = [
     summary: 'Five pathways, from Foundations to Leader, all built around Claude.'
   },
   {
-    slug: 'ai-at-work-essentials', name: 'AI at Work Essentials', tool: 'Any AI tool',
+    slug: 'ai-at-work-essentials', name: 'AI at Work Essentials', tool: 'Any AI tool', live: true, level: 'AI at Work Essentials',
     who: 'Every worker, whatever AI tool they use or have been given.',
     summary: 'The everyday skills to use any AI tool well: clear prompts, checking the output and keeping data safe.',
     why: 'One course for a mixed workplace, where some people use Copilot, some use ChatGPT and some use Gemini.',
@@ -73,7 +74,7 @@ function bySlug(slug) { return COURSES.find(function (c) { return c.slug === slu
 // ---------- Course cards ----------
 // One card per course. Live courses link to their modules; coming-soon courses to their own page.
 function courseCard(c, pre) {
-  const href = c.live ? pre + 'courses.html#claude' : pre + 'courses/' + c.slug + '.html';
+  const href = c.slug === 'claude' ? pre + 'courses.html#claude' : pre + 'courses/' + c.slug + '.html';
   const status = c.live ? '<span class="tag-live">Available now</span>' : '<span class="tag-soon">Coming soon</span>';
   return `<li class="course-card${c.live ? ' live' : ''}">
     <p class="course-tool">${esc(c.tool)}</p>

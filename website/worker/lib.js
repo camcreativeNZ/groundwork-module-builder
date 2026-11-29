@@ -1,8 +1,9 @@
 // Small pure helpers for the website server, kept separate so they can be tested.
 
-// Which modules a plan opens. Foundations opens F1 to F8; the full suite opens everything.
+// Which modules a plan opens. Foundations opens F1 to F8; the full suite opens everything, including
+// AI at Work Essentials (W1 to W10).
 export function planAllows(plan, moduleId) {
-  if (!/^[FPAML]\d{1,2}$/.test(moduleId || '')) return false;
+  if (!/^[FPAMLW]\d{1,2}$/.test(moduleId || '')) return false;
   if (plan === 'full') return true;
   if (plan === 'foundations') return moduleId.charAt(0) === 'F';
   return false;
