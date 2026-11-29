@@ -244,13 +244,24 @@ function emailFrom(env) {
 }
 
 // Several emails in one request (the email service takes up to 100 at a time).
+// Several emails in one request (the email service takes up to 100 at a time). If the service refuses the
+// batch (one bad address refuses them all), each email is tried on its own so the good ones still go.
+// Returns { sent, failed: [{ to, reason }] }.
 async function sendEmails(env, list) {
   const r = await fetch((env.RESEND_API || 'https://api.resend.com/') + 'emails/batch', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify(list.map(function (m) { return Object.assign({ from: emailFrom(env) }, m); }))
   });
-  if (!r.ok) throw new Error('Emails failed: ' + r.status + ' ' + (await r.text()).slice(0, 300));
+  if (r.ok) return { sent: list.length, failed: [] };
+  const why = r.status + ' ' + (await r.text()).slice(0, 300);
+  console.error('Email batch refused: ' + why);
+  if (list.length > 40) return { sent: 0, failed: list.map(function (m) { return { to: m.to, reason: why }; }) };
+  const out = { sent: 0, failed: [] };
+  for (const m of list) {
+    try { await sendEmail(env, m); out.sent++; } catch (e) { out.failed.push({ to: m.to, reason: String(e.message).replace(/^Email failed: /, '') }); }
+  }
+  return out;
 }
 
 // What the Team and Owner pages' server side (team.js, owner.js) is allowed to use.

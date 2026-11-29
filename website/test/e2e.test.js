@@ -459,7 +459,7 @@ test('the owner switches on a SCORM licence and sends an update notice; the cust
   S.state.emailOnlyTo = 'owner@groundwork.example';
   await page.click('#o-send');
   await page.waitForSelector('#on-error:not([hidden])');
-  assert.match(await page.textContent('#on-error'), /Until our domain is set up/);
+  assert.match(await page.textContent('#on-error'), /wouldn't send the notice\. Not sent to scorm\.admin@big\.example\. The email service said: 403/);
   assert.equal(S.state.notices.length, 0);
   assert.equal(await page.isDisabled('#o-send'), false);
   delete S.state.emailOnlyTo;

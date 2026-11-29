@@ -165,7 +165,9 @@ async function invite(ctx, body) {
   let emailed = 0, emailProblem = false;
   for (let i = 0; i < ready.length; i += 100) {
     const batch = ready.slice(i, i + 100).map(function (r) { return inviteEmail(env, r, from, teamName); });
-    try { await t.sendEmails(env, batch); emailed += batch.length; } catch (e) { console.error('Invite emails: ' + e.message); emailProblem = true; }
+    const res = await t.sendEmails(env, batch);
+    emailed += res.sent;
+    if (res.failed.length) { emailProblem = true; console.error('Invite emails not sent: ' + res.failed.length + ', ' + res.failed[0].reason); }
   }
   return json({ invited: ready.length, emailed, emailProblem, skipped: result.problems });
 }

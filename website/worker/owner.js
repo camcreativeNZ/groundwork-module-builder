@@ -130,20 +130,19 @@ async function notify(ctx, b) {
     '',
     'Groundwork AI Training'
   ].join('\n');
-  let emailed = 0, failed = null;
+  let emailed = 0;
+  const failed = [];
   for (let i = 0; i < to.length; i += 100) {
-    try {
-      await t.sendEmails(env, to.slice(i, i + 100).map(function (e) { return { to: e, subject: 'Groundwork AI Training: module updates', text }; }));
-      emailed += Math.min(100, to.length - i);
-    } catch (e) { failed = String(e.message || e); console.error('Update notice: ' + failed); }
+    const res = await t.sendEmails(env, to.slice(i, i + 100).map(function (e) { return { to: e, subject: 'Groundwork AI Training: module updates', text }; }));
+    emailed += res.sent;
+    res.failed.forEach(function (f) { failed.push(f); });
   }
+  if (failed.length) console.error('Update notice not sent to ' + failed.length + ': ' + failed[0].reason);
+  const why = failed.length ? ' Not sent to ' + failed.map(function (f) { return f.to; }).slice(0, 10).join(', ') + '. The email service said: ' + failed[0].reason.slice(0, 300) : '';
   if (!emailed) {
     // Nothing went, so the notice isn't marked as sent and can be tried again.
-    const testOnly = /own email|testing emails|verify a domain|403/i.test(failed || '');
-    return json({ error: testOnly
-      ? 'The email service wouldn\'t send it. Until our domain is set up, it only sends to the address the email account was created with. Try a SCORM licence whose admin uses that address, or send this again once the domain is set up.'
-      : 'The email service wouldn\'t send the notice. It said: ' + String(failed).replace(/^Emails failed: /, '').slice(0, 300) }, 502);
+    return json({ error: 'The email service wouldn\'t send the notice.' + why + (env.EMAIL_FROM && /resend\.dev/.test(env.EMAIL_FROM) ? ' Until our domain is set up, the email service only sends to the address its account was created with.' : '') }, 502);
   }
   await t.db(env, 'notices', 'POST', { release: release.id, sent_to: emailed }, 'return=minimal');
-  return json({ ok: true, emailed, partly: !!failed });
+  return json({ ok: true, emailed, partly: failed.length ? why.trim() : '' });
 }

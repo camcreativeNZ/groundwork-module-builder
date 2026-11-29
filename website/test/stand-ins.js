@@ -157,7 +157,12 @@ function standIns() {
       if (p === '/stripe/pay') return send(200, '<!doctype html><title>Stand-in payment page</title><h1>Stand-in payment page</h1>', 'text/html');
 
       // ----- Email -----
-      if (p === '/resend/emails' && req.method === 'POST') { state.emails.push(json()); return send(200, { id: id('email') }); }
+      if (p === '/resend/emails' && req.method === 'POST') {
+        const m = json();
+        if (state.emailOnlyTo && m.to !== state.emailOnlyTo) return send(403, { statusCode: 403, name: 'validation_error', message: 'You can only send testing emails to your own email address.' });
+        state.emails.push(m);
+        return send(200, { id: id('email') });
+      }
       if (p === '/resend/emails/batch' && req.method === 'POST') {
         const list = json();
         if (!Array.isArray(list) || list.length > 100) return send(422, { message: 'batch of 1 to 100 only' });
