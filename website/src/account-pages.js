@@ -120,8 +120,19 @@ function team() {
 <section class="band" style="padding-top:1rem"><div class="wrap team" id="team" aria-busy="true">
   <div class="notice" id="team-notice" role="status" hidden></div>
 
+  <section class="team-card guide" aria-labelledby="guide-h">
+    <h2 class="h3" id="guide-h">How to use this page</h2>
+    <ol class="steps">
+      <li><strong><a href="#invite-h">Invite your people.</a></strong> Add their work email addresses, or upload a spreadsheet. Each person uses one seat.</li>
+      <li><strong>They create an account.</strong> Each person gets an email with a link. They sign up with the same email address you entered, and their modules open straight away.</li>
+      <li><strong><a href="#glance-h">Follow their progress.</a></strong> See who has started and finished, and download a spreadsheet for your records.</li>
+      <li><strong><a href="#people-h">Check who's on your team.</a></strong> See everyone you have invited, and whether they have joined yet. Search by name or email before you invite someone.</li>
+      <li><strong>Keep the team up to date.</strong> Remove people who leave to free their seat, and <a href="#seats-h">add seats</a> when you need more.</li>
+    </ol>
+  </section>
+
   <section class="team-card" aria-labelledby="glance-h">
-    <h2 class="h3" id="glance-h">At a glance</h2>
+    <h2 class="h3" id="glance-h" tabindex="-1">At a glance</h2>
     <div class="seat-line"><p><strong id="t-seats">–</strong></p><div class="seatbar" aria-hidden="true"><span id="t-seatbar" style="width:0"></span></div></div>
     <ul class="stats">
       ${stat('t-invited', 'Invited, not joined yet')}
@@ -133,8 +144,20 @@ function team() {
   </section>
 
   <section class="team-card" aria-labelledby="people-h">
-    <div class="card-head"><h2 class="h3" id="people-h">People</h2>
+    <div class="card-head"><h2 class="h3" id="people-h" tabindex="-1">Who's on your team</h2>
       <button class="btn btn-secondary btn-sm" type="button" id="t-download">Download progress (spreadsheet)</button></div>
+    <p id="t-count"></p>
+    <div class="filters">
+      <label for="f-search">Find a person<input id="f-search" type="search" autocomplete="off" placeholder="Name or email"></label>
+      <label for="f-show">Show<select id="f-show">
+        <option value="all">Everyone</option>
+        <option value="invited">Invited, not joined yet</option>
+        <option value="joined">Joined</option>
+        <option value="admin">Admins</option>
+      </select></label>
+    </div>
+    <p class="small-note" id="f-result" role="status"></p>
+    <p class="small-note">To remove someone who has left, select <strong>Remove</strong> on their row, then confirm. Their seat is free again straight away. <strong>Make admin</strong> lets someone else manage the team with you.</p>
     ${messages('p')}
     <div class="table-scroll"><table class="data people">
       <caption class="visually-hidden">Everyone on your team, with their progress</caption>
@@ -144,7 +167,12 @@ function team() {
   </section>
 
   <section class="team-card" aria-labelledby="invite-h">
-    <h2 class="h3" id="invite-h">Invite people</h2>
+    <h2 class="h3" id="invite-h" tabindex="-1">Invite people</h2>
+    <ol class="steps steps-sm">
+      <li>Type the email addresses below, or upload a spreadsheet (CSV file).</li>
+      <li>Select <strong>Check the list</strong>. Nothing is sent yet. Anyone already on your team, or already invited, is skipped, so no one gets two invitations.</li>
+      <li>Look over the results that appear, then select <strong>Send invitations</strong>.</li>
+    </ol>
     <form class="form" id="invite-form" novalidate>
       <label for="i-list">Email addresses <span class="opt">(one per line; to add a name, put it after a comma, for example: sam.lee@example.com, Sam Lee)</span>
         <textarea id="i-list" name="list" rows="4" autocomplete="off"></textarea></label>
@@ -152,9 +180,10 @@ function team() {
         <input id="i-file" name="file" type="file" accept=".csv,text/csv"></label>
       ${messages('i')}
       <button class="btn btn-primary" type="submit">Check the list</button>
+      <p class="small-note">Nothing is sent until you confirm in the next step.</p>
     </form>
     <div id="i-preview" class="preview" hidden>
-      <h3 class="h4" id="i-preview-h" tabindex="-1">Check before sending</h3>
+      <h3 class="h4" id="i-preview-h" tabindex="-1">Last step: check the list, then send</h3>
       <p id="i-summary"></p>
       <div class="table-scroll" id="i-problems-wrap" hidden><table class="data">
         <caption>Rows that won't be invited</caption>
@@ -168,8 +197,12 @@ function team() {
   </section>
 
   <section class="team-card" aria-labelledby="seats-h">
-    <h2 class="h3" id="seats-h">Add seats</h2>
+    <h2 class="h3" id="seats-h" tabindex="-1">Add seats</h2>
     <p>Extra seats are added to your current subscription. You pay for the rest of this year now, and all your seats renew together. Seats can be reduced at renewal.</p>
+    <ol class="steps steps-sm">
+      <li>Choose how many seats to add, then select <strong>Check the price</strong>. You aren't charged yet.</li>
+      <li>If the price is right, select <strong>Confirm and pay</strong>. The card on your account is charged and you get a receipt by email.</li>
+    </ol>
     <form class="form inline-form" id="seats-form" novalidate>
       <label for="s-add">Seats to add<input id="s-add" name="add" type="number" min="1" max="498" step="1" value="1" inputmode="numeric"></label>
       <button class="btn btn-secondary" type="submit">Check the price</button>

@@ -95,14 +95,39 @@
     if (s.notStarted.length > 20) list.appendChild(el('li', {}, 'and ' + (s.notStarted.length - 20) + ' more'));
     $('t-nudge').hidden = !s.notStarted.length;
 
-    var body = $('t-people');
-    body.innerHTML = '';
-    data.people.forEach(function (p) { body.appendChild(personRow(p)); });
+    var invited = data.people.filter(function (p) { return p.status === 'invited'; }).length;
+    $('t-count').textContent = plural(data.people.length, 'person is', 'people are') + ' on your team: '
+      + (data.people.length - invited) + ' joined, ' + invited + ' invited but not joined yet.';
+    showPeople();
 
     $('t-name').value = data.team.name;
     var me = data.people.find(function (p) { return p.you; });
     $('t-adminseat').checked = !!(me && me.learner);
   }
+
+  // The team list, narrowed by the search box and the "Show" choice.
+  function showPeople() {
+    if (!data || !data.people) return;
+    var q = $('f-search').value.trim().toLowerCase();
+    var show = $('f-show').value;
+    var list = data.people.filter(function (p) {
+      if (show === 'invited' && p.status !== 'invited') return false;
+      if (show === 'joined' && p.status === 'invited') return false;
+      if (show === 'admin' && p.role !== 'admin') return false;
+      return !q || (p.email + ' ' + p.name).toLowerCase().indexOf(q) >= 0;
+    });
+    var body = $('t-people');
+    body.innerHTML = '';
+    list.forEach(function (p) { body.appendChild(personRow(p)); });
+    if (!list.length) {
+      var tr = el('tr');
+      tr.appendChild(el('td', { colspan: '5' }, q ? 'No one on your team matches "' + q + '". They haven\'t been invited yet.' : 'No one to show.'));
+      body.appendChild(tr);
+    }
+    $('f-result').textContent = list.length === data.people.length ? '' : 'Showing ' + list.length + ' of ' + data.people.length + '.';
+  }
+  $('f-search').addEventListener('input', showPeople);
+  $('f-show').addEventListener('change', showPeople);
 
   function personRow(p) {
     var tr = el('tr');
@@ -294,7 +319,7 @@
     });
     $('i-problems-wrap').hidden = !out.problems;
     var send = $('i-send');
-    send.textContent = 'Invite ' + plural(ready, 'person', 'people');
+    send.textContent = 'Send ' + plural(ready, 'invitation', 'invitations');
     send.disabled = !ready || out.needMore > 0;
     if (out.needMore) $('s-add').value = out.needMore;
     GW.show('ic', 'none');

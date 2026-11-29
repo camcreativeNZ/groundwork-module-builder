@@ -345,6 +345,19 @@ test('team admins invite people, upload a spreadsheet, add seats, remove people 
   assert.equal(member('ana.one@corp.example').name, 'Ana One');
   await page.waitForFunction(function () { return /5 of 5 seats used/.test(document.getElementById('t-seats').textContent); });
 
+  // Who's on the team: counts, search and the "invited, not joined" filter.
+  assert.match(await page.textContent('#t-count'), /5 people are on your team: 1 joined, 4 invited but not joined yet/);
+  await page.fill('#f-search', 'ana');
+  assert.equal(await page.locator('#t-people tr').count(), 1);
+  assert.match(await page.textContent('#f-result'), /Showing 1 of 5/);
+  await page.fill('#f-search', 'nobody@corp.example');
+  assert.match(await page.textContent('#t-people'), /haven't been invited yet/);
+  await page.fill('#f-search', '');
+  await page.selectOption('#f-show', 'invited');
+  assert.equal(await page.locator('#t-people tr').count(), 4);
+  await page.selectOption('#f-show', 'all');
+  await axe(page, 'team list filtered');
+
   // Remove someone (asked once, in the row), and make someone an admin.
   await page.click('#t-people tr:has-text("ana.one@corp.example") button:has-text("Remove")');
   await page.click('#t-people button:has-text("Yes, remove")');
