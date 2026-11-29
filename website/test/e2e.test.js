@@ -455,6 +455,14 @@ test('the owner switches on a SCORM licence and sends an update notice; the cust
   assert.match(await page.textContent('#o-list'), /Big Org.*Active/);
 
   await page.waitForFunction(function () { return /This will go to 1 admin/.test(document.getElementById('o-release').textContent); });
+  // Before the domain is set up, the email service refuses other addresses: a clear message, and it can be tried again.
+  S.state.emailOnlyTo = 'owner@groundwork.example';
+  await page.click('#o-send');
+  await page.waitForSelector('#on-error:not([hidden])');
+  assert.match(await page.textContent('#on-error'), /Until our domain is set up/);
+  assert.equal(S.state.notices.length, 0);
+  assert.equal(await page.isDisabled('#o-send'), false);
+  delete S.state.emailOnlyTo;
   const before = S.state.emails.length;
   await page.click('#o-send');
   await page.waitForSelector('#on-ok:not([hidden])');

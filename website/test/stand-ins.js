@@ -159,6 +159,10 @@ function standIns() {
       if (p === '/resend/emails/batch' && req.method === 'POST') {
         const list = json();
         if (!Array.isArray(list) || list.length > 100) return send(422, { message: 'batch of 1 to 100 only' });
+        // Like Resend before a domain is verified: only the account owner's address can receive email.
+        if (state.emailOnlyTo && list.some(function (m) { return m.to !== state.emailOnlyTo; })) {
+          return send(403, { statusCode: 403, name: 'validation_error', message: 'You can only send testing emails to your own email address (' + state.emailOnlyTo + ').' });
+        }
         list.forEach(function (m) { state.emails.push(m); });
         return send(200, { data: list.map(function () { return { id: id('email') }; }) });
       }

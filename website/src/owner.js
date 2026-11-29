@@ -155,7 +155,7 @@
     b.disabled = true;
     api('/api/owner/notify', {}).then(function (out) {
       if (out.status !== 200) { b.disabled = false; return GW.show('on', 'error', out.error || 'We couldn\'t send the notice. Please try again.'); }
-      release().then(function () { GW.show('on', 'ok', 'Sent to ' + out.emailed + (out.emailed === 1 ? ' admin.' : ' admins.')); });
+      release().then(function () { GW.show('on', 'ok', 'Sent to ' + out.emailed + (out.emailed === 1 ? ' admin.' : ' admins.') + (out.partly ? ' Some emails couldn\'t be sent, so check the email service.' : '')); });
     });
   });
 
