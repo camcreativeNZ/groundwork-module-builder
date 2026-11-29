@@ -79,3 +79,13 @@ test('downloaded job aids are named after their module', async function () {
   assert.match(html, /download="Groundwork-W1-What-AI-is-and-what-it-is-not-AI-task-card-A4\.pdf"/);
   assert.match(html, /download="Groundwork-W1-What-AI-is-and-what-it-is-not-AI-task-card-Letter\.pdf"/);
 });
+
+test('match questions mix up the order of the words, so none sits beside its own line', async function () {
+  const report = await build({ module: path.join(ROOT, 'modules', 'G1', 'module.yaml'), out: path.join(ROOT, 'tests', 'output', 'G1-match') });
+  assert.ok(report.ok);
+  const html = fs.readFileSync(path.join(report.webDir, 'index.html'), 'utf8');
+  const chips = [...html.matchAll(/class="chip"[^>]*data-part="([^"]*)"/g)].map(function (m) { return m[1]; });
+  const lines = [...html.matchAll(/class="slot" data-correct="([^"]*)"/g)].map(function (m) { return m[1]; });
+  assert.deepStrictEqual(chips.slice().sort(), ['List', 'Pilot', 'Score']);
+  lines.forEach(function (answer, i) { assert.notStrictEqual(chips[i], answer, 'word ' + (i + 1) + ' sits beside its own line'); });
+});
