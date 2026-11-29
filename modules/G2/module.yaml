@@ -1,0 +1,196 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: Leading AI at Work (tool-neutral). No product names, logos or screenshots.
+# Adapted from M1 and Safe AI Use S2 with a new story. The team and incidents are fictional.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/8nFziMYDbGQjq1J37peMRr
+
+id: G2
+title: Setting team rules for AI
+level: Leading AI at Work
+version: 1
+minutes: 17
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: agree, label: Agree }
+  - { id: protect, label: Protect }
+  - { id: check, label: Check }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Jamal
+    story: |
+      Jamal leads a customer service team of nine. His organisation has an approved AI tool, but no team rules. In one week he notices:
+
+      - ==Bella pastes full customer complaints, with names and account numbers, into a free AI website==
+      - Kieran refuses to use AI at all, and is falling behind on replies
+      - ==an AI-written reply promised a customer a refund the policy doesn't allow==, and nobody had checked it
+    image:
+      file: assets/jamal-team.svg
+      alt: Three people at desks with different ideas about AI, shown as a tick, a cross and a question mark
+    reflection:
+      question: "What's missing in Jamal's team?"
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **A shared agreement.** Each person is guessing what's allowed, so one takes risks, one holds back, and nobody owns the checking.
+
+        A short team agreement fixes all three: what AI is for, what never goes in, and who checks. In this module you'll write one.
+
+  # ---------- 2. Three parts ----------
+  - template: flip-cards
+    title: Three parts of a team agreement
+    menu_title: The three parts
+    intro: Select each card to see what it means.
+    cards:
+      - { part: agree, back: "what the team uses AI for, which tool, and what it's not for." }
+      - { part: protect, back: "what never goes into an AI tool, even an approved one." }
+      - { part: check, back: "who checks AI-assisted work before it goes out, and who owns the result." }
+    tip: "**Tip:** write it with your team, not for them. People follow rules they helped make."
+
+  # ---------- 3 to 5. Jamal writes the agreement ----------
+  - template: step-builder
+    prompt_label: "Jamal's team agreement so far"
+    reply_label: What happens next week
+    steps:
+      - part: agree
+        menu_title: Agree
+        title: "Agree: what AI is for"
+        content:
+          - At a team meeting, the team agrees where AI helps and where it doesn't.
+          - tip: "**Tip:** name the approved tool and the work account. \"Any AI tool\" isn't a rule."
+        adds: "We use our approved AI tool, signed in with our work accounts, to draft replies to common questions and summarise long email chains. We don't use it to decide refunds or complaints."
+        reply: |
+          Kieran tries it for common questions and catches up. Bella stops using the free website.
+        note: Better, but customer details still go into the approved tool.
+
+      - part: protect
+        menu_title: Protect
+        title: "Protect: what never goes in"
+        content:
+          - The team lists what stays out, using the three groups of information from the Safe AI Use course.
+          - tip: "**Tip:** be specific. \"Be careful with data\" means something different to everyone."
+        adds: "Never paste customer names, account numbers, payment details or health information. Use placeholders like [Customer], and add the real details yourself."
+        reply: |
+          Replies are drafted with placeholders. Nothing private goes into the tool.
+        note: "Safer. But who checks the reply before it's sent?"
+
+      - part: check
+        menu_title: Check
+        title: "Check: who checks, and who owns it"
+        content:
+          - The team agrees who checks what.
+          - tip: "**Tip:** the person who sends it owns it, however it was written."
+        adds: "The person who sends a reply checks it first, especially anything about money, refunds or policy. If unsure, ask Jamal. Report any slip to Jamal the same day."
+        reply: |
+          Kieran spots a wrong refund promise in a draft and fixes it before sending.
+        note: The agreement fits on one page, and the team helped write it.
+        success: One page, three parts, and a team that uses AI the same safe way.
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Draft your team agreement
+    menu_title: Try it
+    intro: Use your own team, or ours.
+    task: "**Our team:** a finance team of six that handles supplier invoices and monthly reports."
+    fields:
+      - part: agree
+        label: "Agree: what will your team use AI for, with which tool, and what is it not for?"
+        placeholder: "We use our approved AI tool, with work accounts, to draft report commentary and tidy emails. We don't use it to approve payments."
+        rows: 3
+      - part: protect
+        label: "Protect: what must never go into an AI tool?"
+        placeholder: Bank details, supplier contracts, staff pay, and anything marked confidential. Use placeholders instead.
+        rows: 2
+      - part: check
+        label: "Check: who checks AI-assisted work, and who owns it?"
+        placeholder: Whoever sends it checks every figure first. Report any slip to the team leader the same day.
+        rows: 2
+    result_label: Your team agreement
+    empty_text: Your agreement will appear here as you type.
+    copy_label: Copy agreement
+    copied_text: "Copied. Paste it into an email or your team's shared notes."
+    checklist:
+      title: Before you share it
+      items:
+        - It names the approved tool and work accounts.
+        - "It says what AI is not for."
+        - It lists what never goes in.
+        - It says who checks and who owns the result.
+        - It says how to report a slip.
+        - The team has had a chance to shape it.
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your team agreement card.
+    questions:
+      - question: Why write the team agreement with your team, not just for them?
+        options:
+          a: "It's quicker"
+          b: People follow rules they helped make, and they know where the risks are
+          c: So nobody is responsible
+        answer: b
+        feedback: Your team knows its own work. Their input makes the rules real.
+
+      - question: "Which is the clearest \"Protect\" rule?"
+        options:
+          a: "\"Be careful with data.\""
+          b: "\"Use common sense.\""
+          c: "\"Never paste customer names, account numbers or payment details. Use placeholders.\""
+        answer: c
+        feedback: Specific rules mean the same thing to everyone.
+
+      - type: match
+        question: Match each rule to its part.
+        choice_word: part
+        choices: [Agree, Protect, Check]
+        lines:
+          - { text: "We use the approved tool to draft replies to common questions.", answer: Agree }
+          - { text: "No health information, ever.", answer: Protect }
+          - { text: "Whoever sends it checks it first.", answer: Check }
+        feedback: A good agreement covers all three parts.
+
+      - question: "An AI-written email from Ola's team gives a customer the wrong date. Who owns the mistake?"
+        options:
+          a: The AI tool
+          b: The person who sent it
+          c: Nobody, because it was AI
+        answer: b
+        feedback: Whoever sends it owns it, however it was written.
+
+      - question: "One team member never uses AI and is falling behind. What's the best first step?"
+        options:
+          a: Tell them they must use it
+          b: "Ask what's holding them back, and show them one task where it helps"
+          c: Leave them to it
+        answer: b
+        feedback: "Start with their worries and one useful task. You'll learn more in G4."
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your team agreement card
+    menu_title: Take away
+    intro: You can now write a team agreement that keeps AI use safe and consistent. Download the card and keep it beside you.
+    table:
+      caption: "Team agreement card: Agree, Protect and Check"
+      columns: [Part, Ask yourself, Example]
+      rows:
+        - part: agree
+          cells: ["What's AI for here, with which tool? What's it not for?", "\"Our approved tool drafts common replies. It doesn't decide refunds.\""]
+        - part: protect
+          cells: ["What must never go in?", "\"No names, account numbers or payment details. Use [Customer].\""]
+        - part: check
+          cells: ["Who checks it, and who owns it?", "\"Whoever sends it checks it. Report slips the same day.\""]
+    job_aid:
+      title: Team agreement card
+      intro: Use these three parts to agree how your team uses AI.
+      footer: "**Review it every few months,** or whenever your tools or rules change."
+    next: "**Next module:** G3 Choosing AI tools, where you'll learn what to ask before you buy."
