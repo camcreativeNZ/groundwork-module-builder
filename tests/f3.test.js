@@ -141,6 +141,20 @@ test('works with no LMS at all (web version)', async function () {
   await page.close();
 });
 
+test('marks the quiz even where form submits are blocked (a sandboxed preview or app viewer)', async function () {
+  const page = await browser.newPage();
+  // A sandboxed frame without "allow-forms" never delivers the submit event, so stop every submit here too.
+  await page.addInitScript(function () {
+    window.addEventListener('submit', function (e) { e.preventDefault(); e.stopImmediatePropagation(); }, true);
+  });
+  await page.goto(url);
+  await goTo(page, 7);
+  await answer(page, true);
+  await page.click('#submitQuiz');
+  assert.match(await page.textContent('#result'), /You scored 5 out of 5/);
+  await page.close();
+});
+
 test('moves focus to the new screen heading on Next and Back', async function () {
   const page = await browser.newPage();
   await page.goto(url);
