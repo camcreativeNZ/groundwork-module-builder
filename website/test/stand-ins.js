@@ -5,7 +5,7 @@
 const http = require('http');
 
 function standIns() {
-  const state = { users: [], teams: [], licences: [], members: [], progress: [], emails: [], checkouts: [] };
+  const state = { users: [], teams: [], licences: [], members: [], progress: [], emails: [], checkouts: [], scorm_licences: [], downloads: [], owners: [], notices: [] };
   const SECRET = 'sb_secret_stand_in';
   let n = 0;
   const id = function (p) { n++; return p + '-' + n; };
@@ -33,6 +33,7 @@ function standIns() {
     const f = [];
     url.searchParams.forEach(function (v, k) {
       if (v.startsWith('eq.')) f.push(function (row) { return String(row[k]) === v.slice(3); });
+      else if (v.startsWith('gte.')) f.push(function (row) { return String(row[k]) >= v.slice(4); });
       else if (v === 'is.null') f.push(function (row) { return row[k] === null || row[k] === undefined; });
       else if (v.startsWith('in.(')) { const list = v.slice(4, -1).split(',').map(function (x) { return x.replace(/^"|"$/g, ''); }); f.push(function (row) { return list.includes(String(row[k])); }); }
     });
@@ -111,10 +112,14 @@ function standIns() {
               const old = rows.find(function (x) { return x.user_id === r.user_id && x.module_id === r.module_id; });
               if (old) return Object.assign(old, r);
             }
-            const row = Object.assign({ id: id(table) }, r);
+            const now = new Date().toISOString();
+            const defaults = { downloads: { at: now }, notices: { sent_at: now }, teams: { created_at: now }, members: { invited_at: now, removed_at: null } }[table] || {};
+            const row = Object.assign({ id: id(table) }, defaults, r);
             rows.push(row);
             return row;
           });
+          // Like Supabase: "return=minimal" means an empty answer.
+          if (/return=minimal/.test(req.headers.prefer || '')) return send(201);
           return send(201, made);
         }
         if (req.method === 'PATCH') {
@@ -152,10 +157,19 @@ function standIns() {
       if (p === '/stripe/pay') return send(200, '<!doctype html><title>Stand-in payment page</title><h1>Stand-in payment page</h1>', 'text/html');
 
       // ----- Email -----
-      if (p === '/resend/emails' && req.method === 'POST') { state.emails.push(json()); return send(200, { id: id('email') }); }
+      if (p === '/resend/emails' && req.method === 'POST') {
+        const m = json();
+        if (state.emailOnlyTo && m.to !== state.emailOnlyTo) return send(403, { statusCode: 403, name: 'validation_error', message: 'You can only send testing emails to your own email address.' });
+        state.emails.push(m);
+        return send(200, { id: id('email') });
+      }
       if (p === '/resend/emails/batch' && req.method === 'POST') {
         const list = json();
         if (!Array.isArray(list) || list.length > 100) return send(422, { message: 'batch of 1 to 100 only' });
+        // Like Resend before a domain is verified: only the account owner's address can receive email.
+        if (state.emailOnlyTo && list.some(function (m) { return m.to !== state.emailOnlyTo; })) {
+          return send(403, { statusCode: 403, name: 'validation_error', message: 'You can only send testing emails to your own email address (' + state.emailOnlyTo + ').' });
+        }
         list.forEach(function (m) { state.emails.push(m); });
         return send(200, { data: list.map(function () { return { id: id('email') }; }) });
       }

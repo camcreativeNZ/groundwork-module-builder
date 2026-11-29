@@ -331,3 +331,15 @@ table.data th.pick, table.data td.pick { width: 2.75rem; padding-right: 0; }
 .bulk { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
 #t-bulk-confirm { display: inline-flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 #t-bulk-confirm[hidden] { display: none; }
+
+/* SCORM downloads, reports and the owner page */
+.releases { margin: .25rem 0 0; padding-left: 1.25rem; display: grid; gap: .35rem; }
+.releases time { font-weight: 600; }
+.dl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.dl-list li { display: flex; justify-content: space-between; align-items: center; gap: .5rem 1rem; flex-wrap: wrap; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: .6rem 1rem; }
+.dl-meta { color: var(--ink-soft); font-size: .92rem; }
+.pick-person { max-width: 26rem; }
+.pill.warn { background: var(--warn-soft); color: var(--ink); }
+@media print {
+  .site-head, .site-foot, .no-print, .skip { display: none !important; }
+}

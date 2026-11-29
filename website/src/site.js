@@ -126,3 +126,6 @@
     }
   } catch (e) { /* storage blocked: keep "Log in" */ }
 })();
+
+// "Print or save as PDF" buttons.
+document.querySelectorAll('[data-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });

@@ -15,6 +15,7 @@ const { home, pathwayStats } = require('./src/home');
 const P = require('./src/pages');
 const A = require('./src/account-pages');
 const { COURSES, TOOLKIT } = require('./src/catalogue');
+const { makeZip } = require('../src/zip');
 
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'build', 'website');
@@ -27,7 +28,7 @@ function loadModules() {
     return fs.existsSync(path.join(dir, d, 'module.yaml'));
   }).map(function (d) {
     const y = YAML.parse(fs.readFileSync(path.join(dir, d, 'module.yaml'), 'utf8'));
-    return { id: y.id, title: y.title, level: y.level, minutes: y.minutes };
+    return { id: y.id, title: y.title, level: y.level, minutes: y.minutes, version: y.version || 1 };
   }).sort(function (a, b) {
     return LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level) || parseInt(a.id.slice(1), 10) - parseInt(b.id.slice(1), 10);
   });
@@ -44,6 +45,31 @@ function jobAidFile(dir) {
   const a = path.join(dir, 'assets');
   if (!fs.existsSync(a)) return null;
   return fs.readdirSync(a).find(function (f) { return /-A4\.pdf$/.test(f); }) || null;
+}
+
+// The SCORM downloads list (kept behind the login with the packages): each module's version, the date it last
+// changed, one "download all" file per pathway, and the release notes.
+function scormIndex(modules) {
+  const releases = YAML.parse(fs.readFileSync(path.join(__dirname, 'content', 'releases.yaml'), 'utf8')) || [];
+  releases.forEach(function (r) {
+    if (!r.id || !r.date || !r.notes) { console.error('releases.yaml: each release needs an id, date and notes'); process.exit(1); }
+    r.date = typeof r.date === 'string' ? r.date : new Date(r.date).toISOString().slice(0, 10);
+  });
+  const dir = path.join(OUT, 'scorm-files');
+  const built = modules.filter(function (m) { return m.scormFile; });
+  const list = built.map(function (m) {
+    const changed = releases.find(function (r) { return r.modules === 'all' || (Array.isArray(r.modules) && r.modules.includes(m.id)); });
+    return { id: m.id, title: m.title, level: m.level, version: m.version, date: changed ? changed.date : null, file: m.scormFile,
+      size: fs.statSync(path.join(dir, m.scormFile)).size };
+  });
+  const pathways = LEVELS.map(function (level) {
+    const inLevel = list.filter(function (m) { return m.level === level; });
+    if (!inLevel.length) return null;
+    const file = 'Groundwork-' + level + '-pathway-SCORM2004.zip';
+    fs.writeFileSync(path.join(dir, file), makeZip(inLevel.map(function (m) { return { name: m.file, data: fs.readFileSync(path.join(dir, m.file)) }; })));
+    return { level, file, count: inLevel.length, size: fs.statSync(path.join(dir, file)).size };
+  }).filter(Boolean);
+  fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify({ modules: list, pathways, releases }));
 }
 
 function write(rel, html) {
@@ -128,17 +154,27 @@ async function build(preview, skipModules) {
     m.jobAid = jobAidFile(web);
     fs.cpSync(web, path.join(OUT, 'learn', m.id), { recursive: true });
     if (m.id === 'F3') fs.cpSync(web, path.join(OUT, 'try', 'f3'), { recursive: true });
+    // The SCORM 2004 package, for organisations with a SCORM licence. Our server only hands it to them.
+    m.scormFile = 'Groundwork-' + m.id + '-v' + m.version + '-SCORM2004.zip';
+    fs.mkdirSync(path.join(OUT, 'scorm-files'), { recursive: true });
+    fs.copyFileSync(report.zipPath, path.join(OUT, 'scorm-files', m.scormFile));
   }
   fs.rmSync(tmp, { recursive: true, force: true });
+  scormIndex(modules);
 
   top('my-learning.html', 'My learning · Groundwork AI Training', A.myLearning(modules), 'my-learning.html', acct);
   const catalogue = {};
   modules.forEach(function (m) { catalogue[m.id] = { title: m.title, level: m.level }; });
   // The list of modules, for the Team page's progress figures (titles are public anyway).
-  write('catalogue.json', JSON.stringify(modules.map(function (m) { return { id: m.id, level: m.level }; })));
+  write('catalogue.json', JSON.stringify(modules.map(function (m) { return { id: m.id, title: m.title, level: m.level }; })));
   write('team.js', fs.readFileSync(path.join(__dirname, 'src', 'team.js'), 'utf8'));
   write('team-invite-template.csv', 'email,name\r\n');
   top('team.html', 'Team · Groundwork AI Training', A.team(), 'my-learning.html', { account: true, scripts: ['team.js'] });
+  write('reports.js', fs.readFileSync(path.join(__dirname, 'src', 'reports.js'), 'utf8'));
+  write('owner.js', fs.readFileSync(path.join(__dirname, 'src', 'owner.js'), 'utf8'));
+  top('reports.html', 'Reports · Groundwork AI Training', A.reports(), 'my-learning.html', { account: true, scripts: ['reports.js'] });
+  top('owner.html', 'Owner · Groundwork AI Training', A.owner(), 'my-learning.html', { account: true, scripts: ['owner.js'] });
+  top('scorm-guide.html', 'Setting up SCORM packages in your LMS · Groundwork AI Training', A.scormGuide(), 'my-learning.html');
   top('play.html', 'Module · Groundwork AI Training', A.play() + '\n<script type="application/json" id="catalogue">' + JSON.stringify(catalogue).replace(/</g, '\\u003c') + '</script>', 'my-learning.html', acct);
 
   console.log('Built ' + path.relative(ROOT, OUT) + ': ' + modules.length + ' module pages, 5 pathway pages, account pages, ' + (skipModules ? 'F3 only' : modules.length + ' modules') + ' behind the login, F3 demo.');

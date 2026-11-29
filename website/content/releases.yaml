@@ -1,0 +1,11 @@
+# What's changed in the modules, newest first. SCORM customers see this on their downloads page,
+# and the Owner page can email them the newest entry.
+#   id:       a short unique name for the release (used so a notice is only sent once)
+#   date:     when the changed modules went live (YYYY-MM-DD)
+#   modules:  the module ids that changed, or "all"
+#   notes:    one line per change, in plain words
+- id: 2026-11-first-release
+  date: 2026-11-30
+  modules: all
+  notes:
+    - First release of all 34 "Using Claude at work" modules, in five pathways.

@@ -8,12 +8,15 @@
 
 import { planAllows, verifyStripeSignature, readCookie, json } from './lib.js';
 import { team } from './team.js';
+import { owner } from './owner.js';
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
       if (url.pathname.startsWith('/learn/')) return await serveModule(request, env, url);
+      if (url.pathname.startsWith('/scorm-files/')) return json({ error: 'Not found' }, 404);   // only via /api/team/scorm/file
+      if (url.pathname === '/api/owner' || url.pathname.startsWith('/api/owner/')) return await owner(request, env, url, TOOLS);
       if (url.pathname === '/api/checkout' && request.method === 'POST') return await checkout(request, env);
       if (url.pathname === '/api/stripe-webhook' && request.method === 'POST') return await stripeWebhook(request, env);
       if (url.pathname === '/api/contact' && request.method === 'POST') return await contact(request, env);
@@ -21,7 +24,7 @@ export default {
       if (url.pathname === '/api/team' || url.pathname.startsWith('/api/team/')) return await team(request, env, url, TOOLS);
       if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
     } catch (e) {
-      console.error(e);
+      console.error('Request failed: ' + (e && e.message ? e.message : e));
       return json({ error: 'Something went wrong on our side. Please try again.' }, 500);
     }
     return env.ASSETS.fetch(request);
@@ -66,7 +69,9 @@ async function db(env, path, method, body, prefer) {
     console.error('Database ' + method + ' ' + path.split('?')[0] + ' failed: ' + r.status + ' ' + detail.slice(0, 500));
     throw new Error('Database ' + method + ' failed: ' + r.status);
   }
-  return r.status === 204 ? null : r.json();
+  // With "return=minimal" the database answers with no body at all (201 or 204), so only read JSON when there is some.
+  const text = await r.text();
+  return text ? JSON.parse(text) : null;
 }
 
 // ---------- Modules behind the login ----------
@@ -239,16 +244,27 @@ function emailFrom(env) {
 }
 
 // Several emails in one request (the email service takes up to 100 at a time).
+// Several emails in one request (the email service takes up to 100 at a time). If the service refuses the
+// batch (one bad address refuses them all), each email is tried on its own so the good ones still go.
+// Returns { sent, failed: [{ to, reason }] }.
 async function sendEmails(env, list) {
   const r = await fetch((env.RESEND_API || 'https://api.resend.com/') + 'emails/batch', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify(list.map(function (m) { return Object.assign({ from: emailFrom(env) }, m); }))
   });
-  if (!r.ok) throw new Error('Emails failed: ' + r.status + ' ' + (await r.text()).slice(0, 300));
+  if (r.ok) return { sent: list.length, failed: [] };
+  const why = r.status + ' ' + (await r.text()).slice(0, 300);
+  console.error('Email batch refused: ' + why);
+  if (list.length > 40) return { sent: 0, failed: list.map(function (m) { return { to: m.to, reason: why }; }) };
+  const out = { sent: 0, failed: [] };
+  for (const m of list) {
+    try { await sendEmail(env, m); out.sent++; } catch (e) { out.failed.push({ to: m.to, reason: String(e.message).replace(/^Email failed: /, '') }); }
+  }
+  return out;
 }
 
-// What the Team page's server side (team.js) is allowed to use.
+// What the Team and Owner pages' server side (team.js, owner.js) is allowed to use.
 const TOOLS = { db, getUser, stripe, sendEmails };
 
 async function sendEmail(env, m) {

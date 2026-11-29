@@ -171,6 +171,9 @@
       linked.then(function () {
         return sb.from('members').select('team_id').eq('user_id', session.user.id).eq('role', 'admin').is('removed_at', null);
       }).then(function (r) { if (r && r.data && r.data.length) $('ml-team').hidden = false; });
+      fetch('/api/owner/me', { headers: { Authorization: 'Bearer ' + session.access_token } })
+        .then(function (r) { return r.ok ? r.json() : {}; })
+        .then(function (o) { if (o.owner) $('ml-owner').hidden = false; }, function () { /* not the owner */ });
 
       function load(tries) {
         return linked.then(function () {

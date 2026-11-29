@@ -8,6 +8,9 @@
 //   POST /api/team/role             make someone an admin, or a learner again
 //   POST /api/team/settings         rename the team, or choose whether the admin takes a seat
 //   POST /api/team/seats            price extra seats ({ check: true }), or buy them
+//   GET  /api/team/report           everyone's module-by-module progress, for the Reports page
+//   GET  /api/team/scorm            the SCORM downloads list (teams with a SCORM licence only)
+//   GET  /api/team/scorm/file?f=    one SCORM package (each download is logged)
 
 import { json, planAllows, checkInvites, memberProgress, toCsv, EMAIL_RE } from './lib.js';
 
@@ -45,6 +48,9 @@ export async function team(request, env, url, t) {
 
   if (path === '/api/team' && request.method === 'GET') return json(await dashboard(ctx));
   if (path === '/api/team/progress.csv' && request.method === 'GET') return progressCsv(ctx);
+  if (path === '/api/team/report' && request.method === 'GET') return json(await report(ctx));
+  if (path === '/api/team/scorm' && request.method === 'GET') return scormList(ctx);
+  if (path === '/api/team/scorm/file' && request.method === 'GET') return scormFile(ctx);
   if (request.method !== 'POST') return json({ error: 'Not found' }, 404);
   if (path === '/api/team/invite') return invite(ctx, body);
   if (path === '/api/team/remove') return remove(ctx, body);
@@ -56,23 +62,26 @@ export async function team(request, env, url, t) {
 
 // ---------- Dashboard ----------
 
-// The module ids the site was built with (a small public file made by the build).
-async function moduleIds(ctx) {
+// The modules the site was built with (a small public file made by the build).
+async function moduleList(ctx) {
   const r = await ctx.env.ASSETS.fetch(new Request(new URL('/catalogue.json', ctx.url).toString()));
-  const list = r.ok ? await r.json() : [];
-  return list.map(function (m) { return m.id; });
+  return r.ok ? r.json() : [];
+}
+async function moduleIds(ctx) {
+  return (await moduleList(ctx)).map(function (m) { return m.id; });
 }
 
-async function progressByUser(ctx, ids) {
+async function progressRows(ctx, ids, select) {
   const out = {};
   for (let i = 0; i < ids.length; i += 100) {
     const chunk = ids.slice(i, i + 100).filter(function (x) { return ID_RE.test(x); });
     if (!chunk.length) continue;
-    const rows = await ctx.t.db(ctx.env, 'progress?user_id=in.(' + chunk.join(',') + ')&select=user_id,module_id,status,updated_at', 'GET');
+    const rows = await ctx.t.db(ctx.env, 'progress?user_id=in.(' + chunk.join(',') + ')&select=' + select, 'GET');
     rows.forEach(function (r) { (out[r.user_id] = out[r.user_id] || []).push(r); });
   }
   return out;
 }
+function progressByUser(ctx, ids) { return progressRows(ctx, ids, 'user_id,module_id,status,updated_at'); }
 
 async function people(ctx) {
   const all = await moduleIds(ctx);
@@ -101,7 +110,9 @@ async function dashboard(ctx) {
     average: learners.length ? Math.round(learners.reduce(function (s, p) { return s + p.percent; }, 0) / learners.length) : 0,
     notStarted: learners.filter(function (p) { return !p.started; }).map(function (p) { return p.name || p.email; })
   };
+  const scorm = await scormLicence(ctx);
   return {
+    scorm: scorm ? { active: scorm.active, starts_on: scorm.starts_on, ends_on: scorm.ends_on, staff_limit: scorm.staff_limit } : null,
     team: { id: ctx.teamId, name: (ctx.teams.find(function (x) { return x.id === ctx.teamId; }) || {}).name || 'My team' },
     teams: ctx.teams.map(function (x) { return { id: x.id, name: x.name }; }),
     licence: ctx.licence ? { plan: ctx.licence.plan, seats: ctx.licence.seats, status: ctx.licence.status, renews_at: ctx.licence.renews_at, open: ctx.open } : null,
@@ -154,7 +165,9 @@ async function invite(ctx, body) {
   let emailed = 0, emailProblem = false;
   for (let i = 0; i < ready.length; i += 100) {
     const batch = ready.slice(i, i + 100).map(function (r) { return inviteEmail(env, r, from, teamName); });
-    try { await t.sendEmails(env, batch); emailed += batch.length; } catch (e) { console.error(e); emailProblem = true; }
+    const res = await t.sendEmails(env, batch);
+    emailed += res.sent;
+    if (res.failed.length) { emailProblem = true; console.error('Invite emails not sent: ' + res.failed.length + ', ' + res.failed[0].reason); }
   }
   return json({ invited: ready.length, emailed, emailProblem, skipped: result.problems });
 }
@@ -260,7 +273,7 @@ async function addSeats(ctx, body) {
       });
       return json({ add, total, amount: inv.amount_due, currency: inv.currency });
     } catch (e) {
-      console.error(e);
+      console.error('Stripe preview: ' + e.message);
       return json({ add, total, amount: null });
     }
   }
@@ -274,10 +287,91 @@ async function addSeats(ctx, body) {
       payment_behavior: 'pending_if_incomplete'
     });
   } catch (e) {
-    console.error(e);
+    console.error('Stripe seats: ' + e.message);
     return json({ error: 'The payment for the extra seats didn\'t go through. Please check the card on your account and try again.' }, 402);
   }
   if (updated.pending_update) return json({ error: 'The payment for the extra seats didn\'t go through. Please check the card on your account and try again.' }, 402);
   await t.db(env, 'licences?stripe_subscription=eq.' + encodeURIComponent(subId), 'PATCH', { seats: total }, 'return=minimal');
   return json({ ok: true, seats: total });
+}
+
+// ---------- Reports ----------
+// The Reports page works out its tables in the browser, so it gets the plain rows: who is on the team,
+// the modules in the plan, and each person's progress on each module.
+
+async function report(ctx) {
+  const all = await moduleList(ctx);
+  const plan = ctx.licence ? ctx.licence.plan : null;
+  const modules = all.filter(function (m) { return planAllows(plan, m.id); });
+  const inPlan = new Set(modules.map(function (m) { return m.id; }));
+  const learners = ctx.active.filter(function (m) { return m.learner; });
+  const byUser = await progressRows(ctx, learners.map(function (m) { return m.user_id; }).filter(Boolean),
+    'user_id,module_id,status,passed,score,completed_at,updated_at');
+  const rows = [];
+  learners.forEach(function (m) {
+    (m.user_id && byUser[m.user_id] || []).forEach(function (r) {
+      if (!inPlan.has(r.module_id)) return;
+      rows.push({ email: m.email, module: r.module_id, status: r.status, passed: r.passed, score: r.score === null || r.score === undefined ? null : Math.round(r.score * 100), completed_at: r.completed_at, updated_at: r.updated_at });
+    });
+  });
+  return {
+    team: { id: ctx.teamId, name: (ctx.teams.find(function (x) { return x.id === ctx.teamId; }) || {}).name || 'My team' },
+    teams: ctx.teams.map(function (x) { return { id: x.id, name: x.name }; }),
+    plan, modules,
+    people: learners.map(function (m) { return { email: m.email, name: m.name || '', joined: !!m.user_id }; }),
+    rows
+  };
+}
+
+// ---------- SCORM downloads ----------
+
+async function scormLicence(ctx) {
+  const rows = await ctx.t.db(ctx.env, 'scorm_licences?team_id=eq.' + ctx.q + '&select=starts_on,ends_on,staff_limit&order=ends_on.desc&limit=1', 'GET');
+  const l = rows[0];
+  if (!l) return null;
+  const today = new Date().toISOString().slice(0, 10);
+  return Object.assign({ active: l.starts_on <= today && today <= l.ends_on }, l);
+}
+
+async function scormIndex(ctx) {
+  const r = await ctx.env.ASSETS.fetch(new Request(new URL('/scorm-files/index.json', ctx.url).toString()));
+  return r.ok ? r.json() : { modules: [], pathways: [], releases: [] };
+}
+
+async function scormList(ctx) {
+  const lic = await scormLicence(ctx);
+  if (!lic) return json({ error: 'Your organisation doesn\'t have a SCORM licence. Contact us to ask about one.' }, 403);
+  const index = await scormIndex(ctx);
+  // When this team last downloaded each file, so changed modules can be marked "Updated".
+  const log = await ctx.t.db(ctx.env, 'downloads?team_id=eq.' + ctx.q + '&select=module_id,file,at&order=at.desc&limit=5000', 'GET');
+  const last = {};
+  log.forEach(function (d) { if (d.module_id && !last[d.module_id]) last[d.module_id] = d.at; });
+  index.pathways.forEach(function (p) {
+    const got = log.find(function (d) { return d.file === p.file; });
+    if (got) index.modules.filter(function (m) { return m.level === p.level; }).forEach(function (m) {
+      if (!last[m.id] || got.at > last[m.id]) last[m.id] = got.at;
+    });
+  });
+  index.modules.forEach(function (m) {
+    m.downloaded = last[m.id] || null;
+    m.updated = !!(m.downloaded && m.date && m.date > m.downloaded.slice(0, 10));
+  });
+  return json(Object.assign({ licence: lic }, index));
+}
+
+async function scormFile(ctx) {
+  const lic = await scormLicence(ctx);
+  if (!lic || !lic.active) return json({ error: 'Your SCORM licence isn\'t active, so packages can\'t be downloaded. Contact us to renew it.' }, 403);
+  const index = await scormIndex(ctx);
+  const f = ctx.url.searchParams.get('f') || '';
+  const mod = index.modules.find(function (m) { return m.file === f; });
+  const path = index.pathways.find(function (p) { return p.file === f; });
+  if (!mod && !path) return json({ error: 'That file isn\'t available.' }, 404);
+  const res = await ctx.env.ASSETS.fetch(new Request(new URL('/scorm-files/' + encodeURIComponent(f), ctx.url).toString()));
+  if (!res.ok) return json({ error: 'That file isn\'t available.' }, 404);
+  await ctx.t.db(ctx.env, 'downloads', 'POST', { team_id: ctx.teamId, user_id: ctx.user.id, email: ctx.user.email, file: f, module_id: mod ? mod.id : null }, 'return=minimal');
+  return new Response(res.body, { headers: {
+    'Content-Type': 'application/zip', 'Cache-Control': 'private, no-store',
+    'Content-Disposition': 'attachment; filename="' + f + '"'
+  } });
 }
