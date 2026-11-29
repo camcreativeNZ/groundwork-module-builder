@@ -1,0 +1,222 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI at Work Essentials (tool-neutral). No product names, logos or screenshots.
+# Same method as F4 (Keep, Change, Because) with a new story, plus a tip on giving an example.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/V38GwqAmZE8YE4XFSthu2L
+
+id: W4
+title: Getting better answers
+level: AI at Work Essentials
+version: 1
+minutes: 16
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: keep, label: Keep }
+  - { id: change, label: Change }
+  - { id: because, label: Because }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Zara
+    story: |
+      Zara works in recruitment. She needs a job advert for a warehouse team leader.
+
+      She opens her AI tool and types:
+    prompt:
+      label: Zara's prompt
+      text: Write a job advert for a warehouse team leader. Day shifts, Monday to Friday, leading a team of eight. Forklift licence needed. Apply by 30 June.
+    image:
+      file: assets/zara-conversation.svg
+      alt: A person at a laptop having a back-and-forth conversation with an AI tool
+    reply:
+      label: AI assistant's first draft (shortened)
+      text: |
+        **Ready to lead from the front?** ==We are a dynamic, fast-paced, industry-leading organisation== seeking a passionate Warehouse Team Leader to join our high-performing family. ==You will enjoy a competitive salary package, free gym membership and generous bonuses.==
+
+        Key responsibilities: leading a team of eight; planning daily work; keeping the warehouse safe…
+      note: …and it goes on for another 300 words. Zara deletes it and asks again. Then again. Each time, she loses the bits she liked.
+    reflection:
+      question: What could Zara do instead?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **Keep the conversation going.** The draft was nearly right. Most AI tools remember everything earlier in the same chat, so Zara can say what to keep and what to change, and build on what's already good. (A new chat usually starts from nothing.)
+
+        The highlighted perks are made up, so she'll need to fix those too. In this module you'll learn three parts of good feedback.
+
+  # ---------- 2. Key ideas ----------
+  - template: flip-cards
+    title: Three parts of good feedback
+    menu_title: The three parts
+    intro: Select each card to see what it means.
+    cards:
+      - { part: keep, back: "say what's working, so the tool doesn't throw it away." }
+      - { part: change, back: "say exactly what to fix: shorter, simpler, a different order, or facts that are wrong." }
+      - { part: because, back: "say why, so the tool makes good choices in the parts you didn't mention." }
+    tip: "**Tip:** \"Make it better\" gives the tool nothing to go on. Be specific."
+
+  # ---------- 3 to 5. Zara replies ----------
+  - template: step-builder
+    prompt_label: Zara's reply so far
+    reply_label: AI assistant's next draft
+    steps:
+      - part: keep
+        menu_title: Keep
+        title: "Keep: say what's working"
+        content:
+          - Instead of starting again, Zara replies in the same chat.
+          - tip: "**Tip:** if you don't say what to keep, the tool may change it."
+        adds: Keep the opening question and the bullet list of duties.
+        reply: |
+          **Ready to lead from the front?** We are a dynamic, fast-paced, industry-leading organisation seeking a passionate Warehouse Team Leader to join our high-performing family. You will enjoy a competitive salary package, free gym membership and generous bonuses.
+
+          Key responsibilities:
+
+          - leading a team of eight
+          - planning daily work
+          - keeping the warehouse safe…
+        note: The good parts are safe. But the tool doesn't know what else to change, so it's still long, and the made-up perks are still there.
+
+      - part: change
+        menu_title: Change
+        title: "Change: say exactly what to fix"
+        content:
+          - "Zara adds: **\"Cut it to under 150 words. Remove the perks: we don't offer a gym or bonuses. Replace 'dynamic, industry-leading' with plain words.\"**"
+          - tip: "**Tip:** name the exact problem, including anything that's wrong."
+        adds: "Cut it to under 150 words. Remove the perks: we don't offer a gym or bonuses. Replace \"dynamic, industry-leading\" with plain words."
+        reply: |
+          **Ready to lead from the front?** We are looking for a Warehouse Team Leader. The successful candidate will be responsible for:
+
+          - leading a team of eight on day shifts, Monday to Friday
+          - planning daily work
+          - keeping the warehouse safe
+
+          A forklift licence is required. Applications close on 30 June.
+        note: Shorter and true now. But it's still a little stiff.
+
+      - part: because
+        menu_title: Because
+        title: "Because: say why"
+        content:
+          - "Zara adds: **\"Because many applicants read adverts on their phones, and English is a second language for some. Here's an advert that worked well for us last year: [pasted].\"**"
+          - tip: "**Tip:** an example shows the tool what good looks like, faster than a description."
+        adds: "Because many applicants read adverts on their phones, and English is a second language for some. Here's an advert that worked well for us last year: [pasted]."
+        reply: |
+          **Ready to lead a team?**
+
+          We're looking for a warehouse team leader to run a team of eight on day shifts, Monday to Friday.
+
+          You'll:
+
+          - plan the team's daily work
+          - keep everyone safe
+          - help new staff learn the job
+
+          You'll need a forklift licence and some experience leading people. Apply by 30 June.
+        note: Clear, short and true. Zara checks the details against the job description before she posts it.
+        success: Same chat, three short replies, and Zara kept everything she liked.
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Your turn
+    menu_title: Try it
+    intro: Take a draft from your AI tool that's nearly right, or use ours.
+    task: "**Our draft:** your AI tool has written a team update about a new expenses process. It's accurate, but too long, and uses words like \"leverage\" and \"streamline\"."
+    fields:
+      - part: keep
+        label: "Keep: what's already working?"
+        placeholder: Keep the three steps in the middle, they're right.
+        rows: 2
+      - part: change
+        label: "Change: what exactly should be different?"
+        placeholder: Cut it to under 100 words and use everyday words instead of "leverage".
+        rows: 2
+      - part: because
+        label: "Because: why? Add an example if you have one."
+        placeholder: Because most of the team reads updates between jobs, on their phones.
+        rows: 2
+    result_label: Your reply
+    copy_label: Copy reply
+    checklist:
+      title: Reply in the same chat as the draft, then check
+      items:
+        - I said what to keep.
+        - I named exactly what to change.
+        - I said why.
+        - The next draft was closer to what I need.
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your feedback card.
+    questions:
+      - question: Hugo's AI tool has written a report summary that's nearly right, but too long. What's the best next step?
+        options:
+          a: Start a new chat and ask again
+          b: "Reply in the same chat: \"Keep the structure, but cut it to half the length.\""
+          c: Rewrite the whole thing himself
+        answer: b
+        feedback: Replying in the same chat builds on what's already good.
+
+      - question: Which reply gives the most useful feedback?
+        options:
+          a: "\"Make it better.\""
+          b: "\"Try again.\""
+          c: "\"Keep the first paragraph. Cut the list to three points, because my manager only has two minutes.\""
+        answer: c
+        feedback: It says what to keep, what to change and why.
+
+      - question: Freya starts a new chat to fix a draft from yesterday, and the tool seems to have forgotten everything. Why?
+        options:
+          a: Most tools only remember what's in the current chat, so a new chat starts fresh
+          b: The tool deletes drafts overnight
+          c: She needs to type more politely
+        answer: a
+        feedback: Stay in the same chat, or paste the draft back in. Some tools can remember past chats, so check yours.
+
+      - type: match
+        question: Match each line of this reply to its part.
+        choice_word: part
+        choices: [Keep, Change, Because]
+        lines:
+          - { text: "\"The headline works well, leave it as it is.\"", answer: Keep }
+          - { text: "\"Swap the order so the date comes first.\"", answer: Change }
+          - { text: "\"People mostly want to know when it is.\"", answer: Because }
+        feedback: Each line does one job. Together they steer the next draft.
+
+      - question: Pita wants a product description in the same style as one his team already loves. What's the quickest way to get it?
+        options:
+          a: Describe the style in detail
+          b: Paste the description they love as an example, and ask for the same style
+          c: Ask for "a really good description"
+        answer: b
+        feedback: An example shows the tool what good looks like. Just check you're allowed to share it.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your feedback card
+    menu_title: Take away
+    intro: You can now steer an AI tool with feedback. Download the card to keep beside you.
+    table:
+      caption: "Feedback card: Keep, Change and Because"
+      columns: [Part, Ask yourself, Example]
+      rows:
+        - part: keep
+          cells: ["What's already working?", "\"Keep the opening question and the list of duties.\""]
+        - part: change
+          cells: ["What exactly should be different?", "\"Cut it to under 150 words and remove the perks we don't offer.\""]
+        - part: because
+          cells: ["Why does it matter? Do I have an example?", "\"Many applicants read on phones. Here's an advert that worked.\""]
+    job_aid:
+      title: Feedback card
+      intro: When a draft is nearly right, reply in the same chat with all three parts.
+      footer: "**Remember:** reply in the same chat, be specific, and check every fact before you use it."
+    next: "**Next module:** W5 Checking AI output, where you'll learn to spot mistakes before they cause trouble."

@@ -51,16 +51,24 @@ module.exports = {
             r.cells.map(function (c) { return '<td>' + inline(c) + '</td>'; }).join('') + '</tr>';
         }).join('\n') + '\n      </tbody>\n    </table>\n  </div>\n';
     }
-    let downloads = (s.downloads || []).map(function (d) { ctx.addAsset(d.file); return d; });
+    // Saved files are named after the module, e.g. Groundwork-W1-What-AI-is-and-what-it-is-not-AI-task-card-A4.pdf,
+    // so learners can find them later.
+    const m = ctx.module;
+    const tidy = function (t) { return String(t).replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, ''); };
+    const prefix = 'Groundwork-' + tidy(m.id) + '-' + tidy(m.title) + '-';
+    let downloads = (s.downloads || []).map(function (d) {
+      ctx.addAsset(d.file);
+      return { file: d.file, label: d.label, save: prefix + path.basename(d.file) };
+    });
     if (s.job_aid) {
       const names = require('../jobaid').fileNames(ctx.module, s);
       ctx.jobAids.push({ screen: s, names });
-      downloads = [{ file: names.a4, label: 'Download ' + s.job_aid.title.toLowerCase() + ' (A4, PDF)' },
-        { file: names.letter, label: 'Download (US Letter, PDF)' }].concat(downloads);
+      downloads = [{ file: names.a4, label: 'Download ' + s.job_aid.title.toLowerCase() + ' (A4, PDF)', save: prefix + tidy(s.job_aid.title) + '-A4.pdf' },
+        { file: names.letter, label: 'Download (US Letter, PDF)', save: prefix + tidy(s.job_aid.title) + '-Letter.pdf' }].concat(downloads);
     }
     if (downloads.length) {
       html += '  <div class="row">\n' + downloads.map(function (d, i) {
-        return '    <a class="btn' + (i ? ' secondary' : '') + '" href="' + esc(d.file) + '" download>' + esc(d.label) + '</a>';
+        return '    <a class="btn' + (i ? ' secondary' : '') + '" href="' + esc(d.file) + '" download="' + esc(d.save) + '">' + esc(d.label) + '</a>';
       }).join('\n') + '\n  </div>\n';
     }
     const todo = ctx.quizScreen ? 'To complete this module, go back and pass the questions on screen ' + ctx.quizScreen + '.' : '';

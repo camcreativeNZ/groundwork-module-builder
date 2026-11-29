@@ -39,3 +39,28 @@ test('a step-builder reply can show an accessible image', async function () {
   assert.match(fig[1], /role="img" aria-labelledby="rimg\d+"/);
   assert.match(fig[1], /<title id="rimg\d+">A small bar chart<\/title>/);
 });
+
+test('a tool-neutral module names "your AI tool" and never links to one product', async function () {
+  const report = await build({ module: path.join(ROOT, 'modules', 'W1', 'module.yaml'), out: path.join(ROOT, 'tests', 'output', 'W1-tool') });
+  assert.ok(report.ok);
+  const html = fs.readFileSync(path.join(report.webDir, 'index.html'), 'utf8');
+  assert.doesNotMatch(html, /claude\.ai|Claude/);
+  assert.match(html, /AI assistant(&#39;|')s reply/);
+  assert.match(html, /data-copied="Copied\. Paste it into your AI tool\."/);
+});
+
+test('a Claude module keeps its Claude link and labels', async function () {
+  const report = await build({ module: path.join(ROOT, 'modules', 'F3', 'module.yaml'), out: path.join(ROOT, 'tests', 'output', 'F3-tool') });
+  assert.ok(report.ok);
+  const html = fs.readFileSync(path.join(report.webDir, 'index.html'), 'utf8');
+  assert.match(html, /href="https:\/\/claude\.ai\/new"/);
+  assert.match(html, /data-copied="Copied\. Paste it into Claude\."/);
+});
+
+test('downloaded job aids are named after their module', async function () {
+  const report = await build({ module: path.join(ROOT, 'modules', 'W1', 'module.yaml'), out: path.join(ROOT, 'tests', 'output', 'W1-names') });
+  assert.ok(report.ok);
+  const html = fs.readFileSync(path.join(report.webDir, 'index.html'), 'utf8');
+  assert.match(html, /download="Groundwork-W1-What-AI-is-and-what-it-is-not-AI-task-card-A4\.pdf"/);
+  assert.match(html, /download="Groundwork-W1-What-AI-is-and-what-it-is-not-AI-task-card-Letter\.pdf"/);
+});

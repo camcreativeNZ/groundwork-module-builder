@@ -39,6 +39,8 @@ function validateModule(file) {
     id: custom(function (v, p, c) { if (typeof v !== 'string' || !/^[A-Za-z0-9-]+$/.test(v)) c.error(p, 'the module id should be short letters and numbers, like F3.'); }),
     title: 'text', level: 'text', 'version?': 'int', 'minutes?': 'int', 'language?': 'text', 'pass_mark?': 'int',
     'parts?': list({ id: 'text', label: 'text' }, { min: 1, max: 4 }),
+    // For courses that aren't about one product: how to name the AI tool, and where (if anywhere) "Open" links go.
+    'tool?': { name: 'text', 'reply_label?': 'text', 'open_url?': 'url', 'open_label?': 'text' },
     screens: list(screen, { min: 1 })
   }, m, [], ctx);
 

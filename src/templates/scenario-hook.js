@@ -25,7 +25,7 @@ module.exports = {
     } else top = left;
     let html = '<h2 id="s' + n + 'h">' + esc(s.title) + '</h2>\n  ' + top + '\n';
     if (s.reply) {
-      html += '\n  <div class="claude-reply">\n    <span class="label">' + esc(s.reply.label || 'Claude\'s reply') + '</span>\n    ' +
+      html += '\n  <div class="claude-reply">\n    <span class="label">' + esc(s.reply.label || S.tool(ctx).replyLabel) + '</span>\n    ' +
         blocks(s.reply.text).replace(/\n/g, '\n    ') + (s.reply.note ? '\n    <p class="muted">' + inline(s.reply.note) + '</p>' : '') + '\n  </div>\n';
     }
     const r = s.reflection;

@@ -29,6 +29,10 @@ function loadModules() {
   }).map(function (d) {
     const y = YAML.parse(fs.readFileSync(path.join(dir, d, 'module.yaml'), 'utf8'));
     return { id: y.id, title: y.title, level: y.level, minutes: y.minutes, version: y.version || 1 };
+  }).filter(function (m) {
+    // Only the Claude course's levels go on the site for now. Modules for the newer courses (such as
+    // AI at Work Essentials, W1 onwards) are added to the site separately, once that course is ready to sell.
+    return LEVELS.includes(m.level);
   }).sort(function (a, b) {
     return LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level) || parseInt(a.id.slice(1), 10) - parseInt(b.id.slice(1), 10);
   });

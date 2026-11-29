@@ -103,7 +103,8 @@
     screen.querySelector('.copy-btn').addEventListener('click', function () {
       var t = text();
       if (!t) { copyStatus.textContent = 'Type your prompt first.'; return; }
-      function done() { copyStatus.textContent = 'Copied. Paste it into Claude.'; }
+      var copyBtn = screen.querySelector('.copy-btn');
+      function done() { copyStatus.textContent = copyBtn.getAttribute('data-copied') || 'Copied. Paste it into Claude.'; }
       function fallback() {
         var ta = document.createElement('textarea');
         ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'absolute'; ta.style.left = '-9999px';
@@ -187,8 +188,11 @@
     var retry = document.getElementById('retryQuiz');
     var submit = document.getElementById('submitQuiz');
 
-    quiz.addEventListener('submit', function (e) {
-      e.preventDefault();
+    // "Check my answers" is a plain button, not a form submit, so marking still works where forms are blocked
+    // (for example a sandboxed preview or app viewer).
+    quiz.addEventListener('submit', function (e) { e.preventDefault(); mark(); });
+    submit.addEventListener('click', mark);
+    function mark() {
       var score = 0, unanswered = 0;
       var fieldsets = Array.prototype.slice.call(quiz.querySelectorAll('.q'));
       fieldsets.forEach(function (fs) {
@@ -240,7 +244,7 @@
         SCORM.set('cmi.completion_status', 'completed');
         SCORM.commit();
       }
-    });
+    }
 
     retry.addEventListener('click', function () {
       quizDone = false;

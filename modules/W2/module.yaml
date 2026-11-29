@@ -1,0 +1,203 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI at Work Essentials (tool-neutral). No product names, logos or screenshots.
+# The website in this story is made up.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/Wvfyv9KFiPcAnSaigDSy2o
+
+id: W2
+title: Picking the right tool
+level: AI at Work Essentials
+version: 1
+minutes: 14
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Lucía
+    story: |
+      Lucía is a project officer. A client has sent a 40-page contract, and her manager wants the key points by lunchtime.
+
+      She searches online, finds a free website called "Summarise any PDF in seconds", uploads the contract and types:
+    prompt:
+      label: Lucía's prompt
+      text: Summarise this contract in five bullet points.
+    image:
+      file: assets/lucia-upload.svg
+      alt: A person uploading a document to a website, with its pages floating away to an unknown place
+    reply:
+      label: The website's reply (shortened)
+      text: |
+        - Payment is due within 30 days of each invoice.
+        - The first stage must be finished by the end of March.
+        - Late delivery has a penalty of 2% a week.
+        - Either side can end the contract with 60 days' notice.
+        - The contract renews each year unless cancelled.
+      note: The summary looks great, and it took 20 seconds.
+    reflection:
+      question: Is there a problem here?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **Lucía has given a confidential client contract to a website she knows nothing about.** She doesn't know who runs it, where the file is stored, or whether it will be used to train their AI. Her organisation hasn't approved it, and the contract may say client information must be kept private.
+
+        The summary was useful, but the risk wasn't worth it. In this module you'll learn how to choose an AI tool that's safe for the job.
+
+  # ---------- 2. Kinds of tool ----------
+  - template: flip-cards
+    title: Four kinds of AI tool
+    menu_title: Kinds of AI tool
+    intro: You'll meet AI in lots of places. Select each card.
+    cards:
+      - { front: Chat assistants, back: "General tools you type or talk to, for drafting, summarising, explaining and brainstorming." }
+      - { front: AI built into apps you already use, back: "Writing help in your email or documents, and summaries in your meeting or chat software." }
+      - { front: Specialist tools, back: "Tools for one job, such as making images, transcribing audio, translating or checking spelling." }
+      - { front: Free websites and browser add-ons, back: "Quick and tempting, but often the riskiest, because you may not know who runs them or what they keep." }
+
+  # ---------- 3. Accounts ----------
+  - template: flip-cards
+    title: Work account or personal account?
+    menu_title: Work or personal account
+    intro: The same tool can be safe or risky depending on the account. Select each card.
+    cards:
+      - { front: A personal or free account, back: "May keep what you type and use it to improve the AI, and your organisation can't see or control it." }
+      - { front: A work account, back: "Set up by your organisation, usually with an agreement that protects your data, and settings your IT team controls." }
+      - { front: Your organisation's approved list, back: "The tools and accounts you're allowed to use for work. If you can't find one, ask your manager or IT team." }
+    tip: "**Tip:** if you're not sure whether a tool is approved, treat it as not approved until you've checked."
+
+  # ---------- 4. Before and after ----------
+  - template: before-and-after
+    title: Lucía's better choice
+    menu_title: Before and after
+    intro: The next week, Lucía gets another contract to summarise. Here's what she did before, and what she does now.
+    before:
+      label: Before
+      text: |
+        A free website she found by searching, in her personal browser, with no account.
+
+        The whole contract uploaded, client names and all. No idea where the file went.
+    after:
+      label: After
+      text: |
+        The AI tool on her organisation's approved list, signed in with her work account. She checks the data setting says her work isn't used to train the AI.
+
+        She uploads only the sections she needs, and checks the summary against the contract.
+    changes:
+      items:
+        - "**Approved:** she used a tool her organisation has approved."
+        - "**Account:** she signed in with her work account, not a personal one."
+        - "**Data:** she checked what happens to her information."
+        - "**Just enough:** she shared only what the task needed, and checked the result."
+    tip: "**Tip:** the safest choice is usually the tool your organisation already pays for."
+
+  # ---------- 5. Four questions ----------
+  - template: flip-cards
+    title: Four questions before you use a tool
+    menu_title: Four questions
+    intro: Ask these before you use any AI tool for work. Select each card.
+    cards:
+      - { front: Is it approved?, back: "Check your organisation's list or policy. If there isn't one, ask." }
+      - { front: Where does my information go?, back: "Look for who runs it, where data is stored, and how long it's kept." }
+      - { front: Will it learn from my work?, back: "Check whether what you type is used to train the AI, and whether you can turn that off." }
+      - { front: Is it right for this task?, back: "A free image tool may be fine for a party poster, but not for anything with private or client information." }
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Check your own tool
+    menu_title: Try it
+    intro: Take five minutes to check the AI tool you use most. The first two answers are notes for you. The last one is a prompt to copy into your tool.
+    fields:
+      - label: Which AI tools are approved where you work?
+        placeholder: Our IT page lists one chat assistant and the writing help in our email app.
+        rows: 2
+        in_prompt: false
+      - label: "Which account do you use: work or personal?"
+        placeholder: I use my work sign-in.
+        rows: 2
+        in_prompt: false
+      - label: Now ask your tool about your data, and check its settings page too
+        placeholder: What happens to what I type? Is it used to train the AI, and can I turn that off?
+        rows: 2
+    result_label: Your prompt
+    checklist:
+      title: Check what you found
+      items:
+        - I know which tools I'm allowed to use.
+        - I've checked whether my account is a work or personal one.
+        - I know whether my work is used to train the AI.
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your tool check card.
+    questions:
+      - question: Tavita wants to translate a customer complaint letter. A free translation website comes up first in his search. What should he do first?
+        options:
+          a: Use it, because translation tools are harmless
+          b: Check whether it's approved, and what happens to the letter, before uploading anything
+          c: Paste the letter in, then delete his browser history
+        answer: b
+        feedback: Customer letters hold personal information. Check the tool before you share anything.
+
+      - question: What's the main difference between a free personal account and a work account for the same AI tool?
+        options:
+          a: The work account gives better answers
+          b: The work account usually comes with data protections and settings your organisation controls
+          c: There's no real difference
+        answer: b
+        feedback: Work accounts are usually covered by an agreement, so your information is better protected.
+
+      - question: Your organisation has no approved list of AI tools. What's the best next step?
+        options:
+          a: Use whatever tool you like
+          b: Stop using AI completely
+          c: Ask your manager or IT team which tools are OK for work
+        answer: c
+        feedback: If there's no list, ask. Until then, keep private and client information out.
+
+      - type: match
+        question: Match each tool to its kind.
+        choice_word: kind
+        choices: [Chat assistant, Built into an app, Specialist tool]
+        lines:
+          - { text: "A summary button in your video meeting software.", answer: Built into an app }
+          - { text: "A tool that only turns audio recordings into text.", answer: Specialist tool }
+          - { text: "A general assistant you type questions into.", answer: Chat assistant }
+        feedback: All three are AI. The same four questions apply to each.
+
+      - question: Which question tells you whether an AI tool might learn from your work?
+        options:
+          a: Is it fast?
+          b: Is what I type used to train the AI, and can I turn that off?
+          c: Does it have good reviews?
+        answer: b
+        feedback: Look in the tool's settings or privacy page. If you can't find the answer, don't share anything private.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your tool check card
+    menu_title: Take away
+    intro: You now know how to pick an AI tool that's safe for work. Download the card and use it before you try a new tool.
+    table:
+      caption: "Tool check card: four questions before you use an AI tool"
+      columns: [Question, What to look for, "If you're not sure"]
+      rows:
+        - label: Is it approved?
+          cells: ["Your organisation's list, policy or IT page", "Ask your manager or IT team."]
+        - label: Where does my information go?
+          cells: ["Who runs it, where data is stored, how long it's kept", "Don't share anything private."]
+        - label: Will it learn from my work?
+          cells: ["A setting or policy about training on your data", "Assume it does."]
+        - label: Is it right for this task?
+          cells: ["How sensitive the work is", "Use your approved work tool."]
+    job_aid:
+      title: Tool check card
+      intro: Ask these four questions before you use any AI tool for work.
+      footer: "**Remember:** use a work account where you can, and treat any tool as not approved until you've checked."
+    next: "**Next module:** W3 Your first prompts, where you'll learn a simple way to ask for what you need."

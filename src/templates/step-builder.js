@@ -16,7 +16,7 @@ module.exports = {
   schema: { 'prompt_label?': 'text', 'reply_label?': 'text', 'added_badge?': 'text', steps: list(step, { min: 2, max: 6 }) },
   render: function (s, ctx) {
     const promptLabel = s.prompt_label || 'The prompt so far';
-    const replyLabel = s.reply_label || 'Claude\'s reply';
+    const replyLabel = s.reply_label || S.tool(ctx).replyLabel;
     const badge = s.added_badge || 'added';
     return s.steps.map(function (st, i) {
       const n = ctx.screenNo + i;

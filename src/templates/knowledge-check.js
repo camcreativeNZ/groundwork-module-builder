@@ -77,7 +77,7 @@ module.exports = {
           fb + '    </fieldset>\n';
       }
     });
-    html += '\n    <div class="row">\n      <button type="submit" class="btn" id="submitQuiz">Check my answers</button>\n' +
+    html += '\n    <div class="row">\n      <button type="button" class="btn" id="submitQuiz">Check my answers</button>\n' +
       '      <button type="button" class="btn secondary" id="retryQuiz" hidden>Try again</button>\n    </div>\n' +
       '    <div id="result" class="result" role="status" tabindex="-1"></div>\n  </form>';
     return [{ title: s.menu_title || s.title, html, quiz: { total } }];
