@@ -1,0 +1,220 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI at Work Essentials (tool-neutral). No product names, logos or screenshots.
+# Builds on F5 (Facts, Sources, Fit) and adds Fairness. The study, index and trial figures are made up.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/R58WYmn8HeEg1bajHAbSMR
+
+id: W5
+title: Checking AI output
+level: AI at Work Essentials
+version: 1
+minutes: 17
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: facts, label: Facts }
+  - { id: sources, label: Sources }
+  - { id: fairness, label: Fairness }
+  - { id: fit, label: Fit }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Kwame
+    story: |
+      Kwame is an operations analyst. His manager has asked for a one-page briefing on whether the team should try a four-day week.
+
+      He opens his AI tool and types:
+    prompt:
+      label: Kwame's prompt
+      text: Write a one-page briefing on the benefits of a four-day working week for our operations team.
+    image:
+      file: assets/kwame-check.svg
+      alt: A person checking a printed page with a magnifying glass
+    reply:
+      label: AI assistant's reply (shortened)
+      text: |
+        **Briefing: the four-day week.** ==A 2023 university study found productivity rose by 40%== when staff moved to a four-day week. The ==Future of Work Index 2024== ranks it the top wellbeing initiative of the decade. ==Older staff typically resist change of this kind==, so managers should expect pushback. ==We recommend starting next month.==
+      note: It reads well, and Kwame's manager needs it in an hour.
+    reflection:
+      question: What would you check before sending this?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **Almost everything highlighted needs checking.** The study has no name or link and may not exist. The index sounds official, but Kwame can't find it anywhere. The line about older staff is an unfair generalisation. And nobody asked for a start date.
+
+        AI tools write what sounds likely, so a polished answer can still be wrong, made up or one-sided. In this module you'll learn four quick checks.
+
+  # ---------- 2. Four checks ----------
+  - template: flip-cards
+    title: Four quick checks
+    menu_title: The four checks
+    intro: Run these checks before you use anything an AI tool writes. Select each card.
+    cards:
+      - { part: facts, back: "check every name, number, date and quote that matters." }
+      - { part: sources, back: "check that each source exists, and says what the tool claims it says." }
+      - { part: fairness, back: "look for stereotypes, one-sided views, and groups of people who are left out or talked about unfairly." }
+      - { part: fit, back: "check it does the job: nothing added that you didn't ask for, nothing important missing, and right for your audience." }
+    tip: "**Tip:** the more it matters, the more carefully you check."
+
+  # ---------- 3. Before and after ----------
+  - template: before-and-after
+    title: Kwame's briefing, checked
+    menu_title: Before and after
+    intro: Here's part of Kwame's briefing as the AI tool wrote it, and after Kwame checked it.
+    before:
+      label: Before (unchecked)
+      text: A 2023 university study found productivity rose by 40%. The Future of Work Index 2024 ranks it the top wellbeing initiative of the decade. Older staff typically resist change of this kind. We recommend starting next month.
+    after:
+      label: After (checked)
+      text: In our own three-month trial in the customer team, sick days fell from 41 to 29, and 18 of 22 staff said they'd keep it (trial report, page 4). Some staff worried about cover for urgent work. A longer trial would show whether this works for operations.
+    changes:
+      items:
+        - "**Facts:** the 40% figure is gone. The new figures come from the team's own trial."
+        - "**Sources:** the made-up index is removed, and the real report is named with a page number."
+        - "**Fairness:** \"older staff resist change\" is replaced by what staff actually said."
+        - "**Fit:** the start date nobody asked for is gone. It now suggests a next step instead."
+
+  # ---------- 4 to 6. Ask the tool to help you check ----------
+  - template: step-builder
+    prompt_label: Kwame's follow-ups so far
+    steps:
+      - label: Sources
+        menu_title: Ask for the sources
+        title: Ask for the sources
+        content:
+          - Kwame goes back to the same chat and asks where the big number came from.
+          - tip: "**Tip:** a real source has a name, an author and a date you can look up."
+        adds: Where does the 40% figure come from? Give me the full name of the study and a link.
+        reply: |
+          I can't point you to a specific study for that figure. It reflects the kind of results reported in some trials, but I may have stated it too precisely. Please check it before you use it.
+        note: The tool can't back up the number. That's a sign it was made up.
+
+      - label: Doubts
+        menu_title: Ask what it's unsure of
+        title: Ask what it's unsure of
+        content:
+          - "Kwame adds: **\"List every claim in the briefing that I should check, and say how sure you are of each.\"**"
+          - tip: "**Tip:** tools are often better at flagging doubts when you ask directly."
+        adds: List every claim in the briefing that I should check, and say how sure you are of each.
+        reply: |
+          - **The 40% figure:** not sure.
+          - **The Future of Work Index:** I can't confirm it exists.
+          - **The comment about older staff:** a generalisation, not evidence.
+          - **The start date:** a suggestion, not a fact.
+        note: Now Kwame knows exactly what to check or cut.
+
+      - label: Real source
+        menu_title: Give it the real source
+        title: Give it the real source
+        content:
+          - "Kwame pastes his organisation's own trial report and adds: **\"Rewrite the briefing using only this report. Give page numbers, and don't make a recommendation.\"**"
+          - tip: "**Tip:** the tool can only be as accurate as what you give it."
+        adds: "[Trial report pasted.] Rewrite the briefing using only this report. Give page numbers, and don't make a recommendation."
+        reply: |
+          **Briefing: our four-day week trial.** In a three-month trial in the customer team, sick days fell from 41 to 29 (page 4). 18 of 22 staff said they'd keep the four-day week (page 6). Some staff worried about cover for urgent work (page 7).
+        note: Every figure now has a page number Kwame can check. He still reads each one against the report.
+        success: Same chat, three follow-ups, and Kwame has a briefing he can stand behind.
+
+  # ---------- 7. Practice ----------
+  - template: try-it
+    title: Check something an AI tool wrote
+    menu_title: Try it
+    intro: Take something your AI tool wrote for you recently, or ask it for a short summary of a topic you know well. Then ask it these follow-ups in the same chat.
+    fields:
+      - part: sources
+        label: Ask where a claim came from
+        placeholder: Where does that figure come from? Give me the name of the source and a link.
+        rows: 2
+      - part: facts
+        label: Ask what it's unsure of
+        placeholder: List the claims I should check, and how sure you are of each.
+        rows: 2
+      - part: fairness
+        label: Ask it to check for fairness
+        placeholder: Does anything here stereotype a group of people, or give only one side?
+        rows: 2
+    result_label: Your follow-ups
+    checklist:
+      title: Check the result
+      items:
+        - I checked the facts that matter.
+        - I found each source myself.
+        - I looked for anything unfair or one-sided.
+        - It fits what I asked for.
+
+  # ---------- 8. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your checking card.
+    questions:
+      - question: Nina's AI tool quotes "a 2022 government report" but gives no title or link. What should she do?
+        options:
+          a: Use it, because government reports are reliable
+          b: Find the report herself before using the claim, or leave it out
+          c: Ask the tool to sound more confident
+        answer: b
+        feedback: A source you can't find might not exist. Check it, or don't use it.
+
+      - question: An AI-written job advert asks for "young, energetic team players". Which check catches the problem?
+        options:
+          a: Facts
+          b: Sources
+          c: Fairness
+        answer: c
+        feedback: "\"Young\" shuts out older applicants. Look for words that stereotype or exclude people."
+
+      - question: Omar asks for a summary of a supplier contract. The summary adds advice on renegotiating, which he didn't ask for. Which check is this?
+        options:
+          a: Fit
+          b: Facts
+          c: Fairness
+        answer: a
+        feedback: Extra content can mislead. Check the result does the job you asked for, no more and no less.
+
+      - type: match
+        question: Match each problem to the check that catches it.
+        choice_word: check
+        choices: [Facts, Sources, Fairness]
+        lines:
+          - { text: "\"The meeting date is a week out.\"", answer: Facts }
+          - { text: "\"The article it quotes doesn't exist.\"", answer: Sources }
+          - { text: "\"It assumes all nurses are women.\"", answer: Fairness }
+        feedback: Each check catches a different kind of problem.
+
+      - question: What's the most reliable way to get accurate figures from an AI tool?
+        options:
+          a: Ask it to double-check itself
+          b: Give it the real source, ask for page numbers, and check them
+          c: Ask the same question in a new chat
+        answer: b
+        feedback: The tool can only be as accurate as what you give it, and you still check the result.
+
+  # ---------- 9. Take away ----------
+  - template: take-away
+    title: Your checking card
+    menu_title: Take away
+    intro: You now have four quick checks for anything an AI tool writes. Download the card and keep it beside you.
+    table:
+      caption: "Checking card: Facts, Sources, Fairness and Fit"
+      columns: [Check, Ask yourself, Try asking the tool]
+      rows:
+        - part: facts
+          cells: ["Are the names, numbers, dates and quotes right?", "\"List the claims I should check.\""]
+        - part: sources
+          cells: ["Does each source exist, and say this?", "\"Where does that come from? Give me a link.\""]
+        - part: fairness
+          cells: ["Does it stereotype, exclude or take one side?", "\"Does anything here treat a group unfairly?\""]
+        - part: fit
+          cells: ["Does it do the job, with nothing added or missing?", "\"Remove anything I didn't ask for.\""]
+    job_aid:
+      title: Checking card
+      intro: Run these four checks before you use anything an AI tool writes.
+      footer: "**Remember:** a polished answer can still be wrong. The more it matters, the more carefully you check."
+    next: "**Next module:** W6 Keeping data safe, where you'll learn what should never go into an AI tool."

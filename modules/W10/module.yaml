@@ -1,0 +1,216 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI at Work Essentials (tool-neutral). No product names, logos or screenshots.
+# New module. No named laws. Paolo's health detail is fictional and kept vague.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/261ecZnL3WW5N41oyGDJ6q
+
+id: W10
+title: AI in meetings
+level: AI at Work Essentials
+version: 1
+minutes: 15
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your meeting tool
+  reply_label: AI meeting summary
+
+parts:
+  - { id: before, label: Before }
+  - { id: during, label: During }
+  - { id: after, label: After }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Marta
+    story: |
+      Marta is a project manager. Her weekly project meeting has eight people, including two from a client. She turns on the AI note-taker in her meeting software, and doesn't mention it.
+
+      Near the end, Paolo says he'll be away next month for surgery. The note-taker is set to email a summary to everyone invited.
+    image:
+      file: assets/marta-meeting.svg
+      alt: A video call with a recording dot, and an email being sent to many people at once
+    reply:
+      label: AI meeting summary (shortened)
+      text: |
+        - Project on track for June.
+        - ==Paolo will be off next month for surgery.==
+        - Action: ==Paolo to send the updated budget by Friday.==
+      note: It went to all eight people, including the client, two minutes after the meeting. Sana, not Paolo, had agreed to send the budget.
+    reflection:
+      question: What went wrong?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **Three things.** Nobody was told the meeting was being recorded. A private health detail went to a client. And the summary got an action wrong, so the budget might never arrive.
+
+        In some places, recording people without telling them is against the law, and sharing health details can breach privacy rules. In this module you'll learn to use meeting AI tools safely.
+
+  # ---------- 2. What they do ----------
+  - template: flip-cards
+    title: What meeting AI tools do
+    menu_title: What they do
+    intro: Many meeting and chat apps now have AI built in. Select each card.
+    cards:
+      - { front: Transcribe, back: "turn what people say into text, often with names beside each line." }
+      - { front: Summarise, back: "pick out the main points and decisions." }
+      - { front: List actions, back: "say who agreed to do what, and by when." }
+      - { front: Answer questions, back: "let you ask, \"What did we decide about the budget?\"" }
+    tip: "**Tip:** each of these can get things wrong, especially names, numbers and who said what."
+
+  # ---------- 3 to 5. Marta's next meeting ----------
+  - template: step-builder
+    prompt_label: Marta's meeting plan so far
+    steps:
+      - part: before
+        menu_title: Before
+        title: "Before: tell people and set who gets it"
+        content:
+          - Marta checks her organisation allows the note-taker, then adds a line to the meeting invite and changes one setting.
+          - tip: "**Tip:** give people a real choice. If anyone objects, take notes the usual way."
+        adds: "In the invite: \"I'll use an AI note-taker to help with the minutes. Let me know if you'd rather it wasn't on.\" Setting: send the summary to me only."
+        reply: |
+          - Project on track for June.
+          - ==Paolo will be off next month for medical reasons.==
+          - Action: ==Paolo to send the updated budget by Friday.==
+        note: "Better: people knew, and only Marta got the summary. But it still holds a private detail and a wrong action."
+
+      - part: during
+        menu_title: During
+        title: "During: pause for sensitive talk"
+        content:
+          - When Paolo starts to talk about his leave, Marta pauses the note-taker.
+          - tip: "**Tip:** pause or stop the tool for anything personal, confidential or about one person's performance."
+        adds: Pause the note-taker for anything personal or confidential, and say so out loud.
+        reply: |
+          - Project on track for June.
+          - Action: ==Paolo to send the updated budget by Friday.==
+        note: The private detail stays out. The action is still wrong.
+
+      - part: after
+        menu_title: After
+        title: "After: check, fix, then share"
+        content:
+          - Marta reads the summary against her own notes before she sends anything.
+          - tip: "**Tip:** check names, numbers, dates and who agreed to what."
+        adds: Check the summary against my notes, fix any mistakes, then send it to the people who need it.
+        reply: |
+          - Project on track for June.
+          - Action: Sana to send the updated budget by Friday.
+          - Action: Marta to book the client review for 12 May.
+        note: Correct, and only shared with the project team and the client contacts.
+        success: Same tool, three small habits, and a summary everyone can trust.
+
+  # ---------- 6. When not to use ----------
+  - template: flip-cards
+    title: When not to use a note-taker
+    menu_title: When not to use it
+    intro: Some meetings are better without AI recording or summarising. Select each card.
+    cards:
+      - { front: Talks about one person, back: "performance reviews, complaints, disciplinary meetings or job interviews, unless your organisation has clear rules for this." }
+      - { front: Private matters, back: "health, family, money or legal issues." }
+      - { front: When anyone says no, back: "if someone isn't comfortable, turn it off. Don't record them anyway." }
+      - { front: Confidential business, back: "client secrets, deals or plans, unless the tool is approved for it and everyone has agreed." }
+    tip: "**Tip:** if you're not sure, leave it off and take notes yourself."
+
+  # ---------- 7. Practice ----------
+  - template: try-it
+    title: Plan your next meeting
+    menu_title: Try it
+    intro: Think of a meeting you have coming up, or use ours.
+    task: "**Our meeting:** a monthly team catch-up with eight staff, where one item is next year's budget."
+    fields:
+      - part: before
+        label: What will you tell people before the meeting?
+        placeholder: "I'll use an AI note-taker for the minutes. Tell me if you'd rather it wasn't on."
+        rows: 2
+      - part: during
+        label: What will you pause it for?
+        placeholder: Anything personal, and the part about individual pay.
+        rows: 2
+      - part: after
+        label: Who should get the summary, and what will you check?
+        placeholder: Only the team. I'll check actions, names and dates before I send it.
+        rows: 2
+    result_label: Your meeting plan
+    empty_text: Your plan will appear here as you type.
+    copy_label: Copy plan
+    copied_text: Copied. Paste it into your meeting invite or notes.
+    checklist:
+      title: After your meeting, check
+      items:
+        - Everyone knew the tool was on, and could say no.
+        - Nothing personal or confidential went into the summary.
+        - I checked names, numbers and actions.
+        - Only the right people got the summary.
+
+  # ---------- 8. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your meeting card.
+    questions:
+      - question: Hiro wants to use an AI note-taker in a team meeting. What should he do first?
+        options:
+          a: Turn it on quietly, so people act naturally
+          b: "Check it's allowed, tell everyone, and give them a chance to say no"
+          c: Only tell people if they ask
+        answer: b
+        feedback: "People should know before they're recorded. In some places it's the law."
+
+      - question: During a meeting, a colleague starts talking about a family emergency. What should Ayesha do?
+        options:
+          a: "Pause the note-taker, and say she's done so"
+          b: Keep recording, then delete it later
+          c: Ask the colleague to stop talking
+        answer: a
+        feedback: Pausing keeps private matters out of the record from the start.
+
+      - question: "The AI summary says Gus agreed to finish a report by Monday. He doesn't remember that. What's the most likely cause?"
+        options:
+          a: Gus forgot
+          b: The tool mixed up who said what, so the summary needs checking
+          c: The tool is always right about actions
+        answer: b
+        feedback: Meeting tools often confuse speakers and actions. Check before you share.
+
+      - type: match
+        question: Match each meeting to what to do.
+        choice_word: answer
+        choices: [Use it, Pause it, Leave it off]
+        lines:
+          - { text: "A weekly project update where everyone has agreed to the note-taker.", answer: Use it }
+          - { text: "A team meeting where one item is someone's health.", answer: Pause it }
+          - { text: "A disciplinary meeting with one staff member.", answer: Leave it off }
+        feedback: Routine meetings suit AI notes. Pause for private items, and keep one-to-one people matters off the record unless your rules say otherwise.
+
+      - question: "Ivan's note-taker is set to email the summary to everyone invited, including a supplier. What should he change?"
+        options:
+          a: Nothing, because everyone was in the meeting
+          b: Send it to himself first, check it, then share it with the right people
+          c: Turn off summaries for good
+        answer: b
+        feedback: Checking first catches mistakes and private details before they reach anyone else.
+
+  # ---------- 9. Take away ----------
+  - template: take-away
+    title: Your meeting card
+    menu_title: Take away
+    intro: You can now use AI in meetings safely and fairly. Download the card and keep it beside you.
+    table:
+      caption: "Meeting card: Before, During and After"
+      columns: [When, Ask yourself, Do this]
+      rows:
+        - part: before
+          cells: ["Is the tool allowed? Does everyone know? Who gets the summary?", "Tell people in the invite, give them a choice, and send the summary to yourself first."]
+        - part: during
+          cells: ["Is anything personal or confidential coming up?", "Pause the tool and say so. Turn it off if anyone asks."]
+        - part: after
+          cells: ["Are the names, numbers and actions right? Who needs this?", "Check against your notes, fix mistakes, then share with the right people."]
+    job_aid:
+      title: Meeting card
+      intro: Use these three habits every time AI records or summarises a meeting.
+      footer: "**Remember:** tell people first, keep private matters out, and check the summary before anyone else sees it."
+    next: "**Well done!** This is the last module of AI at Work Essentials."

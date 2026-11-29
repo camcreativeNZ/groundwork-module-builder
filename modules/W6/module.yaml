@@ -1,0 +1,217 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI at Work Essentials (tool-neutral). No product names, logos or screenshots.
+# Builds on F6 and adds shadow AI and work versus personal accounts. All names and details are made up.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/EEkzBUKms9rbRLru8EugEG
+
+id: W6
+title: Keeping data safe
+level: AI at Work Essentials
+version: 1
+minutes: 16
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: ok, label: OK to share }
+  - { id: rules, label: Check your rules }
+  - { id: dont, label: "Don't share" }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Yara
+    story: |
+      Yara leads a customer service team. She has 200 complaints from last month in a spreadsheet, and she wants to find the main themes before her team meeting.
+
+      Her work AI tool is slow today, so she opens the free account on her phone, pastes in the whole spreadsheet, and types:
+    prompt:
+      label: Yara's prompt
+      text: What are the top five themes in these complaints?
+    image:
+      file: assets/yara-phone.svg
+      alt: A person on a phone, with rows of a spreadsheet flowing away to a distant cloud
+    reply:
+      label: AI assistant's reply (shortened)
+      text: |
+        1. **Late deliveries:** "My parcel was two weeks late." ==(Elena Ruiz, elena.r@example.com, account 556201)==
+        2. **Billing errors:** "I was charged twice." ==(Tom Becker, t.becker@example.com, account 448812)==
+        3. **Hard-to-reach phone lines…**
+      note: Exactly what Yara needed, in under a minute.
+    reflection:
+      question: What's the problem?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **Yara has put 200 customers' personal details into a personal account her organisation doesn't control.** The free account may keep the data and use it to train the AI, and her organisation can't ask for it to be deleted. That could break privacy law, her organisation's rules and its promises to customers.
+
+        And she didn't need the names at all to find the themes. In this module you'll learn how to get the same result safely.
+
+  # ---------- 2. What can I share? ----------
+  - template: flip-cards
+    title: What can I share?
+    menu_title: What can I share
+    intro: Before you paste anything into an AI tool, ask which group it's in. Select each card.
+    cards:
+      - { part: ok, back: "public information, your own writing, general questions, and made-up examples." }
+      - { part: rules, back: "internal documents, client or customer names, unpublished plans, and anything marked confidential. Only use an approved work tool, and only if your rules allow it." }
+      - { part: dont, back: "passwords and access codes, other people's health, money or personal details, and anything you've promised to keep private." }
+    tip: "**Tip:** if you wouldn't post it on a noticeboard in a public place, stop and check."
+
+  # ---------- 3. Shadow AI ----------
+  - template: flip-cards
+    title: Why unapproved tools are a risk
+    menu_title: Unapproved tools
+    intro: Using a tool your organisation hasn't approved is sometimes called "shadow AI". Select each card to see why it matters.
+    cards:
+      - { front: Your data may be kept, back: "some free tools store what you type and use it to train their AI." }
+      - { front: No agreement protects you, back: "approved work tools usually come with a contract about how data is handled. Personal accounts don't." }
+      - { front: "It can't be undone", back: "once information is shared, your organisation may not be able to get it deleted." }
+      - { front: It can break rules and promises, back: "privacy law, client contracts and your organisation's own policies may all forbid it." }
+    tip: "**Tip:** if your work tool isn't working, wait or ask for help. Don't switch to a personal account."
+
+  # ---------- 4 to 6. Yara tries again ----------
+  - template: step-builder
+    prompt_label: Yara's prompt so far
+    steps:
+      - label: Approved tool
+        menu_title: Use the approved tool
+        title: Use the approved tool
+        content:
+          - The next day, Yara opens the AI tool on her organisation's approved list and signs in with her work account.
+          - tip: "**Tip:** a slow approved tool is still safer than a fast unapproved one."
+        adds: What are the top five themes in these customer complaints?
+        reply: |
+          1. **Late deliveries:** "My parcel was two weeks late." ==(Elena Ruiz, elena.r@example.com, account 556201)==
+          2. **Billing errors:** "I was charged twice." ==(Tom Becker, t.becker@example.com, account 448812)==
+          3. **Hard-to-reach phone lines…**
+        note: Safer, because her organisation controls this tool. But she still pasted in more than the task needed.
+
+      - label: Only what's needed
+        menu_title: Share only what's needed
+        title: Share only what's needed
+        content:
+          - Yara deletes the name, email and phone columns, and pastes in only the complaint text.
+          - tip: "**Tip:** ask yourself, \"Does the tool need this to do the job?\""
+        adds: "[Complaint text only: 200 rows, no names or contact details.]"
+        reply: |
+          1. **Late deliveries:** "My parcel was two weeks late."
+          2. **Billing errors:** "I was charged twice. ==Mr Becker on account 448812== says the same."
+          3. **Hard-to-reach phone lines…**
+        note: Same result, much less risk. But a few complaints mention people by name inside the text.
+
+      - label: Placeholders
+        menu_title: Use placeholders
+        title: Swap details for placeholders
+        content:
+          - Yara searches the text for names and account numbers and swaps them for placeholders, such as [Customer A] and [Account number].
+          - tip: "**Tip:** placeholders keep the meaning without the private details. You can add the real ones back yourself later."
+        adds: I've replaced names and account numbers with placeholders such as [Customer A].
+        reply: |
+          1. **Late deliveries (64 complaints):** "[Customer A] waited three weeks for a refund."
+          2. **Billing errors (41):** "I was charged twice on [Account number]."
+          3. **Hard-to-reach phone lines (37)…**
+        note: Ready for the team meeting. Yara checks the counts against a sample of the spreadsheet before she shares them.
+        success: Same question, same useful answer, and no customer's private details left her organisation's tool.
+
+  # ---------- 7. Practice ----------
+  - template: try-it
+    title: Make a prompt safe to share
+    menu_title: Try it
+    intro: Take a prompt you'd like to use, or use ours, and make it safe before you paste it.
+    task: "**Our prompt:** \"Write a reply to Mere Thompson (mere.t@example.com, account 448812) about her late refund of 240 dollars.\""
+    fields:
+      - label: Which approved tool and account will you use?
+        placeholder: Our approved chat assistant, signed in with my work account.
+        rows: 2
+        in_prompt: false
+      - label: What does the tool actually need?
+        placeholder: The problem (a late refund) and the amount. Not her email or account number.
+        rows: 2
+        in_prompt: false
+      - label: Rewrite the prompt with placeholders
+        placeholder: Write a friendly reply to [Customer] about a late refund of [amount]. Say it will arrive within five working days.
+        rows: 3
+    result_label: Your safer prompt
+    copy_label: Copy prompt
+    checklist:
+      title: Check your prompt
+      items:
+        - I'm using an approved tool and a work account.
+        - I've removed anything the tool doesn't need.
+        - Names, contact details and account numbers are now placeholders.
+        - Nothing in it is on the "Don't share" list.
+    privacy: Nothing you type on this screen is saved or sent anywhere.
+
+  # ---------- 8. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your data card.
+    questions:
+      - question: Leo wants help writing a staff performance review. Which version is safest to paste into an approved work tool?
+        options:
+          a: The full review, with the staff member's name and salary
+          b: The main points, with the name swapped for [Staff member] and no salary
+          c: The full review, but in a personal account so work can't see it
+        answer: b
+        feedback: Give only what's needed, and swap names for placeholders. A personal account makes things riskier, not safer.
+
+      - question: Imogen's approved AI tool is down. A colleague suggests a free website instead. What should she do?
+        options:
+          a: Use the free website just this once
+          b: Wait for the approved tool, or do the task without AI
+          c: Use the free website but delete the chat afterwards
+        answer: b
+        feedback: Deleting a chat doesn't always delete the data. If the approved tool isn't available, wait or work without it.
+
+      - question: Which of these should never go into an AI tool?
+        options:
+          a: A public news article you want summarised
+          b: A password for a shared system
+          c: A made-up example customer
+        answer: b
+        feedback: Passwords and access codes stay out of every AI tool, approved or not.
+
+      - type: match
+        question: Match each item to its group.
+        choice_word: group
+        choices: [OK to share, Check your rules, "Don't share"]
+        lines:
+          - { text: "Your organisation's published annual report.", answer: OK to share }
+          - { text: "A draft plan for next year that hasn't been announced.", answer: Check your rules }
+          - { text: "A customer's bank card number.", answer: "Don't share" }
+        feedback: Public information is fine. Internal plans depend on your rules and tool. Other people's financial details stay out.
+
+      - question: Rangi accidentally pastes a customer's contact details into an AI tool. What's the best next step?
+        options:
+          a: Say nothing, because it was an accident
+          b: Tell his manager or privacy contact straight away, so they can decide what to do
+          c: Ask the AI tool to forget it
+        answer: b
+        feedback: Mistakes happen. Reporting quickly lets your organisation limit the harm.
+
+  # ---------- 9. Take away ----------
+  - template: take-away
+    title: Your data card
+    menu_title: Take away
+    intro: You now know how to get help from AI without putting private information at risk. Download the card and keep it beside you.
+    table:
+      caption: "Data card: what you can share with an AI tool"
+      columns: [Group, Examples, What to do]
+      rows:
+        - part: ok
+          cells: ["Public information, your own writing, general questions, made-up examples", "Go ahead, in any approved tool."]
+        - part: rules
+          cells: ["Internal documents, client names, unpublished plans, anything marked confidential", "Only in an approved work tool, and only if your rules allow it."]
+        - part: dont
+          cells: ["Passwords, other people's health, money or personal details, anything promised as private", "Leave it out, or swap it for a placeholder."]
+    job_aid:
+      title: Data card
+      intro: Before you paste anything into an AI tool, check which group it's in.
+      footer: "**Remember:** use an approved tool and a work account, share only what's needed, and report any slip straight away."
+    next: "**Next module:** W7 AI for everyday tasks, where you'll put everything together on real work tasks."
