@@ -1,0 +1,217 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI at Work Essentials (tool-neutral). No product names, logos or screenshots.
+# Same method as F3 (Goal, Context, Format) with a new story.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/116MYU4nKdN7LkeMQF5maw
+
+id: W3
+title: Your first prompts
+level: AI at Work Essentials
+version: 1
+minutes: 18
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: goal, label: Goal }
+  - { id: context, label: Context }
+  - { id: format, label: Format }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Ngozi
+    story: |
+      Ngozi works in HR. Her organisation is running a free first-aid course, and she needs to invite 60 staff across two sites.
+
+      She opens her AI tool and types:
+    prompt:
+      label: Ngozi's prompt
+      text: Write something about the first-aid course.
+    image:
+      file: assets/ngozi-laptop.svg
+      alt: A person at a laptop looking unsure at a long announcement
+    reply:
+      label: AI assistant's reply (shortened)
+      text: |
+        **Join Our Life-Saving First-Aid Training!**
+
+        We're thrilled to announce a ==comprehensive two-day first-aid certification== taking place ==on 14 and 15 June== at ==our main conference centre==. ==Lunch will be provided==, and attendees will receive ==an internationally recognised certificate==…
+      note: …and it carries on for another 200 words.
+    reflection:
+      question: Why didn't this work?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **An AI tool only knows what you tell it.** Ngozi gave it a topic, but no goal, no facts and no idea what a good invitation looks like, so it guessed. The highlighted parts are made up: the length of the course, the dates, the place, the lunch and the certificate.
+
+        In this module you'll learn three parts that fix this.
+
+  # ---------- 2. Key ideas ----------
+  - template: flip-cards
+    title: The three parts of a clear request
+    menu_title: The three parts
+    intro: A clear request gives your AI tool three things. Select each card to see what it means.
+    cards:
+      - { part: goal, back: "what you want, and what it's for." }
+      - { part: context, back: "the facts and audience the tool can't know." }
+      - { part: format, back: "what the finished result should look like." }
+    tip: Over the next three screens, you'll help Ngozi add each part and watch the answer improve.
+
+  # ---------- 3 to 5. Build it up ----------
+  - template: step-builder
+    prompt_label: Ngozi's prompt so far
+    steps:
+      - part: goal
+        menu_title: Goal
+        title: "Goal: say what you want and what it's for"
+        content:
+          - compare:
+              weak: Write something about the first-aid course.
+              better: Write an invitation to our first-aid course, *so staff know what it is and sign up before places run out.*
+          - tip: "**Tip:** the \"so that\" part tells the tool what matters most."
+        adds: Write an invitation to our first-aid course, so staff know what it is and sign up before places run out.
+        reply: |
+          **Subject: You're invited: free first-aid course**
+
+          Hi everyone, we're running a first-aid course, and we'd love you to join. The course is on ==[date]== at ==[venue]==. Places are limited, so ==[how to sign up]==…
+        note: "Better: it's an invitation with a clear purpose. But the tool doesn't know the facts, so it leaves gaps."
+
+      - part: context
+        menu_title: Context
+        title: "Context: give the facts and the audience"
+        content:
+          - ticks:
+              - "The facts: a **3-hour course on Wednesday 9 September, 9 am to 12 noon**, in the **Level 2 training room**."
+              - "Places: **12 per session**, and there are **two sessions**."
+              - "How to book: **reply to Ngozi by Friday 28 August**."
+              - "The audience: 60 staff at two sites, many on shifts, mostly reading on their phones."
+          - tip: "**Tip:** if you'd need to explain it to a new colleague, explain it to the AI tool."
+        adds: It's a free 3-hour course on Wednesday 9 September, 9 am to 12 noon, in the Level 2 training room. There are two sessions of 12 places. Staff book by replying to Ngozi by Friday 28 August. It's for 60 staff at two sites, many on shifts, mostly reading on their phones.
+        reply: |
+          **Subject: First-aid training opportunity for all staff**
+
+          Dear colleagues, we are pleased to advise that a first-aid training opportunity will be made available to all staff members. The course will take place on Wednesday 9 September from 9 am to 12 noon in the Level 2 training room. There will be two sessions, each with a maximum of 12 participants. Staff members wishing to attend are kindly requested to reply to Ngozi by no later than Friday 28 August…
+        note: The facts are right now. But it's long and formal, which is hard to read on a phone.
+
+      - part: format
+        menu_title: Format
+        title: "Format: describe the finished result"
+        content:
+          - "Ngozi adds: **\"Under 100 words, friendly tone, a clear subject line, and the key details as a short list.\"**"
+          - tip: "**Tip:** think about length, tone and layout."
+        adds: Under 100 words, friendly tone, a clear subject line, and the key details as a short list.
+        reply: |
+          **Subject: Free first-aid course: book your place by 28 August**
+
+          Hi everyone, we're running a free 3-hour first-aid course, and you're welcome to join.
+
+          - **When:** Wednesday 9 September, 9 am to 12 noon
+          - **Where:** Level 2 training room
+          - **Places:** 12 per session, two sessions
+
+          To book, reply to Ngozi by Friday 28 August. Places go fast!
+        note: Short, friendly and ready to send. Ngozi checks every detail against her notes before she sends it.
+        success: Same request, three short additions, and Ngozi has an invitation ready to send.
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Your turn
+    menu_title: Try it
+    intro: Pick a real task from your week, or use ours.
+    task: "**Our task:** a customer has asked why their order is late, and you need to reply today."
+    fields:
+      - part: goal
+        label: "Goal: what do you want, and what is it for?"
+        placeholder: Write a reply to a customer whose order is late, so they know what's happening and stay happy with us…
+        rows: 2
+      - part: context
+        label: "Context: what facts and audience would the tool have to guess?"
+        placeholder: The order was due on… It's late because… It will now arrive… The customer is…
+        rows: 3
+      - part: format
+        label: "Format: how long, what tone, what layout?"
+        placeholder: Under 120 words, warm and apologetic, no jargon…
+        rows: 2
+    result_label: Your prompt
+    checklist:
+      title: Check your result
+      items:
+        - I said what it's for.
+        - I gave the facts the tool needed.
+        - I said how long and in what tone.
+        - I'd send this with only small edits.
+    privacy: "Nothing you type on this screen is saved or sent anywhere. Before you paste a prompt into your AI tool, leave out real customer names and details unless your tool is approved for them."
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your prompt card.
+    questions:
+      - question: "Owen asks his AI tool: \"Summarise this report.\" The summary is far too long for what he needs. What's missing?"
+        options:
+          a: A goal
+          b: A format, for example "five bullet points for my manager"
+          c: Nothing. The tool just got it wrong.
+        answer: b
+        feedback: The tool didn't know how long the summary should be, or who it was for. Saying the format fixes it.
+
+      - question: Which prompt gives the most useful context?
+        options:
+          a: "\"Write a welcome message.\""
+          b: "\"Write a friendly welcome message.\""
+          c: "\"Write a welcome message for Ines, our new accounts assistant, who starts Monday and will sit with the finance team.\""
+        answer: c
+        feedback: The third prompt gives a name, role and timing that the tool can't guess.
+
+      - question: Theo gets an answer full of made-up details. What's the best next step?
+        options:
+          a: Add the real facts to the prompt and ask again
+          b: Ask the tool to try harder
+          c: Switch to a different AI tool
+        answer: a
+        feedback: When a tool has gaps to fill, it guesses. Give it the facts.
+
+      - type: match
+        question: Match each line of this prompt to its part.
+        choice_word: part
+        choices: [Goal, Context, Format]
+        lines:
+          - { text: "\"Write a notice about the car park closing, so staff can plan how to get to work.\"", answer: Goal }
+          - { text: "\"The car park is closed from 3 to 7 November for resurfacing. The nearest public car park is on Bridge Road.\"", answer: Context }
+          - { text: "\"Four short lines, plain and clear, for a noticeboard.\"", answer: Format }
+        feedback: Each line does one job, and together they give the tool everything it needs.
+
+      - question: "Malia wants a meeting agenda. Her prompt: \"Create an agenda for Thursday's team meeting, so we can agree next year's budget. One page, with times.\" Which part is missing?"
+        options:
+          a: Goal
+          b: "Context: who's coming, what topics, and how long"
+          c: Format
+        answer: b
+        feedback: Malia has a goal and a format, but the tool doesn't know the topics or how long the meeting is.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your prompt card
+    menu_title: Take away
+    intro: You've learned to write a clear request in three parts. Download the card and keep it beside you.
+    table:
+      caption: "Prompt card: Goal, Context and Format"
+      columns: [Part, Ask yourself, Example]
+      rows:
+        - part: goal
+          cells: ["What do I want, and what is it for?", "\"Write an invitation to our first-aid course, so staff sign up.\""]
+        - part: context
+          cells: ["What facts and audience can't the tool know?", "\"3 hours, 9 September, Level 2 training room, 60 staff on phones.\""]
+        - part: format
+          cells: ["How long, what tone, what layout?", "\"Under 100 words, friendly, a short list of details.\""]
+    job_aid:
+      title: Prompt card
+      intro: Before you ask an AI tool for something, check your request has all three parts.
+      footer: "**Remember:** an AI tool only knows what you tell it. Check every fact before you send."
+    next: "**Next module:** W4 Getting better answers, where you'll learn to improve a reply instead of starting again."

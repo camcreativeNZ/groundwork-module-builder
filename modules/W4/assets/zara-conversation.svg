@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">
+  <rect x="20" y="176" width="280" height="10" rx="3" class="ill-desk"/>
+  <rect x="140" y="108" width="120" height="68" rx="6" class="ill-screen"/>
+  <rect x="124" y="172" width="152" height="6" rx="3" class="ill-desk"/>
+  <g class="ill-lines"><rect x="152" y="122" width="80" height="6" rx="3"/><rect x="152" y="136" width="96" height="6" rx="3"/><rect x="152" y="150" width="64" height="6" rx="3"/></g>
+  <path d="M150 18 h96 a10 10 0 0 1 10 10 v24 a10 10 0 0 1 -10 10 h-70 l-14 12 v-12 h-12 a10 10 0 0 1 -10 -10 v-24 a10 10 0 0 1 10 -10 z" class="ill-screen"/>
+  <g class="ill-lines"><rect x="154" y="30" width="84" height="6" rx="3"/><rect x="154" y="44" width="64" height="6" rx="3"/></g>
+  <path d="M206 70 h80 a10 10 0 0 1 10 10 v14 a10 10 0 0 1 -10 10 h-10 v10 l-12 -10 h-58 a10 10 0 0 1 -10 -10 v-14 a10 10 0 0 1 10 -10 z" class="ill-p1"/>
+  <circle cx="76" cy="86" r="24" fill="#b07a56"/>
+  <path d="M52 84 Q50 56 76 56 Q102 56 100 84 Q100 112 92 120 L92 90 Q84 70 76 70 Q62 70 60 90 L60 120 Q52 112 52 84 Z" class="ill-ink"/>
+  <path d="M36 176 Q41 122 76 118 Q111 122 116 176 Z" class="ill-shirt"/>
+  <circle cx="68" cy="88" r="2.5" class="ill-ink"/><circle cx="84" cy="88" r="2.5" class="ill-ink"/>
+  <path d="M69 98 Q76 103 83 98" class="ill-stroke"/>
+</svg>

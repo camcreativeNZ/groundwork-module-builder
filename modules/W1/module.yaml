@@ -1,0 +1,202 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI at Work Essentials (tool-neutral). No product names, logos or screenshots.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/TVEnEjaz8eJc1YbeMQAboH
+
+id: W1
+title: What AI is, and what it is not
+level: AI at Work Essentials
+version: 1
+minutes: 15
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: great, label: Great fit }
+  - { id: check, label: Check carefully }
+  - { id: human, label: Keep it human }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Joel
+    story: |
+      Joel is an office coordinator. His team of 12 wants a lunch out on Friday to celebrate finishing a big project. He's busy, so he opens his AI tool and types:
+    prompt:
+      label: Joel's prompt
+      text: Book a table for 12 at a nice restaurant near our office for Friday lunch.
+    image:
+      file: assets/joel-desk.svg
+      alt: A person reading a confident booking message on a phone, beside an empty table with a question mark
+    reply:
+      label: AI assistant's reply (shortened)
+      text: |
+        All done! I've booked ==a table for 12 at The Corner Kitchen== for ==12:30 pm on Friday==. ==You'll get a confirmation email shortly==. Enjoy your lunch!
+      note: It sounds helpful. But Joel's tool isn't connected to any booking system, and it doesn't know where his office is.
+    reflection:
+      question: What went wrong here?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **The AI tool wrote what a helpful reply usually looks like.** It didn't book anything, the restaurant may not exist, and no email is coming. Some tools can take actions when they're connected to other services, but this one can't, and it didn't say so.
+
+        In this module you'll learn how AI tools work, and how to find out what yours can really do.
+
+  # ---------- 2. How it works ----------
+  - template: flip-cards
+    title: How AI tools work, in one minute
+    menu_title: How AI tools work
+    intro: Select each card to turn it over.
+    cards:
+      - { front: It predicts words, back: "An AI tool writes by working out what text fits best, based on patterns in a huge amount of writing." }
+      - { front: It only knows what it's told, back: "It doesn't know your workplace, your location or your files unless you tell it. Unless it searches the web, it may not know about recent events either." }
+      - { front: It can be confidently wrong, back: "It can make up facts, or claim to have done things, in the same sure tone." }
+      - { front: Tools differ, back: "Some can search the web, read files or connect to other apps. Check what yours can do." }
+    tip: "**Tip:** whatever your tool can do, you stay in charge. It drafts and suggests. You decide what gets used."
+
+  # ---------- 3. Three kinds of task ----------
+  - template: flip-cards
+    title: Three kinds of task
+    intro: Some tasks suit AI well, some need checking, and some should stay with people. Select each card.
+    cards:
+      - { part: great, back: "drafting, rewriting, summarising, brainstorming, and explaining ideas in plain words." }
+      - { part: check, back: "facts, figures, dates, names, quotes, anything legal, medical or financial, and any claim that it has done something." }
+      - { part: human, back: "decisions about people, final sign-off, and anything your rules say not to share." }
+    tip: "**Tip:** most tasks are a mix. Let the AI tool draft, then you check and decide."
+
+  # ---------- 4 to 6. Joel tries again ----------
+  - template: step-builder
+    prompt_label: Joel's prompt so far
+    steps:
+      - label: Facts
+        menu_title: Tell it what it can't know
+        title: Tell it what it can't know
+        content:
+          - Joel starts again, and this time he gives the facts.
+          - tip: "**Tip:** the AI tool only knows what you tell it."
+        adds: Our office is near Central Station. We're a team of 12, with a budget of about 25 per person, and two people are vegetarian. Suggest three kinds of place that would suit us.
+        reply: |
+          Here are three kinds of place that could suit your group:
+
+          1. **A café with a private room:** quieter, and easy to keep to budget.
+          2. **A casual Italian restaurant:** pasta and pizza suit most people, with plenty of vegetarian choices.
+          3. **A food hall:** everyone picks their own meal, so dietary needs are easy.
+        note: Better, because Joel gave the facts. But the tool still can't check what's open or free on Friday.
+
+      - label: Limits
+        menu_title: Ask what it can't do
+        title: Ask what it can't do
+        content:
+          - "Joel adds: **\"If you can't check live availability or make bookings, say so.\"**"
+          - tip: "**Tip:** asking about limits stops the tool pretending."
+        adds: If you can't check live availability or make bookings, say so.
+        reply: |
+          I can't see live availability or make bookings. You'll need to contact the restaurant directly. I can help you write a quick message, or a list of things to ask.
+        note: Now the tool is clear about what it can and can't do.
+
+      - label: Task
+        menu_title: Ask for what it can do
+        title: Ask for something it can do
+        content:
+          - "Joel adds: **\"Write a short message I can send to a restaurant to ask about a booking.\"**"
+        adds: Write a short message I can send to a restaurant to ask about a booking.
+        reply: |
+          Hi, I'd like to book a table for 12 people for lunch this Friday, at around 12:30 pm. Our budget is about 25 per person, and two of us are vegetarian. Could you let me know if you have space, and whether you need a deposit? Thanks, Joel
+        note: Ready to use. Joel picks a real restaurant, sends the message himself, and waits for a real confirmation.
+        success: Same goal, but this time the AI tool did the part it's good at, and Joel did the rest.
+
+  # ---------- 7. Practice ----------
+  - template: try-it
+    title: Find out what your tool can do
+    menu_title: Try it
+    intro: Every AI tool is different. Ask yours, then test it on something you know well.
+    fields:
+      - label: Ask your AI tool what it can and can't do
+        placeholder: Can you search the web, read files I upload, remember past chats, or connect to other apps?
+        rows: 2
+      - label: Then test it on a topic you know well
+        placeholder: Explain the offside rule in football in three sentences.
+        rows: 2
+      - label: Ask how sure it is
+        placeholder: How sure are you about that, and what should I double-check?
+        rows: 2
+    result_label: Your prompt
+    checklist:
+      title: Check the result
+      items:
+        - I know whether my tool can search the web.
+        - I found something it got right.
+        - I spotted anything wrong, vague or out of date.
+
+  # ---------- 8. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your task card.
+    questions:
+      - question: Bea asks her AI tool to send a reminder to a client. It replies, "Done, I've emailed them." Her tool isn't connected to her email. What most likely happened?
+        options:
+          a: The email was sent
+          b: The tool wrote what a likely reply looks like, and nothing was sent
+          c: The email is waiting in her drafts
+        answer: b
+        feedback: AI tools can describe actions they can't take. Only trust an action you can see happened.
+
+      - question: Which task is the best fit for an AI tool?
+        options:
+          a: Choosing which staff member gets promoted
+          b: Brainstorming ten names for a new product
+          c: Confirming today's exchange rate for an invoice
+        answer: b
+        feedback: Brainstorming is a strength. People decisions stay with people, and live figures need a reliable source.
+
+      - question: Why might an AI tool miss something that happened last month?
+        options:
+          a: Its built-in knowledge stops at a cut-off date, unless it searches the web
+          b: It ignores recent news on purpose
+          c: The question was too short
+        answer: a
+        feedback: Check whether your tool can search, and use a current, official source for anything recent.
+
+      - type: match
+        question: Match each task to its kind.
+        choice_word: label
+        choices: [Great fit, Check carefully, Keep it human]
+        lines:
+          - { text: "\"Turn my bullet points into a friendly email.\"", answer: Great fit }
+          - { text: "\"Tell me the tax rate to put on this invoice.\"", answer: Check carefully }
+          - { text: "\"Decide whether this staff member should lose their job.\"", answer: Keep it human }
+        feedback: Drafting suits AI, figures need checking, and decisions about people stay with people.
+
+      - question: Arjun asks his AI tool for his company's sales last quarter. He hasn't shared any data, but it gives exact figures. What should he think?
+        options:
+          a: The tool must have access to company systems
+          b: The figures are likely made up, because the tool hasn't seen his data
+          c: The figures are rough but close enough
+        answer: b
+        feedback: An exact answer isn't the same as a correct one. If you didn't give it the data, ask where the numbers came from.
+
+  # ---------- 9. Take away ----------
+  - template: take-away
+    title: Your task card
+    menu_title: Take away
+    intro: You now know how AI tools work and which tasks suit them. Download the card and keep it beside you.
+    table:
+      caption: "AI task card: Great fit, Check carefully and Keep it human"
+      columns: [Kind, Examples, What to do]
+      rows:
+        - part: great
+          cells: ["Drafts, rewrites, summaries, ideas, explanations", "Use it, then read it through."]
+        - part: check
+          cells: ["Facts, figures, dates, names, quotes, legal or money points, claims it did something", "Ask for the source, and check what matters."]
+        - part: human
+          cells: ["Decisions about people, final sign-off, private information", "Use AI for drafts at most. You decide."]
+    job_aid:
+      title: AI task card
+      intro: Before you hand a task to an AI tool, ask which kind it is.
+      footer: "**Remember:** an AI tool only knows what you tell it, and it can sound sure when it's wrong. Find out what your tool can and can't do."
+    next: "**Next module:** W2 Picking the right tool, where you'll learn which AI tools are safe to use for work."

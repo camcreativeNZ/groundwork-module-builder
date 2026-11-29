@@ -103,7 +103,8 @@
     screen.querySelector('.copy-btn').addEventListener('click', function () {
       var t = text();
       if (!t) { copyStatus.textContent = 'Type your prompt first.'; return; }
-      function done() { copyStatus.textContent = 'Copied. Paste it into Claude.'; }
+      var copyBtn = screen.querySelector('.copy-btn');
+      function done() { copyStatus.textContent = copyBtn.getAttribute('data-copied') || 'Copied. Paste it into Claude.'; }
       function fallback() {
         var ta = document.createElement('textarea');
         ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'absolute'; ta.style.left = '-9999px';

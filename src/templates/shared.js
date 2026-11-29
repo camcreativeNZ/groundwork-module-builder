@@ -78,4 +78,11 @@ function renderImage(img, id, ctx) {
   return '<img src="' + esc(img.file) + '" alt="' + (img.decorative ? '' : esc(img.alt)) + '">';
 }
 
-module.exports = { partTag, partClass, partLabel, contentBlocks, renderBlocks, imageSchema, renderImage, esc, inline, blocks };
+// The AI tool a module is about. Claude unless the module sets "tool:" (used by tool-neutral courses).
+function tool(ctx) {
+  const t = (ctx && ctx.module && ctx.module.tool) || null;
+  if (!t) return { name: 'Claude', replyLabel: 'Claude\'s reply', openUrl: 'https://claude.ai/new', openLabel: 'Open Claude in a new tab' };
+  return { name: t.name, replyLabel: t.reply_label || 'AI assistant\'s reply', openUrl: t.open_url || null, openLabel: t.open_label || ('Open ' + t.name + ' in a new tab') };
+}
+
+module.exports = { tool, partTag, partClass, partLabel, contentBlocks, renderBlocks, imageSchema, renderImage, esc, inline, blocks };
