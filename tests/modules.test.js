@@ -56,3 +56,11 @@ test('a Claude module keeps its Claude link and labels', async function () {
   assert.match(html, /href="https:\/\/claude\.ai\/new"/);
   assert.match(html, /data-copied="Copied\. Paste it into Claude\."/);
 });
+
+test('downloaded job aids are named after their module', async function () {
+  const report = await build({ module: path.join(ROOT, 'modules', 'W1', 'module.yaml'), out: path.join(ROOT, 'tests', 'output', 'W1-names') });
+  assert.ok(report.ok);
+  const html = fs.readFileSync(path.join(report.webDir, 'index.html'), 'utf8');
+  assert.match(html, /download="Groundwork-W1-What-AI-is-and-what-it-is-not-AI-task-card-A4\.pdf"/);
+  assert.match(html, /download="Groundwork-W1-What-AI-is-and-what-it-is-not-AI-task-card-Letter\.pdf"/);
+});
