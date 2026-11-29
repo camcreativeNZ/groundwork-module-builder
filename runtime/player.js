@@ -292,14 +292,131 @@
       if (scoreEl) scoreEl.textContent = bestScore + ' out of ' + QUESTIONS;
     });
   }
+  // Draws the certificate on a canvas (always in the light theme's colours) and saves it as a one-page
+  // landscape A4 PDF. This works where printing is blocked, such as some LMS windows and app previews.
+  function certColours() {
+    var root = document.documentElement;
+    var had = root.getAttribute('data-theme');
+    root.setAttribute('data-theme', 'light');
+    var cs = getComputedStyle(root);
+    var get = function (n) { return cs.getPropertyValue(n).trim(); };
+    var c = { surface: get('--surface'), ink: get('--ink'), soft: get('--ink-soft'), accent: get('--accent'), line: get('--line'),
+      head: get('--font-head') || getComputedStyle(document.body).fontFamily, body: getComputedStyle(document.body).fontFamily };
+    if (had === null) root.removeAttribute('data-theme'); else root.setAttribute('data-theme', had);
+    return c;
+  }
+  function drawCert(screen) {
+    var W = 1754, H = 1240;
+    var canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    var g = canvas.getContext('2d');
+    var c = certColours();
+    var text = function (sel) { var el = screen.querySelector(sel); return el ? el.textContent.trim() : ''; };
+    g.fillStyle = c.surface; g.fillRect(0, 0, W, H);
+    g.strokeStyle = c.accent; g.lineWidth = 8; g.strokeRect(48, 48, W - 96, H - 96);
+    g.lineWidth = 3; g.strokeRect(72, 72, W - 144, H - 144);
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    function line(str, y, size, weight, colour, family, spacing) {
+      var px = size;
+      do { g.font = weight + ' ' + px + 'px ' + family; px -= 2; } while (g.measureText(str).width > W - 320 && px > 16);
+      if ('letterSpacing' in g) g.letterSpacing = spacing || '0px';
+      g.fillStyle = colour; g.fillText(str, W / 2, y);
+      if ('letterSpacing' in g) g.letterSpacing = '0px';
+      return g.measureText(str).width;
+    }
+    line(text('.cert-brand').toUpperCase(), 215, 30, '700', c.accent, c.head, '4px');
+    line(text('.cert-heading'), 335, 80, '700', c.ink, c.head);
+    line(text('.cert-heading + .cert-small'), 450, 36, '400', c.soft, c.body);
+    var nameW = line(text('.cert-name'), 580, 76, '700', c.ink, c.head);
+    var under = Math.max(nameW + 60, W * 0.5);
+    g.strokeStyle = c.line; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(W / 2 - under / 2, 615); g.lineTo(W / 2 + under / 2, 615); g.stroke();
+    var smalls = screen.querySelectorAll('.cert .cert-small');
+    line(smalls.length > 1 ? smalls[1].textContent.trim() : '', 700, 36, '400', c.soft, c.body);
+    line(text('.cert-course'), 800, 58, '700', c.accent, c.head);
+    line(text('.cert-module'), 875, 36, '400', c.soft, c.body);
+    var facts = screen.querySelectorAll('.cert-facts > div');
+    var gap = 520, start = W / 2 - gap * (facts.length - 1) / 2;
+    facts.forEach(function (f, i) {
+      var x = start + gap * i;
+      g.textAlign = 'center';
+      g.font = '400 26px ' + c.body; g.fillStyle = c.soft;
+      if ('letterSpacing' in g) g.letterSpacing = '3px';
+      g.fillText(f.querySelector('dt').textContent.trim().toUpperCase(), x, 1010);
+      if ('letterSpacing' in g) g.letterSpacing = '0px';
+      g.font = '700 38px ' + c.body; g.fillStyle = c.ink;
+      g.fillText(f.querySelector('dd').textContent.trim(), x, 1065);
+    });
+    return canvas;
+  }
+  function pdfFromJpeg(bytes, w, h, title) {
+    var enc = function (str) { var a = new Uint8Array(str.length); for (var i = 0; i < str.length; i++) a[i] = str.charCodeAt(i) & 255; return a; };
+    var safe = String(title).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]/g, '').replace(/[\\()]/g, '');
+    var parts = [], offsets = [], length = 0;
+    var push = function (chunk) { parts.push(chunk); length += chunk.length; };
+    var draw = 'q 842 0 0 595 0 0 cm /Im0 Do Q';
+    push(enc('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n'));
+    var objs = [
+      '<< /Type /Catalog /Pages 2 0 R >>',
+      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>',
+      null,
+      '<< /Length ' + draw.length + ' >>\nstream\n' + draw + '\nendstream',
+      '<< /Title (' + safe + ') /Producer (Groundwork AI Training) >>'
+    ];
+    objs.forEach(function (o, i) {
+      offsets.push(length);
+      push(enc((i + 1) + ' 0 obj\n'));
+      if (o === null) {
+        push(enc('<< /Type /XObject /Subtype /Image /Width ' + w + ' /Height ' + h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bytes.length + ' >>\nstream\n'));
+        push(bytes);
+        push(enc('\nendstream'));
+      } else push(enc(o));
+      push(enc('\nendobj\n'));
+    });
+    var xref = length;
+    var table = 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n' +
+      offsets.map(function (n) { return ('000000000' + n).slice(-10) + ' 00000 n \n'; }).join('');
+    push(enc(table + 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R /Info 6 0 R >>\nstartxref\n' + xref + '\n%%EOF\n'));
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+  function saveCert(screen, help) {
+    var canvas = drawCert(screen);
+    var data = atob(canvas.toDataURL('image/jpeg', 0.92).split(',')[1]);
+    var bytes = new Uint8Array(data.length);
+    for (var i = 0; i < data.length; i++) bytes[i] = data.charCodeAt(i);
+    var name = screen.querySelector('.cert-name').textContent.trim();
+    var blob = pdfFromJpeg(bytes, canvas.width, canvas.height, 'Certificate: ' + name);
+    var tidy = function (t) { return t.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); };
+    var file = 'Groundwork-' + tidy(screen.dataset.module || 'module') + '-Certificate-' + (tidy(name) || 'learner') + '.pdf';
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = file; a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    help.textContent = 'Your certificate has been saved as ' + file + '. Check your downloads folder.';
+  }
   document.querySelectorAll('.cert-screen').forEach(function (screen) {
     var input = screen.querySelector('.cert-name-input');
+    var help = screen.querySelector('.cert-help');
     input.addEventListener('input', updateCert);
+    var needName = function () {
+      if (input.value.trim()) return false;
+      help.textContent = 'Type your name first, so it appears on the certificate.'; input.focus(); return true;
+    };
+    screen.querySelector('.cert-save').addEventListener('click', function () {
+      if (needName()) return;
+      help.textContent = 'Making your certificate…';
+      var go = function () {
+        try { saveCert(screen, help); } catch (e) { help.textContent = 'Your certificate couldn\'t be saved here. Try Print instead, or open the module in another browser.'; }
+      };
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(go, go); else go();
+    });
     screen.querySelector('.cert-print').addEventListener('click', function () {
-      var help = screen.querySelector('.cert-help');
-      if (!input.value.trim()) { help.textContent = 'Type your name first, so it appears on the certificate.'; input.focus(); return; }
+      if (needName()) return;
+      help.textContent = 'If no print window opens, use Download certificate instead.';
       document.body.classList.add('printing-cert');
-      try { window.print(); } catch (e) { help.textContent = 'Printing isn\'t available here. Use your browser\'s Print command instead.'; }
+      try { window.print(); } catch (e) { /* the message above already offers the download */ }
       document.body.classList.remove('printing-cert');
     });
   });

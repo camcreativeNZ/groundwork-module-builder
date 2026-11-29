@@ -75,3 +75,28 @@ test('without an LMS the learner types their name, and printing shows only the c
   assert.ok(await page.isVisible('.cert'));
   await page.close();
 });
+
+test('the download button saves a one-page PDF named after the module and learner', async function () {
+  const page = await browser.newPage({ acceptDownloads: true });
+  await page.goto(url);
+  await goToLast(page);
+  await page.click('#prevBtn'); await page.click('#prevBtn');
+  await page.check('input[name=q1][value=b]');
+  for (const part of ['Alpha', 'Beta']) { await page.click('.chip[data-part=' + part + ']'); await page.click('.slot[data-correct=' + part + ']'); }
+  await page.click('#submitQuiz');
+  await goToLast(page);
+
+  await page.click('.cert-save');
+  assert.match(await page.textContent('.cert-help'), /Type your name first/);
+
+  await page.fill('.cert-name-input', 'Mere Tāwhiri');
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('.cert-save')]);
+  assert.match(download.suggestedFilename(), /^Groundwork-.+-Certificate-Mere-Tawhiri\.pdf$/);
+  const fs = require('fs');
+  const bytes = fs.readFileSync(await download.path());
+  assert.strictEqual(bytes.slice(0, 5).toString(), '%PDF-');
+  assert.match(bytes.slice(-6).toString(), /%%EOF/);
+  assert.ok(bytes.length > 20000, 'the PDF should hold the certificate image');
+  assert.match(await page.textContent('.cert-help'), /saved as Groundwork-/);
+  await page.close();
+});

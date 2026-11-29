@@ -4,10 +4,10 @@ const { esc, inline } = require('../text');
 
 // A certificate of completion. It unlocks once the learner passes the module's knowledge check
 // (or straight away if the module has none). It shows the learner's name (from the LMS when there is one,
-// otherwise typed by the learner), the course, the date and the best score, and can be printed or saved as a PDF.
+// otherwise typed by the learner), the course, the date and the best score, and can be downloaded as a PDF (drawn in the browser) or printed.
 module.exports = {
   name: 'certificate',
-  summary: 'A certificate of completion with the learner\'s name, course, date and score, ready to print or save as a PDF.',
+  summary: 'A certificate of completion with the learner\'s name, course, date and score, ready to download as a PDF or print.',
   screens: 1,
   schema: {
     title: 'text', 'menu_title?': 'text', 'intro?': 'md',
@@ -46,10 +46,11 @@ module.exports = {
       (ctx.quizScreen ? '        <div><dt>Score</dt><dd class="cert-score"></dd></div>\n' : '') +
       '      </dl>\n' +
       '    </div>\n' +
-      '    <div class="row">\n      <button type="button" class="btn cert-print">Print or save as PDF</button>\n    </div>\n' +
-      '    <p class="muted cert-help" role="status">In the print window, choose "Save as PDF" to keep a copy. If nothing opens, use your browser\'s Print command.</p>\n' +
+      '    <div class="row">\n      <button type="button" class="btn cert-save">Download certificate (PDF)</button>\n' +
+      '      <button type="button" class="btn secondary cert-print">Print</button>\n    </div>\n' +
+      '    <p class="muted cert-help" role="status" aria-live="polite">Download a PDF copy to keep, or print it.</p>\n' +
       '  </div>';
     if (s.note) html += '\n  <p class="next">' + inline(s.note) + '</p>';
-    return [{ title: s.menu_title || s.title, html, cls: 'cert-screen' }];
+    return [{ title: s.menu_title || s.title, html, cls: 'cert-screen', attrs: { 'data-module': m.id } }];
   }
 };
