@@ -57,6 +57,13 @@ test('a try-it screen can set its own copied message', async function () {
   assert.doesNotMatch(html, /claude\.ai|Claude/);
 });
 
+test('a take-away "next" with a blank line makes two paragraphs', async function () {
+  const report = await build({ module: path.join(ROOT, 'modules', 'S3', 'module.yaml'), out: path.join(ROOT, 'tests', 'output', 'S3-next') });
+  assert.ok(report.ok);
+  const html = fs.readFileSync(path.join(report.webDir, 'index.html'), 'utf8');
+  assert.match(html, /<p class="next"><strong>Remember:<\/strong>[^<]*<\/p>\s*<p class="next"><strong>Next module:<\/strong>/);
+});
+
 test('a Claude module keeps its Claude link and labels', async function () {
   const report = await build({ module: path.join(ROOT, 'modules', 'F3', 'module.yaml'), out: path.join(ROOT, 'tests', 'output', 'F3-tool') });
   assert.ok(report.ok);
