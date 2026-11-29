@@ -47,3 +47,29 @@ test('Stripe signatures: good ones pass, wrong, old or missing ones fail', async
   const two = sign(body, 'whsec_test', t) + ',v1=' + '0'.repeat(64);
   assert.equal(await verifyStripeSignature(body, two, 'whsec_test', now), true);
 });
+
+test('checking an invite list: good rows, wrong emails, repeats, people already on the team and seats', async () => {
+  const { checkInvites } = await lib();
+  const members = [{ email: 'on@team.example' }, { email: 'gone@team.example', removed_at: '2026-01-01' }];
+  const r = checkInvites([
+    { email: ' New@Team.example ', name: '  Sam   Lee ' }, { email: 'bad' }, { email: 'new@team.example' },
+    { email: 'on@team.example' }, { email: 'gone@team.example' }, { email: '' }
+  ], members, 1);
+  assert.deepEqual(r.rows.map((x) => x.problem), [null, 'Email address looks wrong', 'Listed more than once', 'Already on the team', null, 'No email address']);
+  assert.equal(r.rows[0].email, 'new@team.example');
+  assert.equal(r.rows[0].name, 'Sam Lee');
+  assert.equal(r.rows[4].returning, true);
+  assert.equal(r.ready, 2);
+  assert.equal(r.needMore, 1);
+  assert.equal(checkInvites(new Array(1001).fill({ email: 'a@b.co' }), [], 5).tooMany, true);
+});
+
+test('progress counts only modules in the plan, and spreadsheet cells are safe', async () => {
+  const { memberProgress, toCsv } = await lib();
+  const p = memberProgress([
+    { module_id: 'F1', status: 'completed', updated_at: '2026-11-01' }, { module_id: 'F2', status: 'incomplete', updated_at: '2026-11-03' },
+    { module_id: 'P1', status: 'completed', updated_at: '2026-11-05' }
+  ], ['F1', 'F2', 'F3', 'F4']);
+  assert.deepEqual(p, { completed: 1, started: 2, total: 4, percent: 25, last: '2026-11-03' });
+  assert.equal(toCsv([['a', 'b, c', 'say "hi"', '=SUM(A1)', null]]), 'a,"b, c","say ""hi""",\'=SUM(A1),\r\n');
+});

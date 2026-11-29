@@ -56,6 +56,9 @@
     });
   }
 
+  // The Team page (team.js) uses the same login.
+  window.GW = { sb: sb, whenSignedIn: whenSignedIn, show: show, busy: busy };
+
   // ---------- Log in ----------
   var loginForm = $('login-form');
   if (loginForm) {
@@ -163,8 +166,16 @@
       var locked = q.get('locked');
       if (locked && /^[FPAML]\d{1,2}$/.test(locked)) note(locked + ' isn\'t in your plan. <a href="pricing.html#full-suite">See the full suite</a> to open every module.', true);
 
+      // Link any team invitations sent to this email before the account existed, and show admins their Team page.
+      var linked = sb.rpc('link_my_invites').then(function () { return null; }, function () { return null; });
+      linked.then(function () {
+        return sb.from('members').select('team_id').eq('user_id', session.user.id).eq('role', 'admin').is('removed_at', null);
+      }).then(function (r) { if (r && r.data && r.data.length) $('ml-team').hidden = false; });
+
       function load(tries) {
-        return Promise.all([sb.rpc('my_plan'), sb.from('progress').select('module_id,status,passed')]).then(function (r) {
+        return linked.then(function () {
+          return Promise.all([sb.rpc('my_plan'), sb.from('progress').select('module_id,status,passed')]);
+        }).then(function (r) {
           var plan = r[0].data || null;
           if (!plan && q.get('paid') && tries < 10) {
             note('Thanks for your payment. We\'re setting up your access now. This usually takes a few seconds.');

@@ -56,6 +56,9 @@ create table if not exists public.progress (
 -- Columns added after the first version (safe to run again).
 alter table public.progress add column if not exists score_raw real;
 alter table public.progress add column if not exists score_max real;
+-- Stage 2 (team admin): a name for each person, and removing someone without losing their past progress.
+alter table public.members add column if not exists name text;
+alter table public.members add column if not exists removed_at timestamptz;
 
 -- ---------- Helpers ----------
 
@@ -68,19 +71,19 @@ returns text language sql stable security definer set search_path = public as $$
   end
   from members m
   join licences l on l.team_id = m.team_id
-  where m.user_id = auth.uid() and m.learner
+  where m.user_id = auth.uid() and m.learner and m.removed_at is null
     and l.status in ('active', 'past_due') and l.renews_at > now();
 $$;
 
 -- Teams the signed-in person administers (used by the security rules below).
 create or replace function public.is_team_admin(t uuid)
 returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from members where team_id = t and user_id = auth.uid() and role = 'admin');
+  select exists (select 1 from members where team_id = t and user_id = auth.uid() and role = 'admin' and removed_at is null);
 $$;
 
 create or replace function public.is_team_member(t uuid)
 returns boolean language sql stable security definer set search_path = public as $$
-  select exists (select 1 from members where team_id = t and user_id = auth.uid());
+  select exists (select 1 from members where team_id = t and user_id = auth.uid() and removed_at is null);
 $$;
 
 -- When someone signs up, link any invitations sent to their email.
@@ -94,6 +97,13 @@ $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.link_invites();
+
+-- Someone who already had an account when they were invited: My learning calls this to link the invitation.
+create or replace function public.link_my_invites()
+returns void language sql volatile security definer set search_path = public as $$
+  update members set user_id = auth.uid()
+  where lower(email) = lower(auth.jwt() ->> 'email') and user_id is null and removed_at is null and auth.uid() is not null;
+$$;
 
 -- ---------- Security rules (row level security) ----------
 -- The website's public key can only do what these rules allow.
@@ -137,6 +147,7 @@ create policy "admins see team progress" on public.progress
   ));
 
 grant execute on function public.my_plan() to authenticated;
+grant execute on function public.link_my_invites() to authenticated;
 
 -- ---------- Table access ----------
 -- Newer Supabase projects don't open tables to the website automatically, so say who may use what.

@@ -24,16 +24,22 @@ function standIns() {
     return state.users.find(function (u) { return 'tok-' + u.id === t; }) || null;
   }
   function planOf(uid) {
-    const teams = state.members.filter(function (m) { return m.user_id === uid && m.learner; }).map(function (m) { return m.team_id; });
+    const teams = state.members.filter(function (m) { return m.user_id === uid && m.learner && !m.removed_at; }).map(function (m) { return m.team_id; });
     const live = state.licences.filter(function (l) { return teams.includes(l.team_id) && l.status !== 'cancelled' && new Date(l.renews_at) > new Date(); });
     return live.some(function (l) { return l.plan === 'full'; }) ? 'full' : live.some(function (l) { return l.plan === 'foundations'; }) ? 'foundations' : null;
   }
-  // PostgREST-style filters: ?col=eq.value
+  // PostgREST-style filters: ?col=eq.value, ?col=is.null, ?col=in.(a,b)
   function filters(url) {
     const f = [];
-    url.searchParams.forEach(function (v, k) { if (v.startsWith('eq.')) f.push([k, decodeURIComponent(v.slice(3))]); });
-    return function (row) { return f.every(function (p) { return String(row[p[0]]) === p[1]; }); };
+    url.searchParams.forEach(function (v, k) {
+      if (v.startsWith('eq.')) f.push(function (row) { return String(row[k]) === v.slice(3); });
+      else if (v === 'is.null') f.push(function (row) { return row[k] === null || row[k] === undefined; });
+      else if (v.startsWith('in.(')) { const list = v.slice(4, -1).split(',').map(function (x) { return x.replace(/^"|"$/g, ''); }); f.push(function (row) { return list.includes(String(row[k])); }); }
+    });
+    return function (row) { return f.every(function (fn) { return fn(row); }); };
   }
+  const subs = {};   // Stripe subscriptions: id -> { item, quantity }
+  function sub(id) { subs[id] = subs[id] || { item: 'si_' + id, quantity: 1 }; return subs[id]; }
 
   const server = http.createServer(function (req, res) {
     let body = '';
@@ -76,6 +82,10 @@ function standIns() {
       if (p === '/auth/v1/recover') return send(200, {});
 
       // ----- Database -----
+      if (p === '/rest/v1/rpc/link_my_invites') {
+        if (me && me !== 'admin') state.members.filter(function (m) { return m.email === me.email && !m.user_id && !m.removed_at; }).forEach(function (m) { m.user_id = me.id; });
+        return send(204);
+      }
       if (p === '/rest/v1/rpc/my_plan') return send(200, me && me !== 'admin' ? planOf(me.id) : null);
       const table = p.startsWith('/rest/v1/') ? p.slice(9) : null;
       if (table && state[table]) {
@@ -123,17 +133,37 @@ function standIns() {
         return send(200, { id: s.id, url: s.url });
       }
       if (p.startsWith('/stripe/subscriptions/')) {
-        return send(200, { id: p.split('/').pop(), status: 'active', items: { data: [{ quantity: 1, current_period_end: Math.floor(Date.now() / 1000) + 365 * 86400 }] } });
+        const sid = p.split('/').pop();
+        const sb = sub(sid);
+        if (req.method === 'POST') {
+          const form = Object.fromEntries(new URLSearchParams(body));
+          state.stripeUpdates = (state.stripeUpdates || []).concat([form]);
+          if (form['items[0][id]'] !== sb.item) return send(400, { error: { message: 'No such item' } });
+          sb.quantity = Number(form['items[0][quantity]']);
+        }
+        return send(200, { id: sid, status: 'active', items: { data: [{ id: sb.item, quantity: sb.quantity, current_period_end: Math.floor(Date.now() / 1000) + 365 * 86400 }] } });
+      }
+      if (p === '/stripe/invoices/create_preview' && req.method === 'POST') {
+        const form = Object.fromEntries(new URLSearchParams(body));
+        const sb = sub(form.subscription);
+        const extra = Number(form['subscription_details[items][0][quantity]']) - sb.quantity;
+        return send(200, { amount_due: extra * 3000, currency: 'usd' });   // pretend part-year price: US$30 a seat
       }
       if (p === '/stripe/pay') return send(200, '<!doctype html><title>Stand-in payment page</title><h1>Stand-in payment page</h1>', 'text/html');
 
       // ----- Email -----
       if (p === '/resend/emails' && req.method === 'POST') { state.emails.push(json()); return send(200, { id: id('email') }); }
+      if (p === '/resend/emails/batch' && req.method === 'POST') {
+        const list = json();
+        if (!Array.isArray(list) || list.length > 100) return send(422, { message: 'batch of 1 to 100 only' });
+        list.forEach(function (m) { state.emails.push(m); });
+        return send(200, { data: list.map(function () { return { id: id('email') }; }) });
+      }
 
       send(404, { error: 'stand-in does not know ' + req.method + ' ' + p });
     });
   });
-  return { server, state, SECRET, planOf };
+  return { server, state, SECRET, planOf, subs, sub };
 }
 
 module.exports = { standIns };
