@@ -8,6 +8,8 @@
   var token = null;
   var data = null;
   var people = [];          // the rows waiting to be invited, after a check
+  var picked = new Set();   // emails ticked in the team list
+  var BIN = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
 
   var PLAN_NAMES = { full: 'Full suite', foundations: 'Foundations' };
   var STATUS = {
@@ -64,6 +66,8 @@
         return;
       }
       data = out;
+      var still = new Set(out.people.map(function (p) { return p.email; }));
+      picked.forEach(function (e) { if (!still.has(e)) picked.delete(e); });
       render();
     });
   }
@@ -116,21 +120,74 @@
       if (show === 'admin' && p.role !== 'admin') return false;
       return !q || (p.email + ' ' + p.name).toLowerCase().indexOf(q) >= 0;
     });
+    shown = list;
     var body = $('t-people');
     body.innerHTML = '';
     list.forEach(function (p) { body.appendChild(personRow(p)); });
     if (!list.length) {
       var tr = el('tr');
-      tr.appendChild(el('td', { colspan: '5' }, q ? 'No one on your team matches "' + q + '". They haven\'t been invited yet.' : 'No one to show.'));
+      tr.appendChild(el('td', { colspan: '6' }, q ? 'No one on your team matches "' + q + '". They haven\'t been invited yet.' : 'No one to show.'));
       body.appendChild(tr);
     }
     $('f-result').textContent = list.length === data.people.length ? '' : 'Showing ' + list.length + ' of ' + data.people.length + '.';
+    updateBulk();
   }
+  var shown = [];
+
+  // ---------- Ticking people, and removing several at once ----------
+  function pickable() { return shown.filter(function (p) { return !p.you; }); }
+  function updateBulk() {
+    var n = picked.size;
+    var b = $('t-remove-sel');
+    b.disabled = !n;
+    b.textContent = n ? 'Remove selected (' + n + ')' : 'Remove selected';
+    var all = $('t-all');
+    var can = pickable();
+    all.checked = can.length > 0 && can.every(function (p) { return picked.has(p.email); });
+    all.indeterminate = !all.checked && can.some(function (p) { return picked.has(p.email); });
+    if (!n) { $('t-bulk-confirm').hidden = true; b.hidden = false; }
+  }
+  $('t-all').addEventListener('change', function () {
+    var on = this.checked;
+    pickable().forEach(function (p) { if (on) picked.add(p.email); else picked.delete(p.email); });
+    showPeople();
+  });
+  $('t-remove-sel').addEventListener('click', function () {
+    var n = picked.size;
+    $('t-bulk-text').textContent = 'Remove ' + plural(n, 'person', 'people') + '? Their seats will be free again. ';
+    this.hidden = true;
+    $('t-bulk-confirm').hidden = false;
+    $('t-bulk-yes').focus();
+  });
+  $('t-bulk-no').addEventListener('click', function () {
+    $('t-bulk-confirm').hidden = true;
+    $('t-remove-sel').hidden = false;
+    $('t-remove-sel').focus();
+  });
+  $('t-bulk-yes').addEventListener('click', function () {
+    var b = this;
+    var emails = Array.from(picked);
+    b.disabled = true;
+    api('/api/team/remove', { emails: emails }).then(function (out) {
+      b.disabled = false;
+      if (out.status !== 200) return GW.show('p', 'error', out.error || 'We couldn\'t remove them. Please try again.');
+      picked.clear();
+      load().then(function () { GW.show('p', 'ok', plural(out.removed, 'person has', 'people have') + ' been removed. Their seats are free again.'); $('t-remove-sel').focus(); });
+    });
+  });
   $('f-search').addEventListener('input', showPeople);
   $('f-show').addEventListener('change', showPeople);
 
   function personRow(p) {
     var tr = el('tr');
+    var pick = el('td', { class: 'pick' });
+    if (!p.you) {
+      var box = el('input', { type: 'checkbox', 'aria-label': 'Select ' + (p.name || p.email) });
+      box.checked = picked.has(p.email);
+      box.addEventListener('change', function () { if (box.checked) picked.add(p.email); else picked.delete(p.email); updateBulk(); });
+      pick.appendChild(box);
+    }
+    tr.appendChild(pick);
     var who = el('td');
     who.appendChild(el('span', { class: 'person-name' }, (p.name || p.email) + (p.you ? ' (you)' : '')));
     if (p.name) who.appendChild(el('span', { class: 'person-email' }, p.email));
@@ -152,8 +209,8 @@
     cell.innerHTML = '';
     var box = el('div', { class: 'row-actions' });
     var label = p.name || p.email;
-    var rm = el('button', { type: 'button', class: 'link-btn' }, 'Remove');
-    rm.appendChild(el('span', { class: 'visually-hidden' }, ' ' + label));
+    var rm = el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Remove ' + label, title: 'Remove ' + label });
+    rm.innerHTML = BIN;
     rm.addEventListener('click', function () { confirmRemove(cell, p); });
     var rl = el('button', { type: 'button', class: 'link-btn' }, p.role === 'admin' ? 'Make learner' : 'Make admin');
     rl.appendChild(el('span', { class: 'visually-hidden' }, ' ' + label));

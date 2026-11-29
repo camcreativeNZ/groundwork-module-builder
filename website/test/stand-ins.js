@@ -34,7 +34,7 @@ function standIns() {
     url.searchParams.forEach(function (v, k) {
       if (v.startsWith('eq.')) f.push(function (row) { return String(row[k]) === v.slice(3); });
       else if (v === 'is.null') f.push(function (row) { return row[k] === null || row[k] === undefined; });
-      else if (v.startsWith('in.(')) { const list = v.slice(4, -1).split(','); f.push(function (row) { return list.includes(String(row[k])); }); }
+      else if (v.startsWith('in.(')) { const list = v.slice(4, -1).split(',').map(function (x) { return x.replace(/^"|"$/g, ''); }); f.push(function (row) { return list.includes(String(row[k])); }); }
     });
     return function (row) { return f.every(function (fn) { return fn(row); }); };
   }

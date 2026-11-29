@@ -189,12 +189,20 @@ function findActive(ctx, email) {
   return EMAIL_RE.test(e) ? ctx.active.find(function (m) { return m.email.toLowerCase() === e; }) : null;
 }
 
+// Remove one person ({ email }) or several at once ({ emails: [...] }).
 async function remove(ctx, body) {
-  const m = findActive(ctx, body.email);
-  if (!m) return json({ error: 'That person isn\'t on the team.' }, 404);
-  if (m.user_id === ctx.user.id) return json({ error: 'You can\'t remove yourself. Ask another admin to do it.' }, 400);
-  await ctx.t.db(ctx.env, 'members?team_id=eq.' + ctx.q + '&email=eq.' + encodeURIComponent(m.email), 'PATCH', { removed_at: new Date().toISOString() }, 'return=minimal');
-  return json({ ok: true });
+  const asked = Array.isArray(body.emails) ? body.emails.slice(0, 1000) : [body.email];
+  const found = asked.map(function (e) { return findActive(ctx, e); });
+  if (!asked.length || found.some(function (m) { return !m; })) return json({ error: 'Someone on that list isn\'t on the team. Refresh the page and try again.' }, 404);
+  if (found.some(function (m) { return m.user_id === ctx.user.id; })) return json({ error: 'You can\'t remove yourself. Ask another admin to do it.' }, 400);
+  const emails = Array.from(new Set(found.map(function (m) { return m.email; })));
+  const now = new Date().toISOString();
+  for (let i = 0; i < emails.length; i += 100) {
+    // Emails were checked against the team list above, so they hold no quotes or commas.
+    const list = emails.slice(i, i + 100).map(function (e) { return '"' + e + '"'; }).join(',');
+    await ctx.t.db(ctx.env, 'members?team_id=eq.' + ctx.q + '&email=in.(' + encodeURIComponent(list) + ')', 'PATCH', { removed_at: now }, 'return=minimal');
+  }
+  return json({ ok: true, removed: emails.length });
 }
 
 async function role(ctx, body) {

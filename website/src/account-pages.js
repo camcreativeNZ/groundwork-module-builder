@@ -157,11 +157,17 @@ function team() {
       </select></label>
     </div>
     <p class="small-note" id="f-result" role="status"></p>
-    <p class="small-note">To remove someone who has left, select <strong>Remove</strong> on their row, then confirm. Their seat is free again straight away. <strong>Make admin</strong> lets someone else manage the team with you.</p>
+    <p class="small-note">To remove someone who has left, select the bin on their row, then confirm. To remove several people at once, tick them and select <strong>Remove selected</strong>. Their seat is free again straight away. <strong>Make admin</strong> lets someone else manage the team with you.</p>
+    <div class="bulk" id="t-bulk">
+      <button class="btn btn-secondary btn-sm" type="button" id="t-remove-sel" disabled>Remove selected</button>
+      <span id="t-bulk-confirm" hidden><span class="confirm-text" id="t-bulk-text"></span>
+        <button class="btn btn-primary btn-sm" type="button" id="t-bulk-yes">Yes, remove</button>
+        <button class="btn btn-secondary btn-sm" type="button" id="t-bulk-no">Cancel</button></span>
+    </div>
     ${messages('p')}
     <div class="table-scroll"><table class="data people">
       <caption class="visually-hidden">Everyone on your team, with their progress</caption>
-      <thead><tr><th scope="col">Person</th><th scope="col">Status</th><th scope="col" class="num">Progress</th><th scope="col">Last active</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <thead><tr><th scope="col" class="pick"><input type="checkbox" id="t-all" aria-label="Select everyone shown"></th><th scope="col">Person</th><th scope="col">Status</th><th scope="col" class="num">Progress</th><th scope="col">Last active</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
       <tbody id="t-people"></tbody>
     </table></div>
   </section>

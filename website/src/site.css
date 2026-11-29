@@ -324,3 +324,10 @@ label.check input { width: 1.25rem; height: 1.25rem; min-height: 0; accent-color
 .filters { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
 .filters label { flex: 1 1 14rem; max-width: 24rem; }
 #t-count { margin: 0; }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; padding: 0; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--wrong); cursor: pointer; }
+.icon-btn:hover { background: var(--wrong-soft); border-color: var(--line); }
+table.data th.pick, table.data td.pick { width: 2.75rem; padding-right: 0; }
+.pick input { width: 1.25rem; height: 1.25rem; min-height: 0; padding: 0; accent-color: var(--accent); }
+.bulk { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+#t-bulk-confirm { display: inline-flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+#t-bulk-confirm[hidden] { display: none; }

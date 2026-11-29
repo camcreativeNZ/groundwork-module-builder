@@ -359,7 +359,7 @@ test('team admins invite people, upload a spreadsheet, add seats, remove people 
   await axe(page, 'team list filtered');
 
   // Remove someone (asked once, in the row), and make someone an admin.
-  await page.click('#t-people tr:has-text("ana.one@corp.example") button:has-text("Remove")');
+  await page.click('#t-people tr:has-text("ana.one@corp.example") button[aria-label="Remove Ana One"]');
   await page.click('#t-people button:has-text("Yes, remove")');
   await page.waitForSelector('#p-ok:not([hidden])');
   assert.ok(member('ana.one@corp.example').removed_at);
@@ -367,6 +367,24 @@ test('team admins invite people, upload a spreadsheet, add seats, remove people 
   await page.click('#t-people tr:has-text("new.person@corp.example") button:has-text("Make admin")');
   await page.waitForFunction(function () { return /is now an admin/.test(document.getElementById('p-ok').textContent); });
   assert.equal(member('new.person@corp.example').role, 'admin');
+
+  // Tick several people and remove them together (then invite them back, as the next steps need them).
+  await page.check('#t-people tr:has-text("ben.two@corp.example") input[type=checkbox]');
+  await page.check('#t-people tr:has-text("existing@corp.example") input[type=checkbox]');
+  assert.equal(await page.textContent('#t-remove-sel'), 'Remove selected (2)');
+  await page.click('#t-remove-sel');
+  assert.match(await page.textContent('#t-bulk-text'), /Remove 2 people\?/);
+  await page.click('#t-bulk-yes');
+  await page.waitForFunction(function () { return /2 people have been removed/.test(document.getElementById('p-ok').textContent); });
+  assert.ok(member('ben.two@corp.example').removed_at);
+  assert.ok(member('existing@corp.example').removed_at);
+  await page.waitForFunction(function () { return /2 of 5 seats used/.test(document.getElementById('t-seats').textContent); });
+  await page.fill('#i-list', 'ben.two@corp.example, Ben Two\nexisting@corp.example');
+  await page.click('#invite-form button[type=submit]');
+  await page.waitForFunction(function () { return !document.getElementById('i-send').disabled && /Send 2 invitations/.test(document.getElementById('i-send').textContent); });
+  await page.click('#i-send');
+  await page.waitForFunction(function () { return /4 of 5 seats used/.test(document.getElementById('t-seats').textContent); });
+  assert.equal(member('ben.two@corp.example').removed_at, null);
 
   // Rename the team, and manage it without taking a seat.
   await page.fill('#t-name', 'Corp Learning');
