@@ -260,3 +260,26 @@ textarea { resize: vertical; }
 [hidden] { display: none !important; }
 /* The player in My learning: the whole module, with its Next button, fits on screen under the title. */
 #play-frame iframe { height: calc(100vh - 12rem); height: calc(100svh - 12rem); min-height: 520px; }
+
+/* ---------- Course catalogue ---------- */
+.course-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); gap: 1rem; margin: 0; padding: 0; list-style: none; }
+.course-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 1.35rem 1.25rem; display: flex; flex-direction: column; gap: .55rem; min-width: 0; }
+.course-card.live { border: 2px solid var(--accent); box-shadow: var(--card-shadow); }
+.course-card h3 { font-size: 1.15rem; }
+.course-card h3 a { color: var(--ink); text-decoration: none; }
+.course-card h3 a:hover, .course-card h3 a:focus-visible { text-decoration: underline; }
+.course-card p { color: var(--ink-soft); font-size: .95rem; }
+.course-card .course-who { flex: 1; }
+.course-tool { font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.course-status { display: flex; gap: .4rem; flex-wrap: wrap; }
+.tag-live, .tag-soon, .course-sep { display: inline-block; padding: .15rem .55rem; border-radius: 999px; font-size: .8rem; font-weight: 600; color: var(--ink); vertical-align: middle; }
+.tag-live { background: var(--right-soft); }
+.tag-soon { background: var(--accent-soft); }
+.course-sep { background: var(--surface-2); border: 1px solid var(--line); color: var(--ink-soft); }
+.toolkit-note { margin-top: 1.5rem; background: var(--surface-2); border-radius: var(--radius); padding: 1.25rem 1.5rem; display: grid; gap: .5rem; }
+.toolkit-note h3 { font-size: 1.1rem; }
+.toolkit-note p { color: var(--ink-soft); }
+.plan-list { margin: .5rem 0 0; padding-left: 1.4rem; display: grid; gap: .35rem; }
+.soon-list { margin: 0; padding: 0; list-style: none; display: grid; gap: .6rem; }
+.soon-list li { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.interest-form .h3 { margin: 0; }

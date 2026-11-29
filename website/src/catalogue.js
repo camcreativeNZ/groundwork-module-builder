@@ -1,0 +1,92 @@
+'use strict';
+// Every Groundwork course, live or coming soon. The Claude course's modules come from the module files;
+// the others list their planned modules until they are built. Words follow "New courses beyond Claude"
+// (approved by Cam, 30 November 2026). Coming-soon courses show no price. Never claim a course makes an
+// organisation "compliant" with any law.
+
+const { esc } = require('./layout');
+
+const COURSES = [
+  {
+    slug: 'claude', name: 'Using Claude at work', live: true, tool: 'Claude',
+    who: 'Organisations and people who use Claude, from first prompt to leading the change.',
+    summary: 'Five pathways, from Foundations to Leader, all built around Claude.'
+  },
+  {
+    slug: 'ai-at-work-essentials', name: 'AI at Work Essentials', tool: 'Any AI tool',
+    who: 'Every worker, whatever AI tool they use or have been given.',
+    summary: 'The everyday skills to use any AI tool well: clear prompts, checking the output and keeping data safe.',
+    why: 'One course for a mixed workplace, where some people use Copilot, some use ChatGPT and some use Gemini.',
+    learn: ['explain what generative AI is good at, and where it falls short', 'write clear requests using a goal, context and format', 'check AI output for errors, made-up facts and bias', 'keep personal and confidential information out of AI tools', 'use AI openly and within their organisation\'s rules'],
+    modules: ['What generative AI is, and what it is not', 'Picking the right tool for the job', 'Your first prompts: goal, context, format', 'Getting better answers: follow-ups and examples', 'Checking AI output: errors, made-up facts and bias', 'Keeping data safe: what never goes into an AI tool', 'AI for everyday tasks: email, notes, summaries and planning', 'Using AI openly: disclosure, honesty and your organisation\'s rules', 'AI images: making them and using them responsibly', 'AI meeting tools: notes, recordings and consent']
+  },
+  {
+    slug: 'safe-ai-use', name: 'Safe AI Use', tool: 'Any AI tool',
+    who: 'All staff, every year, in organisations that want a record that people were trained.',
+    summary: 'A short yearly refresher on using AI safely, with a scored check and a certificate.',
+    why: 'Unapproved AI tools are now a common data risk. This fits beside the privacy and security training you already run each year.',
+    learn: ['explain why unapproved AI tools are a risk', 'keep personal and confidential information safe', 'spot wrong or biased output before it causes harm', 'know their own responsibilities when they use AI'],
+    modules: ['Shadow AI: why unapproved tools are a risk', 'Data, privacy and confidential information', 'Spotting wrong or biased output before it causes harm', 'Your responsibilities, with a short scored check and certificate']
+  },
+  {
+    slug: 'leading-ai-at-work', name: 'Leading AI at Work', tool: 'Any AI tool',
+    who: 'Team leaders, managers and senior leaders.',
+    summary: 'A practical plan for leading a team or organisation that uses AI, without a vendor pitch.',
+    why: 'Leaders are asked to "do something about AI". This gives them a plan they can start on straight away.',
+    learn: ['see where AI helps their team, and where it doesn\'t', 'set simple team rules for AI use', 'ask the right questions when choosing tools', 'lead people through the change and measure whether it is working', 'write an AI use policy from a template'],
+    modules: ['Where AI helps your team, and where it doesn\'t', 'Setting simple team rules for AI use', 'Choosing tools: questions to ask any vendor', 'Leading the change: worries, skills and workload', 'Measuring whether AI is actually helping', 'Writing an AI use policy (with a fill-in template)']
+  },
+  {
+    slug: 'ai-for-small-business', name: 'AI for Small Business Owners', tool: 'Any AI tool',
+    who: 'Owners, sole traders and small teams with no IT or HR department.',
+    summary: 'Save time on marketing, customer emails and admin, and choose tools you can trust.',
+    why: 'When you do every job yourself, time saved is money. Every example comes from a real small business: a café, a builder, an online shop and a consultant.',
+    learn: ['find the tasks where AI saves them time this week', 'write marketing and social posts that still sound like them', 'handle customer emails, quotes and complaints faster', 'cut admin time on invoices, rosters and planning', 'choose AI tools wisely and set simple rules for staff'],
+    modules: ['Where AI can save you time this week', 'Marketing and social posts without sounding like a robot', 'Customer emails, quotes and complaints', 'Admin: invoices, rosters, notes and planning', 'Choosing and paying for tools: free versus paid, privacy and terms', 'Simple rules for you and your staff (with a one-page policy)']
+  },
+  {
+    slug: 'ai-for-educators', name: 'AI for Educators', tool: 'Any AI tool',
+    who: 'Teachers, tertiary tutors and workplace trainers.',
+    summary: 'Use AI well in teaching, and help learners use it well too.',
+    why: 'Schools and training providers are already using AI. Written by a teacher and learning designer, with examples from real classrooms and courses.',
+    learn: ['weigh the risks and opportunities of AI in education', 'plan lessons and resources with AI', 'decide what AI should and shouldn\'t do in feedback and marking', 'design assessment with AI in mind', 'use AI for accessibility and to teach learners to use it well'],
+    modules: ['AI in education: risks and opportunities', 'Planning lessons and resources with AI', 'Feedback and marking: what AI should and shouldn\'t do', 'Academic integrity and AI-aware assessment design', 'Accessibility and differentiation with AI', 'Teaching students to use AI well']
+  },
+  {
+    slug: 'building-with-claude', name: 'Building with Claude', tool: 'Claude (technical)', separate: true,
+    who: 'Developers, IT staff and technical power users who build tools or automate work with Claude.',
+    summary: 'Use Claude Code and the Claude API safely and well, from first task to shipping.',
+    why: 'Teams adopting Claude Code or the API need people who review changes, protect data and control cost.',
+    learn: ['understand tokens, context, model choice and cost', 'work safely with Claude Code, with permissions, review and version control', 'call the API and connect Claude to their systems', 'build, test and guard multi-step agents', 'ship responsibly, with security, monitoring and cost in mind'],
+    modules: ['How models work, for builders: tokens, context, model choice and cost', 'Getting started with Claude Code: set-up and first tasks', 'Working safely with Claude Code: permissions, reviewing changes and version control', 'Teaching Claude your project: instruction files and skills', 'Your first API call: choosing a model and prompting from code', 'Connecting Claude to your systems: tools and MCP connectors', 'Building agents: multi-step workflows, testing and guardrails', 'Shipping responsibly: security, data, monitoring and cost']
+  }
+];
+
+const TOOLKIT = {
+  slug: 'ai-rollout-toolkit', name: 'AI Rollout Toolkit',
+  who: 'Owners and managers at small and mid-size organisations with no AI policy yet.',
+  summary: 'A ready-made kit for introducing AI at work: a policy template, a list of approved and unapproved uses, a manager briefing script, a staff FAQ and a 30-day rollout checklist.'
+};
+
+function bySlug(slug) { return COURSES.find(function (c) { return c.slug === slug; }); }
+
+// ---------- Course cards ----------
+// One card per course. Live courses link to their modules; coming-soon courses to their own page.
+function courseCard(c, pre) {
+  const href = c.live ? pre + 'courses.html#claude' : pre + 'courses/' + c.slug + '.html';
+  const status = c.live ? '<span class="tag-live">Available now</span>' : '<span class="tag-soon">Coming soon</span>';
+  return `<li class="course-card${c.live ? ' live' : ''}">
+    <p class="course-tool">${esc(c.tool)}</p>
+    <h3><a href="${href}">${esc(c.name)}</a></h3>
+    <p>${esc(c.summary)}</p>
+    <p class="course-who"><strong>For:</strong> ${esc(c.who)}</p>
+    <p class="course-status">${status}${c.separate ? ' <span class="course-sep">Sold separately</span>' : ''}</p>
+  </li>`;
+}
+
+function courseGrid(pre, only) {
+  const list = only ? COURSES.filter(function (c) { return only.includes(c.slug); }) : COURSES;
+  return '<ul class="course-grid">' + list.map(function (c) { return courseCard(c, pre); }).join('') + '</ul>';
+}
+
+module.exports = { COURSES, TOOLKIT, bySlug, courseCard, courseGrid };

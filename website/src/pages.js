@@ -3,6 +3,7 @@
 // Words come from the approved "Groundwork website copy" doc. Module facts come from the module files.
 const { esc, md } = require('./layout');
 const { pathwayStats, hours } = require('./home');
+const { COURSES, TOOLKIT, courseGrid } = require('./catalogue');
 
 const OUTCOMES = {
   Foundations: { heading: 'Foundations: a confident start with Claude', who: 'Everyone in your organisation, including people who have never used an AI tool.',
@@ -31,6 +32,91 @@ function buyButton(level, pre) {
     : `<a class="btn btn-primary" href="${pre}pricing.html#full-suite">Get ${esc(level)} in the full suite: US$60 per learner, per year</a>`;
 }
 
+// The "tell me when it's ready" form on coming-soon pages. site.js sends it to /api/interest.
+function interestForm(name, id) {
+  return `<form class="form interest-form" id="${id}" data-course="${esc(name)}" novalidate>
+    <h2 class="h3" id="${id}-h">Tell me when it's ready</h2>
+    <p>Leave your email and we'll let you know when ${esc(name)} opens. We won't use it for anything else.</p>
+    <label for="${id}-email">Email<input id="${id}-email" name="email" type="email" autocomplete="email" required></label>
+    <div class="hp" aria-hidden="true"><label for="${id}-web">Leave this empty<input id="${id}-web" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <p class="form-error" id="${id}-error" role="alert" hidden></p>
+    <button class="btn btn-primary" type="submit">Tell me when it's ready</button>
+    <p class="form-ok" id="${id}-ok" role="status" hidden></p>
+  </form>`;
+}
+
+// ---------- Coming-soon course pages ----------
+function comingSoon(c) {
+  const mods = c.modules.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('');
+  const included = c.separate
+    ? 'Sold on its own, separate from the full suite.'
+    : 'Included in the <a href="../pricing.html#full-suite">full suite</a> at no extra cost once it opens.';
+  return pageHead(c.tool + ' · Coming soon', c.name, esc(c.summary)) + `
+<section class="band" style="padding-top:1rem"><div class="wrap two-col">
+  <div>
+    <p class="prose"><strong>Who it's for:</strong> ${esc(c.who)}</p>
+    <p class="prose">${esc(c.why)}</p>
+    <h2 class="h3">By the end, learners can</h2>
+    <ul class="ticks">${c.learn.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('')}</ul>
+    <h2 class="h3">Planned modules</h2>
+    <ol class="plan-list">${mods}</ol>
+    <p class="small-note">The module list may change as the course is built.</p>
+  </div>
+  <div class="note-card">
+    ${interestForm(c.name, 'interest')}
+    <p class="small-note">${included}</p>
+  </div>
+</div></section>`;
+}
+
+function toolkitPage() {
+  return pageHead('For organisations · Coming soon', TOOLKIT.name, esc(TOOLKIT.summary)) + `
+<section class="band" style="padding-top:1rem"><div class="wrap two-col">
+  <div>
+    <p class="prose"><strong>Who it's for:</strong> ${esc(TOOLKIT.who)}</p>
+    <h2 class="h3">What's in the kit</h2>
+    <ul class="ticks"><li>An AI use policy template to adapt</li><li>A list of approved and unapproved uses</li><li>A briefing script for managers</li><li>A staff FAQ</li><li>A 30-day rollout checklist</li></ul>
+    <p class="prose">Each piece links to the matching course modules, so your people can learn the skills behind the rules.</p>
+  </div>
+  <div class="note-card">${interestForm(TOOLKIT.name, 'interest')}</div>
+</div></section>`;
+}
+
+// ---------- Landing pages for educators and small business ----------
+const LANDINGS = {
+  educators: {
+    eyebrow: 'For educators', title: 'AI training for teachers, tutors and trainers',
+    intro: 'Your learners are already using AI. Our short, practical courses help you use it well in your own work, and teach them to use it well too.',
+    points: ['Written by a teacher and learning designer, with examples from schools, tertiary study and workplace training.', 'Short modules that fit around a teaching week, on any device.', 'Works with whichever AI tool your school or organisation uses.', 'Group pricing for schools and training providers on request.'],
+    course: 'ai-for-educators', also: ['ai-at-work-essentials', 'claude']
+  },
+  'small-business': {
+    eyebrow: 'For small business', title: 'AI training for small business owners',
+    intro: 'You do every job yourself, so time saved is money. Learn to use AI for marketing, customer emails and admin, and to choose tools you can trust.',
+    points: ['Practical examples from a café, a builder, an online shop and a consultant.', 'Works with any AI tool, including free ones.', 'Buy one seat for yourself, or a few for your team. No minimum order.', 'Simple rules and a one-page policy you can use with staff.'],
+    course: 'ai-for-small-business', also: ['ai-at-work-essentials', 'claude']
+  }
+};
+
+function landing(key) {
+  const L = LANDINGS[key];
+  const c = COURSES.find(function (x) { return x.slug === L.course; });
+  return pageHead(L.eyebrow, L.title, esc(L.intro)) + `
+<section class="band" style="padding-top:1rem"><div class="wrap two-col">
+  <div>
+    <h2 class="h3">Why Groundwork</h2>
+    <ul class="ticks">${L.points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('')}</ul>
+    <h2 class="h3">${esc(c.name)} <span class="tag-soon">Coming soon</span></h2>
+    <p class="prose">${esc(c.summary)} <a href="courses/${c.slug}.html">See the planned modules</a>.</p>
+  </div>
+  <div class="note-card">${interestForm(c.name, 'interest')}</div>
+</div></section>
+<section class="band alt" aria-labelledby="also-h"><div class="wrap">
+  <div class="section-head"><h2 id="also-h">Also useful</h2></div>
+  ${courseGrid('', L.also)}
+</div></section>`;
+}
+
 // ---------- Courses ----------
 function courses(modules) {
   const paths = pathwayStats(modules);
@@ -47,13 +133,27 @@ function courses(modules) {
   const rows = paths.map(function (p) {
     return `<tr><th scope="row"><a href="pathways/${p.slug}.html">${esc(p.level)}</a></th><td>${esc(OUTCOMES[p.level].who)}</td><td class="num">${p.count}</td><td class="num">${hours(p.minutes)}</td></tr>`;
   }).join('');
-  return pageHead('Courses', 'All ' + modules.length + ' modules, in five pathways',
-    'Each module takes 12 to 18 minutes and teaches one practical skill through a workplace story. Start everyone on Foundations, then add the pathways that fit each role.') + `
-<section class="band" style="padding-top:1rem"><div class="wrap">
+  return pageHead('Courses', 'Courses for everyone who uses AI at work',
+    'Start with our Claude course today. Courses that work with any AI tool are on the way: tell us which ones you want and we\'ll let you know when they open.') + `
+<section class="band" style="padding-top:1rem" aria-labelledby="all-h"><div class="wrap">
+  <h2 id="all-h" class="visually-hidden">All courses</h2>
+  ${courseGrid('')}
+  <div class="toolkit-note">
+    <h3>${esc(TOOLKIT.name)} <span class="tag-soon">Coming soon</span></h3>
+    <p>${esc(TOOLKIT.summary)}</p>
+    <a href="courses/${TOOLKIT.slug}.html">Find out more<span class="visually-hidden"> about the ${esc(TOOLKIT.name)}</span></a>
+  </div>
+</div></section>
+<section class="band alt" id="claude" aria-labelledby="claude-h"><div class="wrap">
+  <div class="section-head">
+    <p class="eyebrow">Available now</p>
+    <h2 id="claude-h">Using Claude at work: ${modules.length} modules in five pathways</h2>
+    <p>Each module takes 12 to 18 minutes and teaches one practical skill through a workplace story. Start everyone on Foundations, then add the pathways that fit each role.</p>
+  </div>
   <div class="course-map">${map}</div>
 </div></section>
-<section class="band alt"><div class="wrap">
-  <div class="section-head"><h2>Which pathway fits?</h2></div>
+<section class="band"><div class="wrap">
+  <div class="section-head"><h2>Which Claude pathway fits?</h2></div>
   <div class="table-scroll"><table class="data">
     <thead><tr><th scope="col">Pathway</th><th scope="col">Who it's for</th><th scope="col" class="num">Modules</th><th scope="col" class="num">Time</th></tr></thead>
     <tbody>${rows}</tbody>
@@ -125,7 +225,7 @@ function tryF3() {
   <p class="small-note">Works in any up-to-date browser on a computer, tablet or phone. Keyboard and screen reader friendly.</p>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap"><div class="cta">
-  <div><h2>Liked it?</h2><p>F3 is one of 34 modules.</p></div>
+  <div><h2>Liked it?</h2><p>F3 is one of 34 modules in our Claude course.</p></div>
   <div class="actions" style="margin:0"><a class="btn btn-secondary" href="courses.html">See all courses</a><a class="btn btn-primary" href="pricing.html">See pricing</a></div>
 </div></div></section>`;
 }
@@ -147,12 +247,12 @@ function pricing(modules) {
     <div class="price" id="foundations">
       <h2 class="h3">Foundations</h2>
       <p class="amount">$25<small>per learner, per year</small></p>
-      <ul><li>8 Foundations modules</li><li>Job aid cards</li><li>Progress for team admins</li></ul>
+      <ul><li>The 8 Claude Foundations modules</li><li>Job aid cards</li><li>Progress for team admins</li></ul>
     </div>
     <div class="price featured" id="full-suite">
       <h2 class="h3">Full suite</h2>
       <p class="amount">$60<small>per learner, per year</small></p>
-      <ul><li>All ${modules.length} modules, five pathways</li><li>Updates included</li><li>Progress reports and certificates</li></ul>
+      <ul><li>All ${modules.length} Claude modules, five pathways</li><li>Every new course as it opens, at no extra cost</li><li>Updates, progress reports and certificates</li></ul>
     </div>
     <div class="price" id="scorm">
       <h2 class="h3">Your own LMS (SCORM)</h2>
@@ -178,6 +278,10 @@ function pricing(modules) {
     <p class="small-note" id="checkout-note">You'll create an account (or log in), then pay securely by card. In this test version no real payment is taken.</p>
     <p class="small-note">Buying for 500 or more learners? <a href="contact.html">Ask for a quote</a>.</p>
   </form>
+</div></section>
+<section class="band" style="padding-top:0" aria-labelledby="soon-h"><div class="wrap">
+  <div class="section-head"><h2 id="soon-h">Coming soon</h2><p>These courses work with any AI tool, apart from Building with Claude. Full suite buyers get them all as they open, except Building with Claude, which is sold separately. Prices will be confirmed when each course opens.</p></div>
+  <ul class="soon-list">${COURSES.filter(function (c) { return !c.live; }).map(function (c) { return '<li><a href="courses/' + c.slug + '.html">' + esc(c.name) + '</a>' + (c.separate ? ' <span class="course-sep">Sold separately</span>' : ' <span class="tag-live">In the full suite</span>') + '</li>'; }).join('')}<li><a href="courses/${TOOLKIT.slug}.html">${esc(TOOLKIT.name)}</a> <span class="course-sep">For organisations, one-off</span></li></ul>
 </div></section>
 <section class="band alt"><div class="wrap narrow">
   <div class="section-head"><h2>Questions and answers</h2></div>
@@ -210,7 +314,7 @@ function howItWorks() {
 <section class="band alt"><div class="wrap two-col">
   <div>
     <h2 class="h3">For organisations with their own LMS</h2>
-    <p class="prose">The SCORM licence gives you all 34 modules as SCORM 2004 files to upload to your learning management system. Your LMS tracks completion and quiz scores.</p>
+    <p class="prose">The SCORM licence gives you all 34 Claude modules as SCORM 2004 files to upload to your learning management system. Your LMS tracks completion and quiz scores.</p>
     <p class="prose">When we update a module, you can download the new version from your admin page, with a note on what changed. We release bigger updates about twice a year and tell you in advance.</p>
     <div class="actions"><a class="btn btn-secondary" href="contact.html">Ask about SCORM</a></div>
   </div>
@@ -230,7 +334,7 @@ function howItWorks() {
 function about() {
   return pageHead('About', 'About Groundwork AI Training', '') + `
 <section class="band" style="padding-top:1rem"><div class="wrap narrow prose-block">
-  <p>Groundwork AI Training makes short, practical training that helps people at work use Claude well. Our modules are designed by an experienced learning designer. Each one is built around a real workplace situation, with practice on the learner's own tasks and a job aid to keep.</p>
+  <p>Groundwork AI Training makes short, practical training that helps people at work use AI well. Our first course covers Claude, and courses for any AI tool are on the way. Our modules are designed by an experienced learning designer. Each one is built around a real workplace situation, with practice on the learner's own tasks and a job aid to keep.</p>
   <p>We believe everyone at work, not just technical teams, should be able to use AI with confidence and good judgement. So we start with the basics, keep each module under 20 minutes, and write in plain English.</p>
   <h2 class="h3">Our approach</h2>
   <ul class="ticks">
@@ -282,4 +386,4 @@ function legal(title) {
 </div></section>`;
 }
 
-module.exports = { courses, pathway, modulePage, tryF3, pricing, howItWorks, about, contact, legal, notFound, pageHead, OUTCOMES };
+module.exports = { comingSoon, toolkitPage, landing, courses, pathway, modulePage, tryF3, pricing, howItWorks, about, contact, legal, notFound, pageHead, OUTCOMES };

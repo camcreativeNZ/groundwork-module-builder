@@ -38,7 +38,7 @@ function footer(pre) {
   return `<footer class="site-foot">
   <div class="wrap">
     <nav class="foot-links" aria-label="Footer">
-      <a href="${pre}courses.html">Courses</a><a href="${pre}pricing.html">Pricing</a><a href="${pre}how-it-works.html">How it works</a><a href="${pre}about.html">About</a><a href="${pre}contact.html">Contact</a><a href="${pre}privacy.html">Privacy</a><a href="${pre}terms.html">Terms</a>
+      <a href="${pre}courses.html">Courses</a><a href="${pre}for-educators.html">For educators</a><a href="${pre}for-small-business.html">For small business</a><a href="${pre}pricing.html">Pricing</a><a href="${pre}how-it-works.html">How it works</a><a href="${pre}about.html">About</a><a href="${pre}contact.html">Contact</a><a href="${pre}privacy.html">Privacy</a><a href="${pre}terms.html">Terms</a>
     </nav>
     <p class="independent">Groundwork AI Training is an independent training provider. We are not affiliated with, or endorsed by, Anthropic. Claude is a trademark of Anthropic.</p>
   </div>

@@ -1,5 +1,6 @@
 'use strict';
 // The Groundwork homepage. Pathway facts (module counts, minutes) come from the module files.
+const { courseGrid } = require('./catalogue');
 
 const PATHWAYS = [
   { level: 'Foundations', slug: 'foundations', who: 'Everyone. First steps: what Claude is, clear prompts, checking its work and using it safely.' },
@@ -48,9 +49,9 @@ function home(modules) {
   return `  <section class="hero">
     <div class="wrap">
       <div>
-        <p class="eyebrow">Claude training for the whole workplace</p>
+        <p class="eyebrow">AI training for the whole workplace</p>
         <h1 style="margin-top:.9rem">Help everyone at work use AI well.</h1>
-        <p class="lede">${total} short, scenario-based modules teach your people to use Claude with confidence, from their first prompt to leading the change. Each one takes about ${avg} minutes.</p>
+        <p class="lede">Short, scenario-based courses teach your people to use AI with confidence. Start today with ${total} modules on Claude, from first prompt to leading the change, each about ${avg} minutes. Courses for any AI tool are coming soon.</p>
         <div class="actions">
           <a class="btn btn-primary" href="try-f3.html">Try a module free</a>
           <a class="btn btn-secondary" href="pricing.html">See pricing</a>
@@ -82,10 +83,22 @@ function home(modules) {
     </div>
   </section>
 
+  <section class="band" aria-labelledby="courses-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Courses</p>
+        <h2 id="courses-h">A course for every kind of AI user</h2>
+        <p>Whatever AI tool your people use, and whatever their role. Full suite buyers get every new course as it opens, except Building with Claude.</p>
+      </div>
+${courseGrid('')}
+      <p class="price-note">Teachers and trainers: see <a href="for-educators.html">AI for educators</a>. Running a small business? See <a href="for-small-business.html">AI for small business</a>.</p>
+    </div>
+  </section>
+
   <section class="band alt" aria-labelledby="paths-h">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">Five pathways</p>
+        <p class="eyebrow">Using Claude at work · five pathways</p>
         <h2 id="paths-h">A clear path from beginner to leader</h2>
         <p>Start everyone on Foundations, then add the pathways that fit each role. Examples are drawn from everyday work in any industry.</p>
       </div>
@@ -154,19 +167,19 @@ ${ladder}
         <div class="price">
           <h3>Foundations</h3>
           <p class="amount">$25<small>per learner, per year</small></p>
-          <ul><li>8 Foundations modules</li><li>Job aid cards</li><li>Progress for team admins</li></ul>
+          <ul><li>The 8 Claude Foundations modules</li><li>Job aid cards</li><li>Progress for team admins</li></ul>
           <a class="btn btn-secondary" href="pricing.html#foundations">Choose Foundations</a>
         </div>
         <div class="price featured">
           <h3>Full suite</h3>
           <p class="amount">$60<small>per learner, per year</small></p>
-          <ul><li>All ${total} modules, five pathways</li><li>Updates included</li><li>Progress reports and certificates</li></ul>
+          <ul><li>All ${total} Claude modules, five pathways</li><li>Every new course as it opens</li><li>Progress reports and certificates</li></ul>
           <a class="btn btn-primary" href="pricing.html#full-suite">Choose the full suite</a>
         </div>
         <div class="price">
           <h3>Your own LMS</h3>
           <p class="amount">$20,000<small>per year, up to 1,000 staff</small></p>
-          <ul><li>All ${total} modules as SCORM 2004 files</li><li>Updates included</li><li>Larger organisations by quote</li></ul>
+          <ul><li>All ${total} Claude modules as SCORM 2004 files</li><li>Updates included</li><li>Larger organisations by quote</li></ul>
           <a class="btn btn-secondary" href="contact.html">Ask about SCORM</a>
         </div>
       </div>

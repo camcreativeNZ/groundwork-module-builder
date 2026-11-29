@@ -227,3 +227,44 @@ test('reset password and contact pages work', async function () {
   assert.equal(S.state.emails[1].to, 'aroha@example.com');
   await axe(page, 'contact sent');
 });
+
+test('course pages are accessible, links work, and "tell me when it\'s ready" emails Groundwork', async function () {
+  const pages = ['/', '/courses.html', '/pricing.html', '/for-educators.html', '/for-small-business.html',
+    '/courses/ai-at-work-essentials.html', '/courses/safe-ai-use.html', '/courses/leading-ai-at-work.html',
+    '/courses/ai-for-small-business.html', '/courses/ai-for-educators.html', '/courses/building-with-claude.html',
+    '/courses/ai-rollout-toolkit.html'];
+  const page = await newPage();
+  const links = new Set();
+  for (const p of pages) {
+    for (const scheme of ['light', 'dark']) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.goto(SITE + p);
+      await axe(page, p + ' (' + scheme + ')');
+    }
+    (await page.$$eval('a[href]', function (as) { return as.map(function (a) { return a.href; }); }))
+      .filter(function (h) { return h.startsWith(SITE) && !/\/learn\//.test(h); })
+      .forEach(function (h) { links.add(h.split('#')[0]); });
+  }
+  for (const h of links) {
+    const r = await fetch(h);
+    assert.equal(r.status, 200, 'broken link: ' + h);
+  }
+  // Coming-soon courses show no price, and the full suite leaves out Building with Claude.
+  await page.goto(SITE + '/courses/building-with-claude.html');
+  assert.doesNotMatch(await page.textContent('main'), /US\$|\$\d/);
+  assert.match(await page.textContent('main'), /separate from the full suite/);
+
+  const before = S.state.emails.length;
+  await page.goto(SITE + '/courses/ai-for-educators.html');
+  await page.click('#interest button[type=submit]');
+  await page.waitForSelector('#interest-error:not([hidden])');
+  await page.fill('#interest-email', 'teacher@example.com');
+  await page.click('#interest button[type=submit]');
+  await page.waitForSelector('#interest-ok:not([hidden])');
+  assert.equal(S.state.emails.length, before + 1);
+  const m = S.state.emails[before];
+  assert.equal(m.to, 'camcreative@icloud.com');
+  assert.equal(m.reply_to, 'teacher@example.com');
+  assert.match(m.subject, /AI for Educators/);
+  await axe(page, 'interest sent');
+});
