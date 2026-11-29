@@ -1,0 +1,198 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: Leading AI at Work (tool-neutral). No product names, logos or screenshots.
+# Adapted from L3 and M3 with a new story. The company and figures are fictional.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/57XgMFxj2KjuXBuwPw9yyY
+
+id: G4
+title: "Leading the change: worries, skills and workload"
+level: Leading AI at Work
+version: 1
+minutes: 17
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: explain, label: Explain }
+  - { id: equip, label: Equip }
+  - { id: listen, label: Listen }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Rafael
+    story: |
+      Rafael manages four branches of a property management company, with 30 staff. Head office has bought an AI tool, so Rafael sends one email: "Everyone now has the new AI tool. Please start using it."
+
+      Six weeks later:
+
+      - ==two staff ask privately whether their jobs are safe==
+      - most people haven't logged in
+      - ==Pania, the keenest user, is now writing everyone's reports with AI on top of her own work==
+    image:
+      file: assets/rafael-email.svg
+      alt: An email being sent, with a worried person, a closed laptop and one person behind a stack of papers
+    reflection:
+      question: "Why didn't the email work?"
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **An email announces a tool. It doesn't lead a change.** People needed to know why, and what it meant for their jobs. They needed time and help to learn. And Rafael needed to hear their worries, and notice the work piling up on Pania.
+
+        In this module you'll learn to *explain*, *equip* and *listen*.
+
+  # ---------- 2. Three parts ----------
+  - template: flip-cards
+    title: Three parts of leading the change
+    menu_title: The three parts
+    intro: Select each card to see what it means.
+    cards:
+      - { part: explain, back: "why you're using AI, what it means for each role, and what isn't changing. Be honest about what you don't know yet." }
+      - { part: equip, back: "training, time to practise, and someone to ask. Share the learning, so it doesn't fall on a few keen people." }
+      - { part: listen, back: "ask what's working and what worries people, make it safe to admit mistakes, and act on what you hear." }
+    tip: "**Tip:** worries about jobs are normal. Answer them honestly, and never promise what you can't keep."
+
+  # ---------- 3 to 5. Rafael starts again ----------
+  - template: step-builder
+    prompt_label: "Rafael's change plan so far"
+    reply_label: How the team responds
+    steps:
+      - part: explain
+        menu_title: Explain
+        title: "Explain: why, and what it means"
+        content:
+          - Rafael meets each branch in person.
+          - tip: "**Tip:** talk about tasks, not jobs. Say which tasks AI will help with, and what stays with people."
+        adds: "We're using AI to cut the time spent on routine reports and emails, so you have more time with owners and tenants. No roles are being cut because of it. Inspections, decisions and difficult conversations stay with people."
+        reply: |
+          The worried staff feel better. Most people still don't know how to start.
+        note: Clear, but people need help to learn.
+
+      - part: equip
+        menu_title: Equip
+        title: "Equip: skills, time and help"
+        content:
+          - Rafael sets up a learning plan.
+          - tip: "**Tip:** protect time to learn. Learning on top of a full workload rarely sticks."
+        adds: "One hour a week for four weeks to practise on real tasks. Pania and Jorge are AI buddies, one hour a week each, with that time taken off their other work. Everyone writes their own reports from now on."
+        reply: |
+          Log-ins rise from 6 to 24 of 30 people. Pania's workload is back to normal.
+        note: "Better. But Rafael doesn't know what's really happening in the branches."
+
+      - part: listen
+        menu_title: Listen
+        title: "Listen: and act on it"
+        content:
+          - Rafael asks for feedback and acts on it.
+          - tip: "**Tip:** thank people for raising problems and admitting mistakes. If you punish honesty, you'll only hear good news."
+        adds: "A short check-in at every team meeting: what's working, what's not, and any slips. Fix the top issue each month, and tell people what changed."
+        reply: |
+          Ellen admits an AI-drafted notice had the wrong date. The team adds a date check to their rules, and nobody is blamed.
+        note: Problems surface early, and the team trusts the process.
+        success: "Same tool, three habits, and a team that's using it well."
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Plan your change
+    menu_title: Try it
+    intro: Use your own team, or ours.
+    task: "**Our team:** a school office team of five, getting an AI tool for letters, newsletters and forms."
+    fields:
+      - part: explain
+        label: "Explain: what will you tell people about why, and what it means for them?"
+        placeholder: "We're using AI to save time on newsletters and forms. No jobs are changing. Anything about students' welfare stays with people."
+        rows: 3
+      - part: equip
+        label: "Equip: what skills, time and help will you give?"
+        placeholder: 30 minutes a week for a month to practise, and Tui as our go-to person, with time set aside for it.
+        rows: 2
+      - part: listen
+        label: "Listen: how will you hear worries and problems, and act on them?"
+        placeholder: "A five-minute check-in at our weekly meeting. I'll fix the biggest issue each month."
+        rows: 2
+    result_label: Your change plan
+    empty_text: Your plan will appear here as you type.
+    copy_label: Copy plan
+    copied_text: Copied. Paste it into your notes or a team email.
+    checklist:
+      title: Check your plan
+      items:
+        - I explain why, in terms of tasks, not jobs.
+        - "I'm honest about what I don't know."
+        - People have protected time to learn.
+        - "Extra work doesn't fall on one or two people."
+        - "There's a regular way to raise worries and mistakes."
+        - "I'll tell people what I changed."
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your change plan card.
+    questions:
+      - question: "A staff member asks Sven, \"Will AI take my job?\" What's the best answer?"
+        options:
+          a: "\"Definitely not, ever.\""
+          b: "An honest answer about which tasks will change, what stays with people, and what he doesn't know yet"
+          c: "\"Don't worry about it.\""
+        answer: b
+        feedback: "Be honest, talk about tasks, and don't promise what you can't keep."
+
+      - question: "One enthusiastic person has become the team's unofficial AI helper, on top of their job. What should the leader do?"
+        options:
+          a: Thank them and leave it
+          b: Ask them to do more
+          c: Make it a recognised role with time set aside, and help everyone learn
+        answer: c
+        feedback: "Share the learning, and don't let the work pile up on a few."
+
+      - type: match
+        question: Match each action to its part.
+        choice_word: part
+        choices: [Explain, Equip, Listen]
+        lines:
+          - { text: "Tell the team which tasks AI will help with, and what stays with people.", answer: Explain }
+          - { text: "Give everyone an hour a week to practise.", answer: Equip }
+          - { text: "Ask at each team meeting what's working and what's not.", answer: Listen }
+        feedback: You need all three to lead the change.
+
+      - question: A team member admits an AI-drafted letter went out with a mistake. What should the leader do?
+        options:
+          a: Thank them, fix it, and improve the team's checks
+          b: Give them a formal warning
+          c: Ban AI in the team
+        answer: a
+        feedback: If honesty is punished, mistakes get hidden.
+
+      - question: Why do people need protected time to learn a new AI tool?
+        options:
+          a: "They don't, it's easy"
+          b: "It's a legal requirement"
+          c: Learning on top of a full workload rarely sticks
+        answer: c
+        feedback: Time to practise on real tasks is what makes new habits last.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your change plan card
+    menu_title: Take away
+    intro: You can now lead your team through the change, not just announce it. Download the card and keep it beside you.
+    table:
+      caption: "Change plan card: Explain, Equip and Listen"
+      columns: [Part, Ask yourself, Example]
+      rows:
+        - part: explain
+          cells: ["Have I said why, and what it means for each role?", "\"AI helps with routine reports. Inspections and decisions stay with people.\""]
+        - part: equip
+          cells: ["Do people have the skills, time and help to learn?", "\"One hour a week to practise, and two AI buddies with time set aside.\""]
+        - part: listen
+          cells: ["How do I hear worries and mistakes, and act on them?", "\"A check-in at every team meeting. Fix the top issue each month.\""]
+    job_aid:
+      title: Change plan card
+      intro: Use these three parts to lead your team through any AI change.
+      footer: "**People first.** Be honest, give time to learn, and thank people for raising problems."
+    next: "**Next module:** G5 Measuring whether AI is helping, where you'll find out if it's worth it."

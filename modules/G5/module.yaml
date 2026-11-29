@@ -1,0 +1,207 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: Leading AI at Work (tool-neutral). No product names, logos or screenshots.
+# Adapted from M4 and L4 with a new story. The team and figures are fictional.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/QPspqRx9DkYaiTGaPWzB1G
+
+id: G5
+title: Measuring whether AI is actually helping
+level: Leading AI at Work
+version: 1
+minutes: 17
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: baseline, label: Baseline }
+  - { id: track, label: Track }
+  - { id: decide, label: Decide }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Astrid
+    story: |
+      Astrid manages a finance team of 14. Six months ago the team got an AI tool. Now her chief executive asks: "Is it worth what we pay for it?"
+
+      Astrid has:
+
+      - a licence bill of ==2,800 dollars a month==
+      - a feeling that people are "a bit quicker"
+      - ==no numbers from before the tool arrived==
+    image:
+      file: assets/astrid-bill.svg
+      alt: A person holding a bill and a question mark, in front of an empty chart
+    reflection:
+      question: How could Astrid answer the question?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **Right now, she can't, at least not with evidence.** Without a "before", there's nothing to compare with. And "quicker" isn't the whole story: quality and how many people actually use it matter too.
+
+        Next time, Astrid will measure before, track three things, and use the results to decide. In this module you'll learn how.
+
+  # ---------- 2. Three parts ----------
+  - template: flip-cards
+    title: Three parts of measuring
+    menu_title: The three parts
+    intro: Select each card to see what it means.
+    cards:
+      - { part: baseline, back: "before you start, measure how long the task takes, how good the results are, and how many people do it." }
+      - { part: track, back: "measure the same things during and after: time, quality (such as errors or rework) and uptake (how many people use it)." }
+      - { part: decide, back: "compare with the baseline, then scale, adjust or stop. Report what didn't work as well as what did." }
+    tip: "**Tip:** keep it simple. Two or three measures you actually collect beat ten you don't."
+
+  # ---------- 3 to 5. Astrid measures properly ----------
+  - template: step-builder
+    prompt_label: "Astrid's measuring plan so far"
+    reply_label: What the numbers show
+    steps:
+      - part: baseline
+        menu_title: Baseline
+        title: "Baseline: measure before"
+        content:
+          - Astrid uses the next task the team moves to AI, supplier invoice queries, to measure properly. For four weeks before the change, the team logs its time and errors.
+          - tip: "**Tip:** use numbers you already have where you can, such as tickets, timesheets or error logs."
+        adds: For four weeks, log hours spent on invoice queries, the number of queries, and errors found in review.
+        reply: |
+          - 120 queries a month
+          - 46 hours a month
+          - 9 errors found in review
+        note: "Now there's something to compare with."
+
+      - part: track
+        menu_title: Track
+        title: "Track: time, quality and uptake"
+        content:
+          - For eight weeks, the team uses AI to draft replies, and keeps logging.
+          - tip: "**Tip:** quality matters as much as time. A faster wrong answer costs more later."
+        adds: Keep logging hours and errors. Also track how many of the team use the tool each week.
+        reply: |
+          - 118 queries a month
+          - ==28 hours a month (down 18)==
+          - 10 errors found in review
+          - 11 of 14 people use it weekly
+        note: Clearly faster, quality about the same, and most of the team on board.
+
+      - part: decide
+        menu_title: Decide
+        title: "Decide: scale, adjust or stop"
+        content:
+          - Astrid compares the numbers and writes a short report.
+          - tip: "**Tip:** report the bad as well as the good. It builds trust, and shows what to fix."
+        adds: "Compare with the baseline. Recommend scale, adjust or stop, and include what didn't work."
+        reply: |
+          **Saved:** 18 hours a month.
+
+          **Didn't work:** replies about disputed invoices needed heavy edits, so the team stopped using AI for those.
+
+          **Recommendation:** keep it for routine queries, and try month-end reports next.
+        note: The chief executive gets a clear, honest answer with evidence.
+        success: Three simple measures, and a decision Astrid can stand behind.
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Plan your measures
+    menu_title: Try it
+    intro: "Pick a task your team is moving to AI, or use ours."
+    task: "**Our task:** an HR team using AI to draft job adverts and interview questions."
+    fields:
+      - part: baseline
+        label: "Baseline: what will you measure before you start, and for how long?"
+        placeholder: "For four weeks: hours spent writing adverts, and how many need rewriting after review."
+        rows: 2
+      - part: track
+        label: "Track: what will you track during the change, for time, quality and uptake?"
+        placeholder: The same hours and rewrites, plus how many of the team use the tool each week.
+        rows: 2
+      - part: decide
+        label: "Decide: when will you decide, and what would make you scale, adjust or stop?"
+        placeholder: "After eight weeks. Scale if time drops and rewrites don't rise. Stop if rewrites go up."
+        rows: 2
+    result_label: Your measuring plan
+    empty_text: Your plan will appear here as you type.
+    copy_label: Copy plan
+    copied_text: Copied. Paste it into your notes or project plan.
+    checklist:
+      title: Check your plan
+      items:
+        - "I'll measure before I start."
+        - "I'm tracking quality, not just time."
+        - "I'm tracking how many people use it."
+        - "I've set a date to decide."
+        - I know what would make me stop.
+        - "I'll report what didn't work too."
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your measuring plan card.
+    questions:
+      - question: Why measure before introducing an AI tool?
+        options:
+          a: To slow things down
+          b: So you have something to compare with afterwards
+          c: "It's a legal requirement"
+        answer: b
+        feedback: "Without a baseline, \"it feels quicker\" is all you have."
+
+      - question: "Kemal's team saves 10 hours a month with AI, but errors double. What should he report?"
+        options:
+          a: Only the time saved
+          b: "Nothing until it's fixed"
+          c: Both, and a plan to fix the errors
+        answer: c
+        feedback: Honest reports build trust and show what to fix.
+
+      - type: match
+        question: Match each measure to what it tells you.
+        choice_word: answer
+        choices: [Time, Quality, Uptake]
+        lines:
+          - { text: "Hours spent on the task each month.", answer: Time }
+          - { text: "Errors found in review.", answer: Quality }
+          - { text: "How many of the team use the tool each week.", answer: Uptake }
+        feedback: Track all three to get the full picture.
+
+      - question: "After eight weeks, a tool saves no time and quality hasn't improved. What's the best decision?"
+        options:
+          a: Keep paying and hope it improves
+          b: "Adjust how it's used and try again, or stop"
+          c: Buy a more expensive plan
+        answer: b
+        feedback: Stopping is a valid result. Evidence helps you decide.
+
+      - question: Yasmin wants to track ten different measures. What would you suggest?
+        options:
+          a: "Pick two or three she'll actually collect"
+          b: Add more, to be safe
+          c: "Don't measure at all"
+        answer: a
+        feedback: "Simple measures you collect beat many you don't."
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your measuring plan card
+    menu_title: Take away
+    intro: You can now show whether AI is really helping your team. Download the card and keep it beside you.
+    table:
+      caption: "Measuring plan card: Baseline, Track and Decide"
+      columns: [Part, Ask yourself, Example]
+      rows:
+        - part: baseline
+          cells: ["What does it take now, before AI?", "\"46 hours a month, 9 errors in review.\""]
+        - part: track
+          cells: ["What's changing in time, quality and uptake?", "\"28 hours, 10 errors, 11 of 14 people using it.\""]
+        - part: decide
+          cells: ["Scale, adjust or stop? What didn't work?", "\"Keep it for routine queries. Not for disputes.\""]
+    job_aid:
+      title: Measuring plan card
+      intro: Use these three parts to show whether AI is really helping.
+      footer: "**Measure before you start,** track quality as well as time, and report the bad with the good."
+    next: "**Next module:** G6 Writing an AI use policy, the last module of Leading AI at Work."

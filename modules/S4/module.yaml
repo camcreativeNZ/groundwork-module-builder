@@ -113,7 +113,7 @@ screens:
         answer: b
         feedback: Report it quickly. Deleting a chat may not delete the data.
 
-      - question: "An AI summary quotes \"a 2024 industry report\" that Tomas can't find anywhere. What should he do?"
+      - question: "An AI summary quotes \"a 2024 industry report\" that Ilan can't find anywhere. What should he do?"
         options:
           a: Leave the claim out unless he can find the source
           b: Use it, because it sounds official
