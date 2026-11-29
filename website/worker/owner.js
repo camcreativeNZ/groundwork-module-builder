@@ -135,14 +135,14 @@ async function notify(ctx, b) {
     try {
       await t.sendEmails(env, to.slice(i, i + 100).map(function (e) { return { to: e, subject: 'Groundwork AI Training: module updates', text }; }));
       emailed += Math.min(100, to.length - i);
-    } catch (e) { console.error(e); failed = String(e.message || e); }
+    } catch (e) { failed = String(e.message || e); console.error('Update notice: ' + failed); }
   }
   if (!emailed) {
     // Nothing went, so the notice isn't marked as sent and can be tried again.
     const testOnly = /own email|testing emails|verify a domain|403/i.test(failed || '');
     return json({ error: testOnly
       ? 'The email service wouldn\'t send it. Until our domain is set up, it only sends to the address the email account was created with. Try a SCORM licence whose admin uses that address, or send this again once the domain is set up.'
-      : 'The email service wouldn\'t send the notice. Please try again in a few minutes.' }, 502);
+      : 'The email service wouldn\'t send the notice. It said: ' + String(failed).replace(/^Emails failed: /, '').slice(0, 300) }, 502);
   }
   await t.db(env, 'notices', 'POST', { release: release.id, sent_to: emailed }, 'return=minimal');
   return json({ ok: true, emailed, partly: !!failed });

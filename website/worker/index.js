@@ -24,7 +24,7 @@ export default {
       if (url.pathname === '/api/team' || url.pathname.startsWith('/api/team/')) return await team(request, env, url, TOOLS);
       if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
     } catch (e) {
-      console.error(e);
+      console.error('Request failed: ' + (e && e.message ? e.message : e));
       return json({ error: 'Something went wrong on our side. Please try again.' }, 500);
     }
     return env.ASSETS.fetch(request);
@@ -69,7 +69,9 @@ async function db(env, path, method, body, prefer) {
     console.error('Database ' + method + ' ' + path.split('?')[0] + ' failed: ' + r.status + ' ' + detail.slice(0, 500));
     throw new Error('Database ' + method + ' failed: ' + r.status);
   }
-  return r.status === 204 ? null : r.json();
+  // With "return=minimal" the database answers with no body at all (201 or 204), so only read JSON when there is some.
+  const text = await r.text();
+  return text ? JSON.parse(text) : null;
 }
 
 // ---------- Modules behind the login ----------

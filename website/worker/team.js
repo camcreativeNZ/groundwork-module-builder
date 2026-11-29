@@ -165,7 +165,7 @@ async function invite(ctx, body) {
   let emailed = 0, emailProblem = false;
   for (let i = 0; i < ready.length; i += 100) {
     const batch = ready.slice(i, i + 100).map(function (r) { return inviteEmail(env, r, from, teamName); });
-    try { await t.sendEmails(env, batch); emailed += batch.length; } catch (e) { console.error(e); emailProblem = true; }
+    try { await t.sendEmails(env, batch); emailed += batch.length; } catch (e) { console.error('Invite emails: ' + e.message); emailProblem = true; }
   }
   return json({ invited: ready.length, emailed, emailProblem, skipped: result.problems });
 }
@@ -271,7 +271,7 @@ async function addSeats(ctx, body) {
       });
       return json({ add, total, amount: inv.amount_due, currency: inv.currency });
     } catch (e) {
-      console.error(e);
+      console.error('Stripe preview: ' + e.message);
       return json({ add, total, amount: null });
     }
   }
@@ -285,7 +285,7 @@ async function addSeats(ctx, body) {
       payment_behavior: 'pending_if_incomplete'
     });
   } catch (e) {
-    console.error(e);
+    console.error('Stripe seats: ' + e.message);
     return json({ error: 'The payment for the extra seats didn\'t go through. Please check the card on your account and try again.' }, 402);
   }
   if (updated.pending_update) return json({ error: 'The payment for the extra seats didn\'t go through. Please check the card on your account and try again.' }, 402);

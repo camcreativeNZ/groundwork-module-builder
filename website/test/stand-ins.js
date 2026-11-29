@@ -118,6 +118,8 @@ function standIns() {
             rows.push(row);
             return row;
           });
+          // Like Supabase: "return=minimal" means an empty answer.
+          if (/return=minimal/.test(req.headers.prefer || '')) return send(201);
           return send(201, made);
         }
         if (req.method === 'PATCH') {
