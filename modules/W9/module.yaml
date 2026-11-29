@@ -1,0 +1,213 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI at Work Essentials (tool-neutral). No product names, logos, screenshots or real AI images.
+# New module. Images are described in words. The famous cartoon is never named.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/JhJRHv8VgfM1bUzHun53Se
+
+id: W9
+title: Making images with AI
+level: AI at Work Essentials
+version: 1
+minutes: 16
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI image tool
+  reply_label: Image description
+
+parts:
+  - { id: describe, label: Describe }
+  - { id: refine, label: Refine }
+  - { id: check, label: Check }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Kai
+    story: |
+      Kai is a communications officer at a public library. Reading Week starts next month, and the poster is due today.
+
+      Kai opens an AI image tool and types:
+    prompt:
+      label: Kai's request
+      text: "A poster for reading week in the style of [a famous children's cartoon], with the words \"Reading Week 2027\"."
+    image:
+      file: assets/kai-poster.svg
+      alt: A person looking at a poster on a screen, with three warning marks pointing to problems
+    reply:
+      label: Image description (shortened)
+      text: |
+        A bright poster with ==a character that looks almost exactly like the famous cartoon==, a child holding a book ==with six fingers on one hand==, and the words =="Readng Weeek 2027"== across the top.
+      note: Eye-catching, and it took 30 seconds.
+    reflection:
+      question: Would you put this poster up? Why or why not?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **Not yet. There are three problems.** The character copies someone else's work, which could break copyright or trademark rules. The six fingers and misspelt words are common AI image mistakes. And Kai didn't say much about what the library actually wanted.
+
+        In this module you'll learn to describe, refine and check AI images so they're safe and fair to use.
+
+  # ---------- 2. Good for ----------
+  - template: flip-cards
+    title: What AI images are good for
+    menu_title: What they're good for
+    intro: AI images suit some jobs better than others. Select each card.
+    cards:
+      - { front: Great for, back: "illustrations, backgrounds, icons, mood boards and quick ideas to show a designer." }
+      - { front: Be careful with, back: "realistic people, anything with words in it, and images for adverts or products you sell." }
+      - { front: "Don't make", back: "images of real people without their consent, copies of brands, characters or a living artist's style, and fake \"photos\" of real events." }
+    tip: "**Tip:** check whether your organisation has approved an image tool, and whether its images can be used commercially."
+
+  # ---------- 3 to 5. Kai tries again ----------
+  - template: step-builder
+    prompt_label: Kai's request so far
+    steps:
+      - part: describe
+        menu_title: Describe
+        title: "Describe: subject, style and details"
+        content:
+          - Kai starts again and describes the image without naming anyone else's work.
+          - tip: "**Tip:** describe the subject, the style, and the colours or mood. Don't name a brand, character or living artist."
+        adds: An illustration of three people of different ages reading together on a big beanbag in a library. Flat, friendly style with soft colours, mostly blue and orange. Portrait shape, with space at the top for a heading.
+        reply: |
+          A warm, flat illustration of three readers on a beanbag, with shelves behind them. The top quarter is plain. ==A blurry word that looks like "BOKS"== is on one shelf.
+        note: Much closer, and it's original. But the tool added a stray word.
+
+      - part: refine
+        menu_title: Refine
+        title: "Refine: one change at a time"
+        content:
+          - Kai asks for one change, and leaves the heading out.
+          - tip: "**Tip:** AI images often get words wrong. Leave text out and add it yourself in your usual design app."
+        adds: Same image, but with no words or letters anywhere.
+        reply: |
+          The same scene, with no text. The top quarter is still plain, ready for a heading.
+        note: Kai adds "Reading Week 2027" in the library's own font, in their usual design app.
+
+      - part: check
+        menu_title: Check
+        title: "Check: look closely before you use it"
+        content:
+          - Kai zooms in and checks the whole image.
+          - tip: "**Tip:** check hands, faces, text, and anything that looks like a real logo or person."
+        adds: "(No change to the request. Kai checks the image before using it.)"
+        reply: |
+          - Hands look right.
+          - Faces don't look like real people.
+          - No logos or brand marks.
+          - The tool's terms allow use on posters.
+        note: "Kai adds a small line at the bottom: \"Illustration created with AI.\" The library's policy asks for this."
+        success: Original, accurate and labelled, and still done before lunch.
+
+  # ---------- 6. Rights, people and labels ----------
+  - template: flip-cards
+    title: Rights, people and labels
+    menu_title: Rights and labels
+    intro: Rules about AI images are still changing around the world. These habits keep you on safe ground. Select each card.
+    cards:
+      - { front: Check the terms, back: "some tools don't allow images to be used commercially, or claim rights over them. Read the terms, or use your organisation's approved tool." }
+      - { front: "Don't copy", back: "naming a brand, character or living artist can produce images that copy their work. Describe what you want instead." }
+      - { front: Respect people, back: "never make an image of a real person, or that looks like one, without their consent. Never use AI to make fake or harmful images of anyone." }
+      - { front: Label it when it matters, back: "if an image could be mistaken for a real photo, or your rules ask, say it was made with AI." }
+    tip: "**Tip:** some places now require labels on realistic AI images. If you're not sure, add one."
+
+  # ---------- 7. Practice ----------
+  - template: try-it
+    title: Your turn
+    menu_title: Try it
+    intro: Think of an image you need for work, or use ours.
+    task: "**Our task:** you need a header image for a staff newsletter story about the new bike shelter."
+    fields:
+      - part: describe
+        label: "Subject: what's in the image?"
+        placeholder: Two people locking bikes in a modern, covered bike shelter outside an office.
+        rows: 2
+      - part: describe
+        label: "Style: what should it look like?"
+        placeholder: Flat illustration, bright and friendly, green and white. Wide shape for a header.
+        rows: 2
+      - part: refine
+        label: "Leave out: what should not be in it?"
+        placeholder: No words, letters, logos or real people.
+        rows: 2
+    result_label: Your image request
+    copy_label: Copy request
+    checklist:
+      title: Try it in your image tool, then check
+      items:
+        - I described the subject, style and shape.
+        - "I didn't name a brand, character or living artist."
+        - I left text out, to add myself.
+        - I checked hands, faces, text and logos.
+        - I know whether I need a label.
+
+  # ---------- 8. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your image card.
+    questions:
+      - question: Ben wants an image for a sale poster. Which request is best?
+        options:
+          a: "\"A poster like [a famous sportswear brand]'s adverts\""
+          b: "\"A bold flat illustration of shopping bags, red and white, square, no text\""
+          c: "\"Something eye-catching\""
+        answer: b
+        feedback: "It describes subject, style and shape, and doesn't copy a brand."
+
+      - question: The image Lily made has the right scene, but the words on it are misspelt. What should she do?
+        options:
+          a: Use it anyway, because people won't notice
+          b: Ask the tool to try the words 20 more times
+          c: Ask for the same image with no text, then add the words herself
+        answer: c
+        feedback: AI images often get words wrong. Adding text yourself is quicker and more reliable.
+
+      - question: "Dmitri's manager asks for a realistic AI \"photo\" of the chief executive opening the new site. It didn't happen. What should he do?"
+        options:
+          a: Make it, because the manager asked
+          b: Explain the risk and suggest a real photo or a clear illustration instead
+          c: "Make it and don't tell anyone"
+        answer: b
+        feedback: A fake photo of a real person at an event that didn't happen misleads people, and uses their likeness without consent.
+
+      - type: match
+        question: Match each image to what to do.
+        choice_word: answer
+        choices: [Use it, Check first, "Don't use"]
+        lines:
+          - { text: "A simple AI icon of a calendar for an internal slide.", answer: Use it }
+          - { text: "A realistic AI image of a customer for a public advert.", answer: Check first }
+          - { text: "An AI image of a well-known cartoon character for your product packaging.", answer: "Don't use" }
+        feedback: Simple internal images are low risk. Realistic people need checks and a label. Copying characters can break copyright rules.
+
+      - question: "When should you add a label such as \"Image created with AI\"?"
+        options:
+          a: Never, because it looks less professional
+          b: When the image could be mistaken for a real photo, or your rules ask
+          c: Only on images you sell
+        answer: b
+        feedback: "A label helps people trust what they see, and in some places it's required."
+
+  # ---------- 9. Take away ----------
+  - template: take-away
+    title: Your image card
+    menu_title: Take away
+    intro: You can now make AI images that are clear, original and safe to use. Download the card and keep it beside you.
+    table:
+      caption: "Image card: Describe, Refine and Check"
+      columns: [Step, Ask yourself, Example]
+      rows:
+        - part: describe
+          cells: ["What's the subject, style and shape? What should be left out?", "\"Three people reading on a beanbag, flat style, blue and orange, portrait, no text.\""]
+        - part: refine
+          cells: ["What's the one thing to change next?", "\"Same image, but with no words or letters anywhere.\""]
+        - part: check
+          cells: ["Are hands, faces and text right? Any logos or real people? Can I use it here? Does it need a label?", "\"Illustration created with AI.\""]
+    job_aid:
+      title: Image card
+      intro: Use these three steps every time you make an image with AI.
+      footer: "**Remember:** don't copy brands, characters or living artists, never make images of real people without consent, and label realistic images."
+    next: "**Next module:** W10 AI in meetings, where you'll learn to use AI note-takers and summaries well."

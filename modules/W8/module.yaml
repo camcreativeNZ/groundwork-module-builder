@@ -1,0 +1,209 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI at Work Essentials (tool-neutral). No product names, logos or screenshots.
+# New module. No legal advice and no named laws: rules differ by country, organisation and tool.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/XShMkXoRkoLZMxD4eVKJz9
+
+id: W8
+title: Using AI openly
+level: AI at Work Essentials
+version: 1
+minutes: 15
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: open, label: Be open }
+  - { id: own, label: Own it }
+  - { id: rules, label: Follow the rules }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Noor
+    story: |
+      Noor is a marketing coordinator. A client wants a short report on how their new product launch went, by tomorrow.
+
+      She pastes in her notes and types:
+    prompt:
+      label: Noor's prompt
+      text: Turn these notes into a two-page client report on the launch. Make it sound impressive.
+    image:
+      file: assets/noor-email.svg
+      alt: A person looking worried at an email, next to a report with one figure circled
+    reply:
+      label: AI assistant's reply (shortened)
+      text: |
+        **Launch results.** The campaign reached ==over 2 million people==, with ==engagement 47% above the industry average==…
+      note: "Noor adds her logo, puts her name on it, and sends it. The next day the client replies: \"Great report. Where does the 47% figure come from? And did you use AI for this? Our contract asks you to tell us.\""
+    reflection:
+      question: What went wrong here?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **Using AI wasn't the problem. Not checking it, and not being open about it, was.** The highlighted figures came from the tool, not from Noor's notes, so they may be made up. Her name was on the report, so she's responsible for every word. And the client's contract asked to be told about AI use.
+
+        In this module you'll learn three habits that keep you out of Noor's situation.
+
+  # ---------- 2. Three habits ----------
+  - template: flip-cards
+    title: Three habits for using AI openly
+    menu_title: Three habits
+    intro: Select each card.
+    cards:
+      - { part: open, back: "say when AI helped, if someone would want to know or your rules ask you to." }
+      - { part: own, back: "if your name is on it, you're responsible for it. Check facts, figures and quotes before it goes out." }
+      - { part: rules, back: "your organisation, your clients and some industries have rules about AI. Find out what applies to your work." }
+    tip: "**Tip:** being open about AI builds trust. Being found out later loses it."
+
+  # ---------- 3. When to say ----------
+  - template: flip-cards
+    title: When should I say I used AI?
+    menu_title: When to say
+    intro: There isn't one rule for everyone, but these are a good guide. Select each card.
+    cards:
+      - { front: Always say, back: "when a policy, contract or teacher asks you to; when someone asks you directly; and when an image, voice or video could be mistaken for real." }
+      - { front: Usually worth saying, back: "when AI wrote much of something that's published or sent to clients, or when people will rely on it to make a decision." }
+      - { front: Usually no need, back: "spelling and grammar checks, tidying your own email, or ideas you then wrote up yourself." }
+      - { front: Not sure?, back: "ask your manager, or say it anyway. A short note costs nothing." }
+    tip: "**Tip:** never say you didn't use AI when you did."
+
+  # ---------- 4. Before and after ----------
+  - template: before-and-after
+    title: "Noor's next report"
+    menu_title: Before and after
+    intro: A month later, Noor writes the next report. Here's what she did before, and what she does now.
+    before:
+      label: Before
+      text: |
+        Asked the tool to "make it sound impressive".
+
+        Sent it straight away, under her name. Didn't check the figures or the client's rules.
+    after:
+      label: After
+      text: |
+        Asked the tool to use only the figures in her notes, and to mark anything it wasn't sure about. Checked every figure against the campaign data.
+
+        Added a note at the end: *"I used an AI tool to help draft this report. I checked all figures against our campaign data."*
+    changes:
+      items:
+        - "**Own it:** she checked every figure, because her name is on it."
+        - "**Be open:** she added a short, honest note."
+        - "**Follow the rules:** she read the client's contract and did what it asked."
+    tip: "**Tip:** a good note says what AI helped with, and what you checked."
+
+  # ---------- 5. Ownership ----------
+  - template: flip-cards
+    title: Who owns it?
+    menu_title: Who owns it
+    intro: Ownership of AI-made work is still being worked out around the world. Here's what to keep in mind. Select each card.
+    cards:
+      - { front: The rules differ, back: "who owns AI output depends on the country, your tool's terms and your organisation's policy. Check before you sell or publish AI-made work." }
+      - { front: It can echo others, back: "AI can produce text or images close to existing work. Check anything that sounds like a quote, a slogan or someone's style." }
+      - { front: "Your work, your name", back: "if you use AI to help, the work still goes out as yours, so it needs your checking and your judgement." }
+      - { front: Never fake it, back: "don't use AI to make fake reviews, quotes, references or signatures, or to pretend to be someone else." }
+    tip: "**Tip:** if work will be sold, published or used by a client, check your organisation's AI policy first."
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Write your note
+    menu_title: Try it
+    intro: Think of a piece of work where AI helped, or use ours. Build a short, honest note.
+    task: "**Our example:** you used an AI tool to draft a training guide for new staff, then edited it and checked the procedures with your manager."
+    fields:
+      - label: Does anyone need to know? Who, and why?
+        placeholder: Yes. It's going to all new staff, and our policy asks us to say.
+        rows: 2
+        in_prompt: false
+      - part: open
+        label: What did AI help with?
+        placeholder: I used an AI tool to help draft this guide.
+        rows: 2
+      - part: own
+        label: What did you check or change?
+        placeholder: I edited it and checked every procedure with my manager.
+        rows: 2
+    result_label: Your note
+    empty_text: Your note will appear here as you type.
+    copy_label: Copy note
+    copied_text: Copied. Paste it at the end of your work.
+    checklist:
+      title: Check your note
+      items:
+        - It says what AI helped with.
+        - It says what I checked or changed.
+        - It's short and honest.
+        - It follows any rules that apply to this work.
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your open AI use card.
+    questions:
+      - question: "Marco's AI tool wrote a figure into his report that isn't in his notes. The report goes out under his name. Who is responsible if it's wrong?"
+        options:
+          a: The AI tool's company
+          b: Marco, because his name is on it
+          c: Nobody, because AI made the mistake
+        answer: b
+        feedback: If your name is on it, you own it. Check figures before anything goes out.
+
+      - question: A client asks Aiko directly whether AI helped write a proposal. It did. What should she say?
+        options:
+          a: No, because it was mostly her work
+          b: Change the subject
+          c: Yes, and briefly explain what AI helped with and what she checked
+        answer: c
+        feedback: Always be honest when someone asks. A short, clear answer builds trust.
+
+      - question: Which of these is never OK?
+        options:
+          a: Using AI to brainstorm ideas for a blog post
+          b: Using AI to write customer reviews for your own product
+          c: Using AI to check the spelling in an email
+        answer: b
+        feedback: Fake reviews mislead people, and are against the law in many countries.
+
+      - type: match
+        question: Match each situation to what to do.
+        choice_word: answer
+        choices: [Always say, Usually no need, Ask first]
+        lines:
+          - { text: "A realistic AI image of a person for a public poster.", answer: Always say }
+          - { text: "Fixing the spelling in your own email.", answer: Usually no need }
+          - { text: "Selling a logo made with an AI tool, when you don't know your organisation's policy.", answer: Ask first }
+        feedback: Images that look real need a label. Small tidy-ups don't. When ownership or rules are unclear, ask first.
+
+      - question: "Jonas isn't sure whether his organisation allows AI for client work. What's the best step?"
+        options:
+          a: Use it, and say nothing unless asked
+          b: Check the AI policy or ask his manager before he uses it for client work
+          c: Use a personal account so it doesn't count
+        answer: b
+        feedback: Find out the rules first. A personal account doesn't change them, and adds data risks (see W6).
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your open AI use card
+    menu_title: Take away
+    intro: You now know how to use AI openly and honestly at work. Download the card and keep it beside you.
+    table:
+      caption: "Open AI use card: three habits"
+      columns: [Habit, Ask yourself, Do this]
+      rows:
+        - part: open
+          cells: ["Would someone want to know AI helped? Has anyone asked?", "Add a short note: what AI helped with, and what you checked."]
+        - part: own
+          cells: ["Am I happy to put my name to every word?", "Check facts, figures, quotes and anything that sounds like someone else's work."]
+        - part: rules
+          cells: ["What do my organisation, my client or my industry say about AI?", "Read the policy or contract. If there isn't one, ask."]
+    job_aid:
+      title: Open AI use card
+      intro: Use AI openly, own the result, and follow the rules.
+      footer: "**Remember:** never say you didn't use AI when you did, and never use AI to fake reviews, quotes or people."
+    next: "**Next module:** W9 Making images with AI, where you'll learn to create images safely and fairly."

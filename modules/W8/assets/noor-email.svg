@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">
+  <rect x="20" y="176" width="280" height="10" rx="3" class="ill-desk"/>
+  <rect x="200" y="58" width="96" height="116" rx="4" class="ill-screen"/>
+  <g class="ill-lines"><rect x="214" y="74" width="60" height="6" rx="3"/><rect x="214" y="88" width="68" height="6" rx="3"/><rect x="214" y="102" width="40" height="6" rx="3"/><rect x="214" y="130" width="64" height="6" rx="3"/><rect x="214" y="144" width="50" height="6" rx="3"/></g>
+  <ellipse cx="270" cy="105" rx="22" ry="11" fill="none" class="ill-stroke"/>
+  <rect x="120" y="100" width="70" height="46" rx="4" class="ill-p1"/>
+  <path d="M120 104 l35 24 l35 -24" class="ill-stroke"/>
+  <text x="146" y="92" class="ill-q">?</text>
+  <circle cx="68" cy="86" r="24" fill="#b07a56"/>
+  <path d="M42 90 Q38 54 68 54 Q98 54 94 90 L94 120 Q86 76 68 72 Q50 76 42 120 Z" class="ill-ink"/>
+  <path d="M28 176 Q33 122 68 118 Q103 122 108 176 Z" class="ill-shirt"/>
+  <circle cx="60" cy="88" r="2.5" class="ill-ink"/><circle cx="76" cy="88" r="2.5" class="ill-ink"/>
+  <path d="M61 101 Q68 97 75 101" class="ill-stroke"/>
+</svg>

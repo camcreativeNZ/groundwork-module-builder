@@ -49,6 +49,14 @@ test('a tool-neutral module names "your AI tool" and never links to one product'
   assert.match(html, /data-copied="Copied\. Paste it into your AI tool\."/);
 });
 
+test('a try-it screen can set its own copied message', async function () {
+  const report = await build({ module: path.join(ROOT, 'modules', 'W8', 'module.yaml'), out: path.join(ROOT, 'tests', 'output', 'W8-copied') });
+  assert.ok(report.ok);
+  const html = fs.readFileSync(path.join(report.webDir, 'index.html'), 'utf8');
+  assert.match(html, /data-copied="Copied\. Paste it at the end of your work\."/);
+  assert.doesNotMatch(html, /claude\.ai|Claude/);
+});
+
 test('a Claude module keeps its Claude link and labels', async function () {
   const report = await build({ module: path.join(ROOT, 'modules', 'F3', 'module.yaml'), out: path.join(ROOT, 'tests', 'output', 'F3-tool') });
   assert.ok(report.ok);

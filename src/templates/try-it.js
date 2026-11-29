@@ -10,7 +10,7 @@ module.exports = {
   schema: {
     title: 'text', 'menu_title?': 'text', 'intro?': 'md', 'task?': 'md',
     fields: list({ 'part?': 'part', label: 'text', 'placeholder?': 'text', 'rows?': 'int', 'in_prompt?': 'bool' }, { min: 1, max: 6 }),
-    'result_label?': 'text', 'empty_text?': 'text', 'copy_label?': 'text',
+    'result_label?': 'text', 'empty_text?': 'text', 'copy_label?': 'text', 'copied_text?': 'text',
     'open_link?': { 'label?': 'text', 'url?': 'url' },
     'checklist?': { title: 'text', items: list('md', { min: 1 }) },
     'privacy?': 'md'
@@ -31,7 +31,7 @@ module.exports = {
     });
     html += '  </div>\n  <div class="joined">\n    <span class="label" id="joinedLabel' + n + '">' + esc(s.result_label || 'Your prompt') + '</span>\n' +
       '    <pre class="joined-prompt" aria-labelledby="joinedLabel' + n + '" aria-live="polite" data-empty="' + esc(s.empty_text || 'Start typing above and your prompt will appear here.') + '"></pre>\n' +
-      '    <div class="row">\n      <button type="button" class="btn copy-btn" data-copied="' + esc('Copied. Paste it into ' + t.name + '.') + '">' + esc(s.copy_label || 'Copy prompt') + '</button>\n' +
+      '    <div class="row">\n      <button type="button" class="btn copy-btn" data-copied="' + esc(s.copied_text || ('Copied. Paste it into ' + t.name + '.')) + '">' + esc(s.copy_label || 'Copy prompt') + '</button>\n' +
       (url ? '      <a class="btn secondary" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(link.label || t.openLabel) + '<span class="sr-only"> (opens in a new tab)</span></a>\n' : '') +
       '      <span class="status copy-status" role="status"></span>\n    </div>\n  </div>';
     if (s.checklist) {

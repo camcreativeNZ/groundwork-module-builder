@@ -1,0 +1,244 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI at Work Essentials (tool-neutral). No product names, logos or screenshots.
+# Merges F7 (Everyday writing) and F8 (Files and images) for this course. Names, orders and contract wording are made up.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/NaNhdD2h2VYT7WWRr3SAQf
+
+id: W7
+title: AI for everyday tasks
+level: AI at Work Essentials
+version: 1
+minutes: 18
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: draft, label: Draft }
+  - { id: rewrite, label: Rewrite }
+  - { id: summarise, label: Summarise }
+  - { id: file, label: Ask about a file }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Dev
+    story: |
+      Dev is an operations coordinator. It's Monday morning, and his list is long:
+
+      - reply to a supplier who sent the wrong parts, without sounding rude
+      - tell the team what a 10-page safety audit found
+      - write a notice about new parking rules
+      - find out whether the cleaning contract lets him end it early
+
+      He has a meeting at 11, and he's already behind.
+    image:
+      file: assets/dev-monday.svg
+      alt: A person at a desk with a long to-do list and a clock showing nearly 11 o'clock
+    reflection:
+      question: Which of Dev's tasks could an AI tool help with?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **All four.** Each one is a different everyday job: rewriting, summarising, drafting and asking about a file. Each job works best with a slightly different request, and Dev still checks and decides.
+
+        In this module you'll learn all four.
+
+  # ---------- 2. Four jobs ----------
+  - template: flip-cards
+    title: Four everyday jobs
+    menu_title: Four jobs
+    intro: Most everyday AI help is one of these four jobs. Select each card.
+    cards:
+      - { part: draft, back: "start from a blank page. Give the goal, context and format, as you learned in W3." }
+      - { part: rewrite, back: "paste your text and say what to change: shorter, clearer, kinder or more formal. Say what to keep." }
+      - { part: summarise, back: "paste the text and say who it's for, how long it should be, and what matters most to them." }
+      - { part: file, back: "upload or paste a document and ask a specific question. Ask where it found the answer." }
+    tip: "**Tip:** check what your tool can read. Some can open files and images, and some can only read text you paste."
+
+  # ---------- 3. Rewrite ----------
+  - template: before-and-after
+    title: "Rewrite: Dev's reply to the supplier"
+    menu_title: Rewrite
+    intro: Dev is annoyed, and his first draft shows it. He asks his AI tool to help.
+    prompt:
+      label: Dev's prompt
+      text: Rewrite this email so it's firm but polite. Keep the order number and the date we need the parts by. Under 120 words.
+    before:
+      label: Before (Dev's draft)
+      text: This is the second time you've sent the wrong parts. Order 5521 was for 40 brackets, not 40 hinges. We need them by Thursday or the job stops. Sort it out.
+    after:
+      label: After (the AI tool's rewrite)
+      text: Hi Chloe, order 5521 arrived with 40 hinges instead of the 40 brackets we ordered. This is the second mix-up, so could you check what's happening at your end? We need the brackets by Thursday to keep the job on track. Could you confirm today when they'll arrive, and arrange to collect the hinges? Thanks, Dev
+    changes:
+      items:
+        - "**Tone:** firm and polite, not angry."
+        - "**Kept:** the order number, the parts and the Thursday deadline."
+        - "**Added:** a clear ask, so the supplier knows what to do next."
+    tip: "**Tip:** say what to keep, or a rewrite may drop the facts that matter."
+
+  # ---------- 4. Summarise ----------
+  - template: before-and-after
+    title: "Summarise: the safety audit"
+    menu_title: Summarise
+    intro: Next, Dev pastes the safety audit and asks for a summary.
+    prompt:
+      label: Dev's prompt
+      text: Summarise this audit for my team of warehouse staff. Five bullet points, plain words, actions first. Include the page number for each point.
+    before:
+      label: Before (part of the 10-page audit)
+      text: "Section 4.2: Inspection identified that the emergency exit adjacent to loading bay 3 was partially obstructed by stacked pallets on two of three inspection dates, contrary to site procedure SP-07…"
+    after:
+      label: After (the AI tool's summary, shortened)
+      text: |
+        - Keep the fire exit by loading bay 3 clear of pallets at all times (page 4).
+        - Wear hi-vis vests in the yard, not only on the forklift route (page 6).
+        - Report any damaged racking the same day (page 7)…
+    changes:
+      items:
+        - "**Audience:** written for warehouse staff, not inspectors."
+        - "**Length:** ten pages down to five points."
+        - "**Checkable:** page numbers, so Dev can check each point before he shares it."
+    tip: "**Tip:** a summary can miss or twist things. Check the points that matter against the original."
+
+  # ---------- 5 to 7. Ask about a file ----------
+  - template: step-builder
+    prompt_label: Dev's question so far
+    steps:
+      - label: Where
+        menu_title: Point to the part
+        title: "Ask about a file: point to the right part"
+        content:
+          - "Dev uploads the cleaning contract and types: **\"Can I end this early?\"** The reply is long and vague, so he tries again and tells the tool where to look."
+          - tip: "**Tip:** if you know roughly where the answer is, say so."
+        adds: Look at the sections on ending the contract and on notice periods.
+        reply: |
+          Section 14 covers ending the contract. Either side can end it by giving notice, and there may be a fee if it ends in the first year…
+        note: Closer, but "may be a fee" isn't enough to act on.
+
+      - label: What for
+        menu_title: Say what you need
+        title: Say what you need
+        content:
+          - Dev says what the answer is for.
+          - tip: "**Tip:** say what you'll do with the answer, so the tool gives you the right detail."
+        adds: I want to end it on 31 March. Tell me how much notice I need to give, and whether there's a fee.
+        reply: |
+          You need to give 90 days' written notice, so you'd need to send it by 31 December. There's no fee after the first 12 months, and your contract started two years ago.
+        note: Useful. But Dev can't tell whether this is what the contract says, or a guess.
+
+      - label: Show me
+        menu_title: Ask for the source
+        title: Ask where it found it
+        content:
+          - Dev asks the tool to quote the contract.
+          - tip: "**Tip:** a quote with a clause number lets you check the answer in seconds."
+        adds: Quote the exact clauses you used, with their numbers.
+        reply: |
+          - **Clause 14.2:** "Either party may end this Agreement by giving not less than ninety (90) days' written notice."
+          - **Clause 14.4:** "An early exit fee applies only if notice is given within the first twelve (12) months."
+        note: Dev reads both clauses in the contract himself. They match, so he drafts the notice.
+        success: Same contract, three short additions, and an answer Dev could check and act on.
+
+  # ---------- 8. Practice ----------
+  - template: try-it
+    title: Your turn
+    menu_title: Try it
+    intro: Pick a real task from your week, or use ours.
+    task: "**Our task:** you have a two-page meeting note to share with a colleague who missed the meeting."
+    fields:
+      - label: "Which job is it: draft, rewrite, summarise or ask about a file?"
+        placeholder: Summarise.
+        rows: 1
+        in_prompt: false
+      - label: What should the tool do, and who is it for?
+        placeholder: Summarise these meeting notes for Bruno, who missed the meeting and needs to know what he has to do.
+        rows: 2
+      - label: What to keep, how long, and how to check it
+        placeholder: Five bullet points, actions and dates first, with who's doing each one. Quote any decision word for word.
+        rows: 2
+    result_label: Your prompt
+    copy_label: Copy prompt
+    checklist:
+      title: Try it in your AI tool, then check
+      items:
+        - I chose the right job.
+        - I said who it's for and how long.
+        - I said what to keep, or asked where the answer came from.
+        - I checked the result against the original.
+    privacy: Nothing you type on this screen is saved or sent anywhere. Before you upload a file, check it's OK to share (see W6).
+
+  # ---------- 9. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your everyday tasks card.
+    questions:
+      - question: Tariq asks his AI tool to rewrite a report "to sound better". The new version drops two key figures. What should he have added?
+        options:
+          a: Nothing, rewrites always lose detail
+          b: "What to keep: \"Keep all the figures and dates\""
+          c: "\"Please be careful\""
+        answer: b
+        feedback: Say what to keep, or the tool may change it.
+
+      - question: Which request is most likely to give a useful summary?
+        options:
+          a: "\"Summarise this.\""
+          b: "\"Make this shorter.\""
+          c: "\"Summarise this for our board in five points, risks first, with page numbers.\""
+        answer: c
+        feedback: It says who it's for, how long, what matters most, and how to check it.
+
+      - question: Esther asks a question about a 30-page policy. The answer sounds right, but she's not sure. What's the best next step?
+        options:
+          a: Trust it, because the tool read the whole policy
+          b: Ask the tool to quote the section it used, then check it in the policy
+          c: Ask the same question again
+        answer: b
+        feedback: A quote with a section number lets you check the answer quickly.
+
+      - type: match
+        question: Match each task to its job.
+        choice_word: job
+        choices: [Draft, Rewrite, Summarise, Ask about a file]
+        lines:
+          - { text: "\"Turn my rough notes into a polite email.\"", answer: Rewrite }
+          - { text: "\"Write a welcome message for a new team member.\"", answer: Draft }
+          - { text: "\"Give me the main points of this 20-page report.\"", answer: Summarise }
+          - { text: "\"Does this lease allow pets?\"", answer: Ask about a file }
+        feedback: Each job needs a slightly different request. Naming the job helps you ask well.
+
+      - question: Felix's AI tool can't open the spreadsheet he uploads. What could he try?
+        options:
+          a: Check what his tool can read, and paste in just the part he needs as text
+          b: Give up on AI for this task
+          c: Upload it to a free website that can open it
+        answer: a
+        feedback: Tools differ. Pasting the relevant part often works, and keeps you in your approved tool.
+
+  # ---------- 10. Take away ----------
+  - template: take-away
+    title: Your everyday tasks card
+    menu_title: Take away
+    intro: You can now use an AI tool for four everyday jobs. Download the card and keep it beside you.
+    table:
+      caption: "Everyday tasks card: four jobs and how to ask"
+      columns: [Job, Say, Then check]
+      rows:
+        - part: draft
+          cells: ["The goal, context and format", "Facts, names and tone"]
+        - part: rewrite
+          cells: ["What to change and what to keep", "Nothing important was lost"]
+        - part: summarise
+          cells: ["Who it's for, how long, what matters most", "Key points against the original"]
+        - part: file
+          cells: ["Where to look, what you need, and \"quote the source\"", "The quote, in the file itself"]
+    job_aid:
+      title: Everyday tasks card
+      intro: Before you ask, name the job. Then use the matching request.
+      footer: "**Remember:** the tool drafts and suggests. You check, decide and send."
+    next: "**Next module:** W8 Using AI openly, where you'll learn when and how to say you've used AI."
