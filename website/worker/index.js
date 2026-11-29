@@ -16,6 +16,7 @@ export default {
       if (url.pathname === '/api/checkout' && request.method === 'POST') return await checkout(request, env);
       if (url.pathname === '/api/stripe-webhook' && request.method === 'POST') return await stripeWebhook(request, env);
       if (url.pathname === '/api/contact' && request.method === 'POST') return await contact(request, env);
+      if (url.pathname === '/api/interest' && request.method === 'POST') return await interest(request, env);
       if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
     } catch (e) {
       console.error(e);
@@ -201,6 +202,20 @@ async function contact(request, env) {
     to: email,
     subject: 'We\'ve got your message',
     text: 'Hi ' + name + ',\n\nThanks for getting in touch with Groundwork AI Training. This is a copy of your message so you know it arrived. We\'ll get back to you.\n\n---\n' + lines + '\n\nGroundwork AI Training'
+  });
+  return json({ ok: true });
+}
+
+// "Tell me when it's ready" on a coming-soon course: one email to Groundwork with the address to follow up.
+async function interest(request, env) {
+  const b = await request.json().catch(function () { return {}; });
+  if (b.website) return json({ ok: true });                         // hidden field: bots fill it in
+  const email = String(b.email || '').trim().slice(0, 200);
+  const course = String(b.course || '').trim().slice(0, 100);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !course) return json({ error: 'Please add a valid email address.' }, 400);
+  await sendEmail(env, {
+    to: env.CONTACT_TO, reply_to: email, subject: 'Course interest: ' + course,
+    text: email + ' would like to hear when ' + course + ' opens.\n\nPage: ' + String(b.page || '-').slice(0, 200)
   });
   return json({ ok: true });
 }

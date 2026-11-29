@@ -14,6 +14,7 @@ const { page } = require('./src/layout');
 const { home, pathwayStats } = require('./src/home');
 const P = require('./src/pages');
 const A = require('./src/account-pages');
+const { COURSES, TOOLKIT } = require('./src/catalogue');
 
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'build', 'website');
@@ -71,13 +72,19 @@ async function build(preview, skipModules) {
   write('site.js', fs.readFileSync(path.join(__dirname, 'src', 'site.js'), 'utf8'));
 
   // Pages
-  const D = 'Short, scenario-based modules that teach everyone at work to use Claude well.';
+  const D = 'Short, scenario-based courses that teach everyone at work to use AI well, starting with Claude.';
   const top = function (file, title, body, current, extra) {
     write(file, page(Object.assign({ pre: '', title: title, description: D, body: body, current: current }, extra)));
   };
   top('index.html', 'Groundwork AI Training', home(modules));
   if (preview) write('preview-home.html', page({ pre: '', title: 'Groundwork AI Training', description: D, body: home(modules), fragment: true }));
   top('courses.html', 'Courses · Groundwork AI Training', P.courses(modules), 'courses.html');
+  top('for-educators.html', 'AI training for educators · Groundwork AI Training', P.landing('educators'), 'for-educators.html');
+  top('for-small-business.html', 'AI training for small business · Groundwork AI Training', P.landing('small-business'), 'for-small-business.html');
+  COURSES.filter(function (c) { return !c.live; }).forEach(function (c) {
+    write('courses/' + c.slug + '.html', page({ pre: '../', title: c.name + ' · Groundwork AI Training', description: c.summary, body: P.comingSoon(c) }));
+  });
+  write('courses/' + TOOLKIT.slug + '.html', page({ pre: '../', title: TOOLKIT.name + ' · Groundwork AI Training', description: TOOLKIT.summary, body: P.toolkitPage() }));
   top('try-f3.html', 'Try a module free · Groundwork AI Training', P.tryF3(), 'try-f3.html');
   top('pricing.html', 'Pricing · Groundwork AI Training', P.pricing(modules), 'pricing.html', { account: true });
   top('how-it-works.html', 'How it works · Groundwork AI Training', P.howItWorks(), 'how-it-works.html');

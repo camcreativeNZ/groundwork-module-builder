@@ -82,6 +82,38 @@
     });
   }
 
+  // "Tell me when it's ready" forms on coming-soon course pages.
+  Array.prototype.forEach.call(document.querySelectorAll('.interest-form'), function (f) {
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var err = document.getElementById(f.id + '-error');
+      var ok = document.getElementById(f.id + '-ok');
+      var email = f.elements.email.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        err.textContent = 'Please add a valid email address.';
+        err.hidden = false;
+        f.elements.email.focus();
+        return;
+      }
+      err.hidden = true;
+      var button = f.querySelector('button[type=submit]');
+      button.disabled = true;
+      fetch('/api/interest', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, course: f.getAttribute('data-course'), page: location.pathname, website: f.elements.website.value }) })
+        .then(function (r) { return r.json().then(function (out) { if (!r.ok) throw new Error(out.error || ''); }); })
+        .then(function () {
+          ok.textContent = 'Thanks. We\'ll email ' + email + ' when ' + f.getAttribute('data-course') + ' opens.';
+          ok.hidden = false;
+          f.elements.email.value = '';
+        })
+        .catch(function (x) {
+          button.disabled = false;
+          err.textContent = x && x.message && !/fetch|JSON/i.test(x.message) ? x.message : 'We couldn\'t save that just now. Please try again in a few minutes.';
+          err.hidden = false;
+        });
+    });
+  });
+
   // Header: show "My learning" instead of "Log in" when someone is logged in on this device.
   var acct = document.getElementById('nav-account');
   try {
