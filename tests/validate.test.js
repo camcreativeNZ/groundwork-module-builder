@@ -64,3 +64,8 @@ test('broken YAML is reported with its line', function () {
   assert.ok(errors(v).length >= 1);
   assert.ok(errors(v)[0].line);
 });
+
+test('a certificate before the knowledge check is refused', function () {
+  const v = tryModule(function (s) { return s.replace('\nscreens:\n', '\nscreens:\n  - template: certificate\n    title: Too early\n'); });
+  assert.ok(errors(v).some(function (e) { return /certificate must come after the knowledge check/.test(e.message); }));
+});

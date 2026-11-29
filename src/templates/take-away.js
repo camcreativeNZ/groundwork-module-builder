@@ -73,7 +73,7 @@ module.exports = {
     }
     const todo = ctx.quizScreen ? 'To complete this module, go back and pass the questions on screen ' + ctx.quizScreen + '.' : '';
     html += '  <div class="finish" data-done="You\'ve completed this module." data-todo="' + esc(todo) + '"></div>';
-    if (s.next) html += '\n  <p class="next">' + inline(s.next) + '</p>';
+    if (s.next) String(s.next).split(/\n\s*\n/).forEach(function (para) { if (para.trim()) html += '\n  <p class="next">' + inline(para.trim()) + '</p>'; });
     return [{ title: s.menu_title || s.title, html }];
   }
 };

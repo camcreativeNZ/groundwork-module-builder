@@ -1,0 +1,167 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: Safe AI Use (yearly refresher), 2027 edition. Tool-neutral: no product names, logos or screenshots.
+# Reuses W2 and W6 (Screen 3) with a new story. The supplier and figures are made up.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/LhXzfpgatgtPLJb4xha4kt
+
+id: S1
+title: Unapproved tools
+level: Safe AI Use
+version: 1
+minutes: 12
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Femi
+    story: |
+      Femi is an accounts officer. Month-end is busy, so when he sees a free browser add-on called "Summarise any page in one click", he installs it.
+
+      He opens the supplier payments page in the finance system and clicks the add-on.
+    image:
+      file: assets/femi-addon.svg
+      alt: A person at a laptop, with data flowing out of a small add-on icon in the browser
+    reply:
+      label: The add-on's summary (shortened)
+      text: |
+        This page lists 48 supplier payments due this week, totalling 312,400 dollars. The largest is ==Harbour Freight Ltd, 41,200 dollars, to the bank account ending 4471==…
+      note: "Useful. Then Femi spots a line in the add-on's settings: **\"We may use page content to improve our service.\"**"
+    reflection:
+      question: What's the risk?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **The add-on could read everything on Femi's screen, including bank details and payment amounts, and may keep it.** His organisation didn't approve it, doesn't know it's there, and has no agreement with whoever runs it.
+
+        Browser add-ons and free AI websites are now one of the most common ways work information leaks. In this module you'll learn how to choose AI tools safely.
+
+  # ---------- 2. Shadow AI ----------
+  - template: flip-cards
+    title: Why unapproved tools are a risk
+    menu_title: Unapproved tools
+    intro: Using AI tools your organisation hasn't approved is sometimes called "shadow AI". Select each card.
+    cards:
+      - { front: It may keep your data, back: "some free tools and add-ons store what they see and use it to train their AI." }
+      - { front: It can see more than you think, back: "browser add-ons can often read every page you open, not just the one you're working on." }
+      - { front: No agreement protects you, back: "approved work tools usually come with a contract about how data is handled. Free tools don't." }
+      - { front: "It can't be undone", back: "once information has gone, your organisation may not be able to get it back or deleted." }
+    tip: "**Tip:** if a tool would really help your work, ask your manager or IT team to approve it. Don't install it first and ask later."
+
+  # ---------- 3. Accounts ----------
+  - template: flip-cards
+    title: Work account or personal account?
+    menu_title: Work or personal account
+    intro: The same AI tool can be safe or risky depending on the account. Select each card.
+    cards:
+      - { front: A personal or free account, back: "may keep what you type and use it to train the AI. Your organisation can't see or control it." }
+      - { front: A work account, back: "set up by your organisation, usually with an agreement that protects your data, and settings your IT team controls." }
+      - { front: "Your organisation's approved list", back: "the tools and accounts you're allowed to use for work. If you can't find one, ask." }
+    tip: "**Tip:** if you're not sure whether a tool is approved, treat it as not approved until you've checked."
+
+  # ---------- 4. Before and after ----------
+  - template: before-and-after
+    title: "Femi's better choice"
+    menu_title: Before and after
+    intro: Femi removes the add-on and tells IT. Here's what he did before, and what he does now.
+    before:
+      label: Before
+      text: |
+        A free add-on he found online, installed without asking.
+
+        It could read every page, including the finance system. No idea where the data went.
+    after:
+      label: After
+      text: |
+        The AI tool on his organisation's approved list, signed in with his work account.
+
+        He pastes in only the totals he needs summarised, with no bank details, and checks the result.
+    changes:
+      items:
+        - "**Approved:** he used a tool his organisation approved."
+        - "**Account:** he signed in with his work account."
+        - "**Told IT:** he removed the add-on and reported it, so IT could check what it had seen."
+        - "**Just enough:** he shared only what the task needed."
+    tip: "**Tip:** reporting a mistake quickly is the right thing to do. Most organisations would much rather know."
+
+  # ---------- 5. Four questions ----------
+  - template: flip-cards
+    title: Four questions before you use a tool
+    menu_title: Four questions
+    intro: Ask these before you use any AI tool, add-on or website for work. Select each card.
+    cards:
+      - { front: Is it approved?, back: "check your organisation's list or policy. If there isn't one, ask." }
+      - { front: What can it see?, back: "check what it can read: just what you type, or your files, screen or emails too." }
+      - { front: Where does my information go?, back: "look for who runs it, where data is stored, and whether it's used to train the AI." }
+      - { front: Is it right for this task?, back: "a free tool may be fine for a birthday card, but never for anything private or confidential." }
+
+  # ---------- 6. Quick check ----------
+  - template: knowledge-check
+    title: Quick check
+    pass_message: Well done, you've passed. Select Next for a summary.
+    questions:
+      - question: Yusuf finds a free AI tool that turns meeting recordings into notes. His organisation hasn't approved it. What should he do?
+        options:
+          a: Try it on one meeting first
+          b: Ask his manager or IT team to check and approve it before using it
+          c: Use it with his personal account
+        answer: b
+        feedback: "Ask first. Once a recording is uploaded, it can't be taken back."
+
+      - question: Why can browser add-ons be especially risky?
+        options:
+          a: They make your computer slower
+          b: "They can often read every page you open, not just the one you're using"
+          c: They only work on some websites
+        answer: b
+        feedback: An add-on may see your email, systems and files. Check what it can access before installing it.
+
+      - question: Greta uses the same AI tool at home and at work. What's the safest way to use it for work?
+        options:
+          a: Sign in with her work account, not her personal one
+          b: Use whichever account is already signed in
+          c: Use her personal account, as it has more features
+        answer: a
+        feedback: A work account usually has data protections and settings your organisation controls.
+
+      - type: match
+        question: Match each finding to the question it answers.
+        choice_word: question
+        choices: [Is it approved?, What can it see?, Where does my information go?]
+        lines:
+          - { text: "\"It's on our IT page's list of allowed tools.\"", answer: Is it approved? }
+          - { text: "\"It asks for access to all my emails and files.\"", answer: What can it see? }
+          - { text: "\"Its privacy page says what I type is used for training.\"", answer: Where does my information go? }
+        feedback: Each question catches a different risk. Ask all four.
+
+      - question: "Oskar realises he's been using an unapproved AI tool with client information. What should he do now?"
+        options:
+          a: Stop using it and say nothing
+          b: Delete his chat history and carry on
+          c: Stop using it and tell his manager or IT team, so they can act
+        answer: c
+        feedback: Telling someone quickly lets your organisation limit the harm. Most would much rather know.
+
+  # ---------- 7. Summary ----------
+  - template: take-away
+    title: Summary
+    intro: "You've finished S1. Here's what to remember."
+    table:
+      caption: "S1 summary: unapproved tools"
+      columns: [Remember, What to do]
+      rows:
+        - label: Approved tools only
+          cells: ["Use the AI tools on your organisation's list. If unsure, ask."]
+        - label: Work account
+          cells: ["Sign in with your work account, never a personal one, for work."]
+        - label: Check what it can see
+          cells: ["Be careful with add-ons and tools that read your screen, files or email."]
+        - label: Report slips
+          cells: ["If you've used an unapproved tool with work information, tell someone straight away."]
+    next: "**Next module:** S2 Protecting information, where you'll learn what you can and can't share with an AI tool."

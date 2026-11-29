@@ -170,3 +170,27 @@ input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; a
 .changes h3 { font-family: var(--font-head); font-size: 1.1rem; margin: 0 0 .5rem; }
 .changes ol { margin: 0; padding-left: 1.4rem; }
 .changes li { margin-bottom: .35rem; }
+
+/* Certificate */
+.cert-name-field { max-width: 28rem; margin-bottom: 1rem; }
+.cert-name-field input { width: 100%; min-height: 46px; padding: .5rem .75rem; font: inherit; color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); }
+.cert-name-field label { display: block; font-weight: 700; margin-bottom: .35rem; }
+.cert { background: var(--surface); border: 3px double var(--accent); border-radius: var(--radius); box-shadow: var(--card-shadow); padding: 2rem 1.5rem; text-align: center; max-width: 46rem; margin: 0 0 1rem; }
+.cert p { max-width: none; margin: 0 0 .5rem; }
+.cert-brand { font-family: var(--font-head); font-weight: 700; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; font-size: .85rem; }
+.cert-heading { font-family: var(--font-head); font-weight: var(--h-weight); font-size: 1.9rem; color: var(--ink); margin-bottom: 1.25rem !important; }
+.cert-small { color: var(--ink-soft); }
+.cert-name { font-family: var(--font-head); font-size: 1.7rem; font-weight: 700; color: var(--ink); border-bottom: 2px solid var(--line); display: inline-block; min-width: 60%; padding-bottom: .25rem; margin-bottom: 1rem !important; }
+.cert-name.empty { color: var(--ink-soft); font-style: italic; }
+.cert-course { font-family: var(--font-head); font-size: 1.35rem; font-weight: 700; color: var(--accent); }
+.cert-module { color: var(--ink-soft); }
+.cert-facts { display: flex; justify-content: center; gap: 2.5rem; margin: 1.25rem 0 0; flex-wrap: wrap; }
+.cert-facts dt { font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-soft); }
+.cert-facts dd { margin: 0; font-weight: 700; color: var(--ink); }
+@media (max-width: 520px) { .cert { padding: 1.5rem 1rem; } .cert-heading { font-size: 1.45rem; } .cert-name { font-size: 1.35rem; min-width: 80%; } }
+@media print {
+  .skip, .topbar, .navbar, .progress { display: none !important; }
+  .cert-screen > :not(.cert-ready), .cert-ready > :not(.cert) { display: none !important; }
+  body, main { background: var(--surface) !important; }
+  .cert { box-shadow: none; margin: 2cm auto 0; }
+}

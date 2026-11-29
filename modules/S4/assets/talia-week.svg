@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">
+  <rect x="20" y="176" width="280" height="10" rx="3" class="ill-desk"/>
+  <rect x="124" y="30" width="78" height="58" rx="5" class="ill-screen"/>
+  <g class="ill-p2"><rect x="132" y="38" width="28" height="20" rx="2"/><rect x="166" y="38" width="28" height="20" rx="2"/><rect x="132" y="62" width="28" height="20" rx="2"/><rect x="166" y="62" width="28" height="20" rx="2"/></g>
+  <circle cx="196" cy="36" r="4" class="ill-p4"/>
+  <rect x="216" y="30" width="56" height="74" rx="3" class="ill-p1"/>
+  <circle cx="244" cy="56" r="11" class="ill-screen"/>
+  <rect x="226" y="76" width="36" height="6" rx="3" class="ill-screen"/>
+  <rect x="176" y="104" width="62" height="70" rx="3" class="ill-screen"/>
+  <g class="ill-lines"><rect x="186" y="116" width="42" height="5" rx="2"/><rect x="186" y="128" width="36" height="5" rx="2"/><rect x="186" y="140" width="42" height="5" rx="2"/></g>
+  <text x="156" y="112" class="ill-q">?</text><text x="280" y="70" class="ill-q">?</text><text x="244" y="160" class="ill-q">?</text>
+  <circle cx="66" cy="86" r="24" fill="#c08a64"/>
+  <path d="M40 92 Q36 54 66 54 Q96 54 92 92 L92 116 Q86 74 66 70 Q46 74 40 116 Z" class="ill-ink"/>
+  <path d="M26 176 Q31 122 66 118 Q101 122 106 176 Z" class="ill-shirt"/>
+  <circle cx="58" cy="88" r="2.5" class="ill-ink"/><circle cx="74" cy="88" r="2.5" class="ill-ink"/>
+  <path d="M60 100 Q66 98 72 100" class="ill-stroke"/>
+</svg>

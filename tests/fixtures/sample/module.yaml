@@ -50,3 +50,6 @@ screens:
       columns: [Part, Meaning]
       rows: [{ part: a, cells: [First] }, { part: b, cells: [Second] }]
     job_aid: { title: Sample card }
+  - template: certificate
+    title: Your certificate
+    intro: Print it or save it as a PDF.

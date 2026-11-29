@@ -1,0 +1,176 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: Safe AI Use (yearly refresher), 2027 edition. Tool-neutral: no product names, logos or screenshots.
+# Reuses the W6 method with a new story. Petra's condition is never named. All names are made up.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/P1dbz53Rzd36NMD1GQSbMR
+
+id: S2
+title: Protecting information
+level: Safe AI Use
+version: 1
+minutes: 14
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: ok, label: OK to share }
+  - { id: rules, label: Check your rules }
+  - { id: dont, label: "Don't share" }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Wren
+    story: |
+      Wren is an HR adviser. A staff member has asked for extra sick leave, and Wren needs to write a careful reply.
+
+      She opens her organisation's approved AI tool, signed in with her work account, pastes in the staff member's medical certificate and leave history, and types:
+    prompt:
+      label: "Wren's prompt"
+      text: Write a kind reply to Petra about her request for extra sick leave.
+    image:
+      file: assets/wren-private.svg
+      alt: A person at a laptop, with a private medical document beside the keyboard
+    reply:
+      label: AI assistant's reply (shortened)
+      text: |
+        Dear Petra, thank you for sharing ==your diagnosis and your upcoming surgery on 14 March==. I can see ==you've taken 23 days of sick leave this year==…
+      note: Kind and well written. Wren used the approved tool and her work account, so she thinks it's fine.
+    reflection:
+      question: Is it fine?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **Using the approved tool was the right start, but it's not the whole answer.** Health information is some of the most private information there is, and many organisations' rules say it should never go into an AI tool, approved or not.
+
+        The task didn't need it either: the reply was about leave, not Petra's condition. And now the private details are in the reply too. In this module you'll learn how to protect information, even in a tool you're allowed to use.
+
+  # ---------- 2. Three groups ----------
+  - template: flip-cards
+    title: Three groups of information
+    menu_title: Three groups
+    intro: Before you paste anything into an AI tool, even an approved one, ask which group it's in. Select each card.
+    cards:
+      - { part: ok, back: "public information, your own writing, general questions and made-up examples." }
+      - { part: rules, back: "internal documents, customer or client names, unpublished plans, and anything marked confidential. Only in an approved tool, and only if your rules allow it." }
+      - { part: dont, back: "passwords and access codes, health information, other people's money or personal details, and anything you've promised to keep private." }
+    tip: "**Tip:** an approved tool lowers the risk. It doesn't make every kind of information OK to share."
+
+  # ---------- 3 to 5. Wren tries again ----------
+  - template: step-builder
+    prompt_label: "Wren's new chat so far"
+    steps:
+      - label: Rules
+        menu_title: Check your rules
+        title: Check your rules
+        content:
+          - "Wren checks her organisation's AI guidance. It says health information must never go into an AI tool. She tells her manager about the first chat, and starts a new one."
+          - tip: "**Tip:** if you don't know your rules, ask before you paste, not after."
+        adds: "(A new chat, without the medical certificate or leave history.)"
+        reply: |
+          Nothing yet. Wren hasn't asked anything in the new chat.
+        note: Starting fresh means the private details aren't in this conversation.
+
+      - label: Only what's needed
+        menu_title: Share only what's needed
+        title: Share only what's needed
+        content:
+          - Wren asks herself what the tool actually needs to write the reply.
+          - tip: "**Tip:** ask, \"Does the tool need this to do the job?\" If not, leave it out."
+        adds: Write a kind, clear reply to Petra, who has asked for extra sick leave. Our policy allows up to 10 extra days with manager approval. Her request has been approved.
+        reply: |
+          Dear Petra, thank you for your request. I'm pleased to confirm that your extra sick leave has been approved…
+        note: "Kind and accurate, with no health details. But Petra's name is still in the chat."
+
+      - label: Placeholders
+        menu_title: Use placeholders
+        title: Use placeholders
+        content:
+          - Wren swaps the name for a placeholder, and adds it back herself in her email.
+          - tip: "**Tip:** placeholders keep the meaning without the private details."
+        adds: "Use [Staff member] instead of a name."
+        reply: |
+          Dear [Staff member], thank you for your request. I'm pleased to confirm that your extra sick leave has been approved. Please let me know if there's anything else we can do to support you…
+        note: Wren copies the reply into her email, adds Petra's name, and reads it through before she sends it.
+        success: The same kind reply, and nothing private went into the AI tool.
+
+  # ---------- 6. If you slip ----------
+  - template: flip-cards
+    title: If you slip
+    intro: Everyone makes mistakes. What matters is what you do next. Select each card.
+    cards:
+      - { front: Stop, back: "don't add any more information, and don't share the reply." }
+      - { front: "Don't hide it", back: "deleting a chat may not delete the data, so it doesn't fix the problem." }
+      - { front: Tell someone quickly, back: "your manager, privacy contact or IT team. Some data breaches must be reported within days." }
+      - { front: Learn from it, back: "note what happened, so you and your team can avoid it next time." }
+    tip: "**Tip:** most organisations would much rather hear about a slip than find out later."
+
+  # ---------- 7. Quick check ----------
+  - template: knowledge-check
+    title: Quick check
+    pass_message: Well done, you've passed. Select Next for a summary.
+    questions:
+      - question: "Mira is using her organisation's approved AI tool. Which of these should she still leave out?"
+        options:
+          a: A public news article
+          b: "A colleague's medical details"
+          c: Her own draft of a team newsletter
+        answer: b
+        feedback: An approved tool lowers the risk, but health information stays out.
+
+      - question: Ezra wants a summary of complaints about a product. What should he paste in?
+        options:
+          a: The whole spreadsheet, including names and phone numbers
+          b: Only the complaint text, with names swapped for placeholders
+          c: "Nothing, AI can't summarise complaints"
+        answer: b
+        feedback: Share only what the task needs.
+
+      - question: "What's a placeholder?"
+        options:
+          a: A blank space the AI fills in with made-up details
+          b: A label like [Customer A] that stands in for real details
+          c: A setting that hides your chat history
+        answer: b
+        feedback: Placeholders keep the meaning without sharing private details. Add the real ones back yourself.
+
+      - type: match
+        question: Match each item to its group.
+        choice_word: group
+        choices: [OK to share, Check your rules, "Don't share"]
+        lines:
+          - { text: "A made-up example of a customer email.", answer: OK to share }
+          - { text: "Next year's draft budget.", answer: Check your rules }
+          - { text: "The password for the payroll system.", answer: "Don't share" }
+        feedback: Made-up examples are fine. Internal plans depend on your rules. Passwords never go in.
+
+      - question: "Rhea realises she pasted a customer's bank details into an AI tool. What should she do first?"
+        options:
+          a: Delete the chat and say nothing
+          b: Stop, and tell her manager or privacy contact straight away
+          c: Ask the AI tool to forget the details
+        answer: b
+        feedback: Report it quickly. Deleting a chat may not delete the data.
+
+  # ---------- 8. Summary ----------
+  - template: take-away
+    title: Summary
+    intro: "You've finished S2. Here's what to remember."
+    table:
+      caption: "S2 summary: protecting information"
+      columns: [Remember, What to do]
+      rows:
+        - part: ok
+          cells: ["Public information, your own writing, made-up examples."]
+        - part: rules
+          cells: ["Internal and client information: approved tool only, if your rules allow it."]
+        - part: dont
+          cells: ["Passwords, health information, other people's personal or money details."]
+        - label: If you slip
+          cells: ["Stop, don't hide it, and tell someone straight away."]
+    next: "**Next module:** S3 Checking what AI gives you, where you'll learn to spot wrong or unfair answers."
