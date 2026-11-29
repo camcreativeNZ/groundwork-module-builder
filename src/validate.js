@@ -18,7 +18,7 @@ function validateModule(file) {
   const y = loadYaml(file);
   if (!y.data) return { file, problems: y.problems, ok: false };
   const m = y.data;
-  const ctx = { error: y.error, warn: y.warn, parts: partsMap(m.parts), moduleDir: path.dirname(file), label: 'module' };
+  const ctx = { error: y.error, warn: y.warn, parts: partsMap(m.parts), moduleDir: path.dirname(file), label: 'module', module: m };
 
   const screen = custom(function (s, p, c) {
     if (!s || typeof s !== 'object') { c.error(p, 'each screen should be a group of fields starting with "template:".'); return; }
@@ -63,7 +63,7 @@ function validateModule(file) {
     y.warn(['pass_mark'], 'there\'s a pass mark but no knowledge-check screen, so it won\'t be used.');
   }
   const last = screens[screens.length - 1];
-  if (last && last.template && last.template !== 'take-away') y.warn(['screens', screens.length - 1], 'modules usually end with a take-away screen, which shows the completion message.');
+  if (last && last.template && last.template !== 'take-away' && last.template !== 'certificate') y.warn(['screens', screens.length - 1], 'modules usually end with a take-away screen, which shows the completion message.');
 
   // Name screens the way the learner sees them (a step-builder makes several screens).
   let shown = 1;

@@ -62,6 +62,7 @@
       if (SCORM.connected) { SCORM.set('cmi.completion_status', 'completed'); SCORM.commit(); }
     }
     if (screens[i].querySelector('.finish')) updateFinish();
+    if (screens[i].querySelector('.cert-ready')) updateCert();
   }
 
   prevBtn.addEventListener('click', function () { if (current > 0) show(current - 1, true); });
@@ -259,6 +260,49 @@
       quiz.querySelector('input, .chip').focus();
     });
   }
+
+
+  /* ---------- Certificate ---------- */
+  // Unlocks once the learner has passed (or straight away when there's no knowledge check).
+  // The name comes from the LMS when there is one ("Downie, Campbell" becomes "Campbell Downie"); otherwise the learner types it.
+  function lmsName() {
+    var raw = SCORM.connected ? String(SCORM.get('cmi.learner_name') || '').trim() : '';
+    if (raw.indexOf(',') > 0) {
+      var bits = raw.split(',');
+      raw = (bits.slice(1).join(',').trim() + ' ' + bits[0].trim()).trim();
+    }
+    return raw;
+  }
+  function updateCert() {
+    document.querySelectorAll('.cert-screen').forEach(function (screen) {
+      var ready = screen.querySelector('.cert-ready');
+      var locked = screen.querySelector('.cert-locked');
+      var unlocked = !quiz || passed;
+      ready.hidden = !unlocked;
+      locked.hidden = unlocked || !locked.textContent;
+      if (!unlocked) return;
+      var input = screen.querySelector('.cert-name-input');
+      var nameEl = screen.querySelector('.cert-name');
+      var fromLms = lmsName();
+      if (fromLms && !input.value) input.value = fromLms;
+      nameEl.textContent = input.value.trim() || nameEl.dataset.empty;
+      nameEl.classList.toggle('empty', !input.value.trim());
+      screen.querySelector('.cert-date').textContent = new Date().toLocaleDateString(document.documentElement.lang || 'en-NZ', { day: 'numeric', month: 'long', year: 'numeric' });
+      var scoreEl = screen.querySelector('.cert-score');
+      if (scoreEl) scoreEl.textContent = bestScore + ' out of ' + QUESTIONS;
+    });
+  }
+  document.querySelectorAll('.cert-screen').forEach(function (screen) {
+    var input = screen.querySelector('.cert-name-input');
+    input.addEventListener('input', updateCert);
+    screen.querySelector('.cert-print').addEventListener('click', function () {
+      var help = screen.querySelector('.cert-help');
+      if (!input.value.trim()) { help.textContent = 'Type your name first, so it appears on the certificate.'; input.focus(); return; }
+      document.body.classList.add('printing-cert');
+      try { window.print(); } catch (e) { help.textContent = 'Printing isn\'t available here. Use your browser\'s Print command instead.'; }
+      document.body.classList.remove('printing-cert');
+    });
+  });
 
   /* ---------- Finish message ---------- */
   function updateFinish() {
