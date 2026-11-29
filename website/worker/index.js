@@ -7,6 +7,7 @@
 // Secrets (npx wrangler secret put ...): SUPABASE_SECRET_KEY, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY
 
 import { planAllows, verifyStripeSignature, readCookie, json } from './lib.js';
+import { team } from './team.js';
 
 export default {
   async fetch(request, env) {
@@ -17,6 +18,7 @@ export default {
       if (url.pathname === '/api/stripe-webhook' && request.method === 'POST') return await stripeWebhook(request, env);
       if (url.pathname === '/api/contact' && request.method === 'POST') return await contact(request, env);
       if (url.pathname === '/api/interest' && request.method === 'POST') return await interest(request, env);
+      if (url.pathname === '/api/team' || url.pathname.startsWith('/api/team/')) return await team(request, env, url, TOOLS);
       if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
     } catch (e) {
       console.error(e);
@@ -153,7 +155,7 @@ async function stripeWebhook(request, env) {
       renews_at: new Date(periodEnd(sub) * 1000).toISOString(),
       stripe_customer: o.customer, stripe_subscription: o.subscription
     });
-    // The buyer is the admin, and takes a seat (team admins can change this in stage 2).
+    // The buyer is the admin, and takes a seat (they can change this on the Team page).
     await db(env, 'members', 'POST', { team_id: team.id, email: email.toLowerCase(), user_id: o.client_reference_id, role: 'admin', learner: true });
   }
 
@@ -177,6 +179,18 @@ function periodEnd(sub) {
 
 // The outside services can be swapped for stand-ins when testing (STRIPE_API, RESEND_API).
 function stripeApi(env) { return env.STRIPE_API || 'https://api.stripe.com/v1/'; }
+
+// Any Stripe call: a GET, or a POST with form fields. Throws if Stripe says no.
+async function stripe(env, method, path, form) {
+  const r = await fetch(stripeApi(env) + path, {
+    method,
+    headers: Object.assign({ Authorization: 'Bearer ' + env.STRIPE_SECRET_KEY }, form ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}),
+    body: form ? new URLSearchParams(form) : undefined
+  });
+  const out = await r.json().catch(function () { return {}; });
+  if (!r.ok) throw new Error('Stripe ' + method + ' ' + path.split('?')[0] + ' failed: ' + r.status + ' ' + JSON.stringify(out.error || {}).slice(0, 300));
+  return out;
+}
 
 async function stripeGet(env, path) {
   const r = await fetch(stripeApi(env) + path, { headers: { Authorization: 'Bearer ' + env.STRIPE_SECRET_KEY } });
@@ -220,11 +234,28 @@ async function interest(request, env) {
   return json({ ok: true });
 }
 
+function emailFrom(env) {
+  return env.EMAIL_FROM || 'Groundwork AI Training <hello@' + new URL(env.SITE_URL).hostname + '>';
+}
+
+// Several emails in one request (the email service takes up to 100 at a time).
+async function sendEmails(env, list) {
+  const r = await fetch((env.RESEND_API || 'https://api.resend.com/') + 'emails/batch', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify(list.map(function (m) { return Object.assign({ from: emailFrom(env) }, m); }))
+  });
+  if (!r.ok) throw new Error('Emails failed: ' + r.status + ' ' + (await r.text()).slice(0, 300));
+}
+
+// What the Team page's server side (team.js) is allowed to use.
+const TOOLS = { db, getUser, stripe, sendEmails };
+
 async function sendEmail(env, m) {
   const r = await fetch((env.RESEND_API || 'https://api.resend.com/') + 'emails', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify(Object.assign({ from: env.EMAIL_FROM || 'Groundwork AI Training <hello@' + new URL(env.SITE_URL).hostname + '>' }, m))
+    body: JSON.stringify(Object.assign({ from: emailFrom(env) }, m))
   });
   if (!r.ok) throw new Error('Email failed: ' + r.status + ' ' + (await r.text()));
 }

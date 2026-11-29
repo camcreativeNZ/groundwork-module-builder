@@ -268,3 +268,122 @@ test('course pages are accessible, links work, and "tell me when it\'s ready" em
   assert.match(m.subject, /AI for Educators/);
   await axe(page, 'interest sent');
 });
+
+test('team admins invite people, upload a spreadsheet, add seats, remove people and download progress', async function () {
+  const admin = { id: 'user-corp-admin', email: 'admin@corp.example', password: 'a good password' };
+  const existing = { id: 'user-corp-existing', email: 'existing@corp.example', password: 'a good password' };
+  S.state.users.push(admin, existing);
+  S.state.teams.push({ id: 'team-corp', name: 'My team' });
+  S.state.licences.push({ id: 'lic-corp', team_id: 'team-corp', plan: 'full', seats: 3, status: 'active', stripe_subscription: 'sub_corp', renews_at: new Date(Date.now() + 200 * 86400000).toISOString() });
+  S.state.members.push({ team_id: 'team-corp', email: admin.email, user_id: admin.id, role: 'admin', learner: true, invited_at: new Date().toISOString(), removed_at: null });
+  S.sub('sub_corp').quantity = 3;
+  const member = function (email) { return S.state.members.find(function (m) { return m.team_id === 'team-corp' && m.email === email; }); };
+
+  // Learners (and people with no team) can't use the team admin server.
+  const no = await fetch(SITE + '/api/team', { headers: { Authorization: 'Bearer tok-' + existing.id } });
+  assert.equal(no.status, 403);
+  assert.equal((await fetch(SITE + '/api/team')).status, 401);
+
+  const page = await newPage();
+  await page.goto(SITE + '/login.html?next=my-learning.html');
+  await page.fill('#l-email', admin.email);
+  await page.fill('#l-pass', admin.password);
+  await page.click('#login-form button[type=submit]');
+  await page.waitForURL(/my-learning/);
+  await page.waitForSelector('#ml-team:not([hidden])');
+  await page.click('#ml-team a');
+  await page.waitForURL(/team(\.html)?$/);
+  await page.waitForSelector('#team[aria-busy=false]');
+  assert.equal(await page.textContent('#t-seats'), '1 of 3 seats used (2 free)');
+  assert.match(await page.textContent('#team-plan'), /Full suite plan\. Renews on/);
+  for (const scheme of ['light', 'dark']) { await page.emulateMedia({ colorScheme: scheme }); await axe(page, 'team (' + scheme + ')'); }
+  await page.emulateMedia({ colorScheme: 'light' });
+
+  // Typed in: one good, one wrong, one twice, and someone who already has an account.
+  await page.fill('#i-list', 'new.person@corp.example, New Person\nnot-an-email\nNew.Person@corp.example\nexisting@corp.example');
+  await page.click('#invite-form button[type=submit]');
+  await page.waitForSelector('#i-preview:not([hidden])');
+  assert.match(await page.textContent('#i-summary'), /2 people are ready to invite\. 2 rows have a problem/);
+  assert.match(await page.textContent('#i-problems'), /Email address looks wrong/);
+  assert.match(await page.textContent('#i-problems'), /Listed more than once/);
+  await axe(page, 'team invite preview');
+  assert.equal(member('new.person@corp.example'), undefined, 'checking sends nothing');
+  const before = S.state.emails.length;
+  await page.click('#i-send');
+  await page.waitForSelector('#i-ok:not([hidden])');
+  assert.match(await page.textContent('#i-ok'), /2 people have been invited/);
+  assert.equal(member('new.person@corp.example').name, 'New Person');
+  const sent = S.state.emails.slice(before);
+  assert.deepEqual(sent.map(function (m) { return m.to; }).sort(), ['existing@corp.example', 'new.person@corp.example']);
+  assert.match(sent[0].subject, /You have been given a place on Groundwork AI Training/);
+  assert.match(sent[0].text, /^Hello/);
+  assert.doesNotMatch(sent[0].text, /Kia ora/);
+  await page.waitForFunction(function () { return /3 of 3 seats used/.test(document.getElementById('t-seats').textContent); });
+
+  // A spreadsheet with more people than free seats: nothing can be sent until seats are added.
+  await page.setInputFiles('#i-file', { name: 'staff.csv', mimeType: 'text/csv', buffer: Buffer.from('Email,First name,Last name\r\nana.one@corp.example,Ana,One\r\n"ben.two@corp.example",Ben,Two\r\n') });
+  await page.click('#invite-form button[type=submit]');
+  await page.waitForSelector('#i-preview:not([hidden])');
+  assert.match(await page.textContent('#i-summary'), /You need 2 more seats/);
+  assert.equal(await page.isDisabled('#i-send'), true);
+  assert.equal(await page.inputValue('#s-add'), '2');
+
+  await page.click('#seats-form button[type=submit]');
+  await page.waitForSelector('#s-quote:not([hidden])');
+  assert.match(await page.textContent('#s-quote-text'), /Adding 2 seats costs US\$60\.00 today.*renews with 5 seats/);
+  await page.click('#s-pay');
+  await page.waitForSelector('#sa-ok:not([hidden])');
+  assert.equal(S.sub('sub_corp').quantity, 5);
+  assert.equal(S.state.stripeUpdates[0].proration_behavior, 'always_invoice');
+  assert.equal(S.state.stripeUpdates[0].payment_behavior, 'pending_if_incomplete');
+  assert.equal(S.state.licences.find(function (l) { return l.id === 'lic-corp'; }).seats, 5);
+
+  await page.click('#invite-form button[type=submit]');
+  await page.waitForFunction(function () { return !document.getElementById('i-send').disabled; });
+  await page.click('#i-send');
+  await page.waitForSelector('#i-ok:not([hidden])');
+  assert.equal(member('ana.one@corp.example').name, 'Ana One');
+  await page.waitForFunction(function () { return /5 of 5 seats used/.test(document.getElementById('t-seats').textContent); });
+
+  // Remove someone (asked once, in the row), and make someone an admin.
+  await page.click('#t-people tr:has-text("ana.one@corp.example") button:has-text("Remove")');
+  await page.click('#t-people button:has-text("Yes, remove")');
+  await page.waitForSelector('#p-ok:not([hidden])');
+  assert.ok(member('ana.one@corp.example').removed_at);
+  await page.waitForFunction(function () { return /4 of 5 seats used/.test(document.getElementById('t-seats').textContent); });
+  await page.click('#t-people tr:has-text("new.person@corp.example") button:has-text("Make admin")');
+  await page.waitForFunction(function () { return /is now an admin/.test(document.getElementById('p-ok').textContent); });
+  assert.equal(member('new.person@corp.example').role, 'admin');
+
+  // Rename the team, and manage it without taking a seat.
+  await page.fill('#t-name', 'Corp Learning');
+  await page.click('#name-form button[type=submit]');
+  await page.waitForFunction(function () { return document.getElementById('team-title').textContent === 'Corp Learning'; });
+  await page.uncheck('#t-adminseat');
+  await page.click('#seat-form button[type=submit]');
+  await page.waitForFunction(function () { return /3 of 5 seats used/.test(document.getElementById('t-seats').textContent); });
+  assert.equal(member(admin.email).learner, false);
+
+  // The progress spreadsheet.
+  S.state.progress.push({ user_id: existing.id, module_id: 'F1', status: 'completed', updated_at: new Date().toISOString() });
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#t-download')]);
+  assert.match(download.suggestedFilename(), /^team-progress-\d{4}-\d{2}-\d{2}\.csv$/);
+  const csv = require('node:fs').readFileSync(await download.path(), 'utf8');
+  assert.match(csv, /Name,Email,Role,Status,Modules completed,Modules in plan,Progress \(%\),Last activity/);
+  assert.match(csv, /New Person,new\.person@corp\.example,Admin,"Invited, not joined yet",,,,/);
+  assert.doesNotMatch(csv, /ana\.one/);
+  await axe(page, 'team after changes');
+
+  // The person who already had an account logs in: the invitation links up and the modules open.
+  const p2 = await newPage();
+  await p2.goto(SITE + '/login.html?next=my-learning.html');
+  await p2.fill('#l-email', existing.email);
+  await p2.fill('#l-pass', existing.password);
+  await p2.click('#login-form button[type=submit]');
+  await p2.waitForSelector('#ml[aria-busy=false]');
+  assert.match(await p2.textContent('#ml-plan'), /Full suite/);
+  assert.equal(await p2.isVisible('#ml-team'), false);
+  await p2.goto(SITE + '/team.html');
+  await p2.waitForSelector('#team-notice:not([hidden])');
+  assert.match(await p2.textContent('#team-notice'), /Only team admins/);
+});

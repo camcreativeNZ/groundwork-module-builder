@@ -134,6 +134,11 @@ async function build(preview, skipModules) {
   top('my-learning.html', 'My learning · Groundwork AI Training', A.myLearning(modules), 'my-learning.html', acct);
   const catalogue = {};
   modules.forEach(function (m) { catalogue[m.id] = { title: m.title, level: m.level }; });
+  // The list of modules, for the Team page's progress figures (titles are public anyway).
+  write('catalogue.json', JSON.stringify(modules.map(function (m) { return { id: m.id, level: m.level }; })));
+  write('team.js', fs.readFileSync(path.join(__dirname, 'src', 'team.js'), 'utf8'));
+  write('team-invite-template.csv', 'email,name\r\n');
+  top('team.html', 'Team · Groundwork AI Training', A.team(), 'my-learning.html', { account: true, scripts: ['team.js'] });
   top('play.html', 'Module · Groundwork AI Training', A.play() + '\n<script type="application/json" id="catalogue">' + JSON.stringify(catalogue).replace(/</g, '\\u003c') + '</script>', 'my-learning.html', acct);
 
   console.log('Built ' + path.relative(ROOT, OUT) + ': ' + modules.length + ' module pages, 5 pathway pages, account pages, ' + (skipModules ? 'F3 only' : modules.length + ' modules') + ' behind the login, F3 demo.');

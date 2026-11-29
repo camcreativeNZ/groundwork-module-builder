@@ -79,6 +79,7 @@ function myLearning(modules) {
   <p class="eyebrow" id="ml-who">My learning</p>
   <h1>My learning</h1>
   <p class="lede" id="ml-plan">Loading your modules…</p>
+  <p id="ml-team" hidden><a class="btn btn-secondary" href="team.html">Manage your team</a></p>
 </div></section>
 <section class="band" style="padding-top:1rem"><div class="wrap">
   <div class="notice" id="ml-notice" role="status" hidden></div>
@@ -105,4 +106,96 @@ function play() {
 </div></section>`;
 }
 
-module.exports = { login, signup, reset, myLearning, play };
+// The Team page, for team admins. team.js (in the browser) fills it in from /api/team.
+function team() {
+  const stat = function (id, label) {
+    return `<li class="stat"><span class="stat-num" id="${id}">–</span><span class="stat-label">${label}</span></li>`;
+  };
+  return `<section class="page-head"><div class="wrap">
+  <p class="eyebrow"><a href="my-learning.html">My learning</a></p>
+  <h1 id="team-title">Your team</h1>
+  <p class="lede" id="team-plan">Loading your team…</p>
+  <label class="team-pick" for="team-pick" hidden>Team<select id="team-pick"></select></label>
+</div></section>
+<section class="band" style="padding-top:1rem"><div class="wrap team" id="team" aria-busy="true">
+  <div class="notice" id="team-notice" role="status" hidden></div>
+
+  <section class="team-card" aria-labelledby="glance-h">
+    <h2 class="h3" id="glance-h">At a glance</h2>
+    <div class="seat-line"><p><strong id="t-seats">–</strong></p><div class="seatbar" aria-hidden="true"><span id="t-seatbar" style="width:0"></span></div></div>
+    <ul class="stats">
+      ${stat('t-invited', 'Invited, not joined yet')}
+      ${stat('t-started', 'Started')}
+      ${stat('t-finished', 'Finished')}
+      ${stat('t-average', 'Average progress')}
+    </ul>
+    <div id="t-nudge" hidden><h3 class="h4">Not started yet</h3><p class="small-note">You may want to remind these people.</p><ul class="nudge-list" id="t-nudge-list"></ul></div>
+  </section>
+
+  <section class="team-card" aria-labelledby="people-h">
+    <div class="card-head"><h2 class="h3" id="people-h">People</h2>
+      <button class="btn btn-secondary btn-sm" type="button" id="t-download">Download progress (spreadsheet)</button></div>
+    ${messages('p')}
+    <div class="table-scroll"><table class="data people">
+      <caption class="visually-hidden">Everyone on your team, with their progress</caption>
+      <thead><tr><th scope="col">Person</th><th scope="col">Status</th><th scope="col" class="num">Progress</th><th scope="col">Last active</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody id="t-people"></tbody>
+    </table></div>
+  </section>
+
+  <section class="team-card" aria-labelledby="invite-h">
+    <h2 class="h3" id="invite-h">Invite people</h2>
+    <form class="form" id="invite-form" novalidate>
+      <label for="i-list">Email addresses <span class="opt">(one per line; to add a name, put it after a comma, for example: sam.lee@example.com, Sam Lee)</span>
+        <textarea id="i-list" name="list" rows="4" autocomplete="off"></textarea></label>
+      <label for="i-file">Or upload a spreadsheet <span class="opt">(a CSV file with an email column and, if you like, a name column). <a href="team-invite-template.csv" download>Download a blank template</a></span>
+        <input id="i-file" name="file" type="file" accept=".csv,text/csv"></label>
+      ${messages('i')}
+      <button class="btn btn-primary" type="submit">Check the list</button>
+    </form>
+    <div id="i-preview" class="preview" hidden>
+      <h3 class="h4" id="i-preview-h" tabindex="-1">Check before sending</h3>
+      <p id="i-summary"></p>
+      <div class="table-scroll" id="i-problems-wrap" hidden><table class="data">
+        <caption>Rows that won't be invited</caption>
+        <thead><tr><th scope="col" class="num">Row</th><th scope="col">Email</th><th scope="col">Problem</th></tr></thead>
+        <tbody id="i-problems"></tbody>
+      </table></div>
+      ${messages('ic')}
+      <p class="btn-row"><button class="btn btn-primary" type="button" id="i-send">Invite</button>
+        <button class="btn btn-secondary" type="button" id="i-cancel">Start again</button></p>
+    </div>
+  </section>
+
+  <section class="team-card" aria-labelledby="seats-h">
+    <h2 class="h3" id="seats-h">Add seats</h2>
+    <p>Extra seats are added to your current subscription. You pay for the rest of this year now, and all your seats renew together. Seats can be reduced at renewal.</p>
+    <form class="form inline-form" id="seats-form" novalidate>
+      <label for="s-add">Seats to add<input id="s-add" name="add" type="number" min="1" max="498" step="1" value="1" inputmode="numeric"></label>
+      <button class="btn btn-secondary" type="submit">Check the price</button>
+    </form>
+    <div id="s-quote" class="preview" hidden>
+      <p id="s-quote-text" tabindex="-1"></p>
+      <p class="btn-row"><button class="btn btn-primary" type="button" id="s-pay">Confirm and pay</button>
+        <button class="btn btn-secondary" type="button" id="s-cancel">Cancel</button></p>
+    </div>
+    ${messages('sa')}
+  </section>
+
+  <section class="team-card" aria-labelledby="settings-h">
+    <h2 class="h3" id="settings-h">Team settings</h2>
+    <form class="form inline-form" id="name-form" novalidate>
+      <label for="t-name">Team name<input id="t-name" name="name" type="text" maxlength="80" autocomplete="organization"></label>
+      <button class="btn btn-secondary" type="submit">Save name</button>
+    </form>
+    ${messages('tn')}
+    <form class="form" id="seat-form" novalidate>
+      <label class="check" for="t-adminseat"><input id="t-adminseat" name="adminSeat" type="checkbox"> I take a seat myself, so I can do the modules too</label>
+      <button class="btn btn-secondary" type="submit">Save</button>
+    </form>
+    ${messages('ts')}
+  </section>
+</div></section>`;
+}
+
+module.exports = { login, signup, reset, myLearning, play, team };

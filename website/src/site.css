@@ -283,3 +283,34 @@ textarea { resize: vertical; }
 .soon-list { margin: 0; padding: 0; list-style: none; display: grid; gap: .6rem; }
 .soon-list li { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
 .interest-form .h3 { margin: 0; }
+
+/* Team page (team admins) */
+.team { display: grid; gap: 1.5rem; }
+.team-card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--card-shadow); padding: 1.5rem; display: grid; gap: 1rem; min-width: 0; }
+.team-card > .h3 { margin: 0; }
+.h4 { font-family: var(--font-head); font-size: 1.05rem; font-weight: var(--h-weight); margin: 0 0 .25rem; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.card-head .h3 { margin: 0; }
+.seat-line { display: grid; gap: .5rem; }
+.seat-line p { margin: 0; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.team .seatbar span { transition: width .3s; }
+.stats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: .9rem 1rem; display: grid; gap: .2rem; }
+.stat-num { font-family: var(--font-head); font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+.stat-label { color: var(--ink-soft); font-size: .92rem; }
+.nudge-list { margin: .5rem 0 0; padding-left: 1.25rem; columns: 2; }
+table.data.people td { vertical-align: middle; }
+.person-name { font-weight: 600; display: block; }
+.person-email { color: var(--ink-soft); font-size: .92rem; overflow-wrap: anywhere; }
+.row-actions { display: flex; gap: .25rem 1rem; flex-wrap: wrap; justify-content: end; }
+.row-actions .link-btn { white-space: nowrap; }
+.confirm-text { margin: 0; font-weight: 600; }
+.preview { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 1.1rem 1.25rem; display: grid; gap: .75rem; }
+.preview caption { text-align: left; font-weight: 600; padding-bottom: .5rem; }
+.btn-row { display: flex; gap: .75rem; flex-wrap: wrap; margin: 0; }
+.inline-form { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; }
+.inline-form label { flex: 1 1 14rem; max-width: 24rem; }
+label.check { display: flex; gap: .6rem; align-items: center; font-weight: 400; }
+label.check input { width: 1.25rem; height: 1.25rem; min-height: 0; accent-color: var(--accent); }
+.team-pick { max-width: 22rem; margin-top: 1rem; }
+@media (max-width: 860px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .nudge-list { columns: 1; } }
