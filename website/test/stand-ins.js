@@ -5,7 +5,7 @@
 const http = require('http');
 
 function standIns() {
-  const state = { users: [], teams: [], licences: [], members: [], progress: [], emails: [], checkouts: [] };
+  const state = { users: [], teams: [], licences: [], members: [], progress: [], emails: [], checkouts: [], scorm_licences: [], downloads: [], owners: [], notices: [] };
   const SECRET = 'sb_secret_stand_in';
   let n = 0;
   const id = function (p) { n++; return p + '-' + n; };
@@ -33,6 +33,7 @@ function standIns() {
     const f = [];
     url.searchParams.forEach(function (v, k) {
       if (v.startsWith('eq.')) f.push(function (row) { return String(row[k]) === v.slice(3); });
+      else if (v.startsWith('gte.')) f.push(function (row) { return String(row[k]) >= v.slice(4); });
       else if (v === 'is.null') f.push(function (row) { return row[k] === null || row[k] === undefined; });
       else if (v.startsWith('in.(')) { const list = v.slice(4, -1).split(',').map(function (x) { return x.replace(/^"|"$/g, ''); }); f.push(function (row) { return list.includes(String(row[k])); }); }
     });
@@ -111,7 +112,9 @@ function standIns() {
               const old = rows.find(function (x) { return x.user_id === r.user_id && x.module_id === r.module_id; });
               if (old) return Object.assign(old, r);
             }
-            const row = Object.assign({ id: id(table) }, r);
+            const now = new Date().toISOString();
+            const defaults = { downloads: { at: now }, notices: { sent_at: now }, teams: { created_at: now }, members: { invited_at: now, removed_at: null } }[table] || {};
+            const row = Object.assign({ id: id(table) }, defaults, r);
             rows.push(row);
             return row;
           });

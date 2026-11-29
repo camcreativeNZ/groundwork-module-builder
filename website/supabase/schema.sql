@@ -60,6 +60,44 @@ alter table public.progress add column if not exists score_max real;
 alter table public.members add column if not exists name text;
 alter table public.members add column if not exists removed_at timestamptz;
 
+-- ---------- Stage 3: SCORM licences, downloads and the owner ----------
+
+-- A SCORM licence, agreed by quote and switched on by the owner. Lets a team's admins download the packages.
+create table if not exists public.scorm_licences (
+  id           uuid primary key default gen_random_uuid(),
+  team_id      uuid not null references public.teams (id) on delete cascade,
+  starts_on    date not null,
+  ends_on      date not null,
+  staff_limit  integer not null default 1000 check (staff_limit > 0),
+  note         text,
+  created_at   timestamptz not null default now()
+);
+create index if not exists scorm_licences_team_idx on public.scorm_licences (team_id);
+
+-- Every SCORM download: who, what and when.
+create table if not exists public.downloads (
+  id          bigint generated always as identity primary key,
+  team_id     uuid not null references public.teams (id) on delete cascade,
+  user_id     uuid references auth.users (id) on delete set null,
+  email       text,
+  file        text not null,
+  module_id   text,
+  at          timestamptz not null default now()
+);
+create index if not exists downloads_team_idx on public.downloads (team_id, at desc);
+
+-- Who can open the Owner page (Groundwork itself).
+create table if not exists public.owners (
+  user_id  uuid primary key references auth.users (id) on delete cascade
+);
+
+-- Update notices sent to SCORM customers, so the same release isn't sent twice.
+create table if not exists public.notices (
+  release   text primary key,
+  sent_at   timestamptz not null default now(),
+  sent_to   integer not null default 0
+);
+
 -- ---------- Helpers ----------
 
 -- The best plan the signed-in person can use right now: 'full', 'foundations' or null.
@@ -113,6 +151,11 @@ alter table public.teams    enable row level security;
 alter table public.licences enable row level security;
 alter table public.members  enable row level security;
 alter table public.progress enable row level security;
+-- Stage 3 tables are used only by the server (secret key), so no row rules open them to the browser.
+alter table public.scorm_licences enable row level security;
+alter table public.downloads      enable row level security;
+alter table public.owners         enable row level security;
+alter table public.notices        enable row level security;
 
 drop policy if exists "members see their team" on public.teams;
 create policy "members see their team" on public.teams
@@ -154,5 +197,6 @@ grant execute on function public.link_my_invites() to authenticated;
 -- The row rules above still decide which rows each person sees.
 grant usage on schema public to authenticated, service_role;
 grant select, insert, update, delete on public.teams, public.licences, public.members, public.progress to service_role;
+grant select, insert, update, delete on public.scorm_licences, public.downloads, public.owners, public.notices to service_role;
 grant select on public.teams, public.licences, public.members to authenticated;
 grant select, insert, update on public.progress to authenticated;

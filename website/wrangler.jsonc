@@ -11,8 +11,8 @@
     "directory": "../build/website",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    // Our server checks these before anything is sent: modules need a login and a plan.
-    "run_worker_first": ["/learn/*", "/api/*"]
+    // Our server checks these before anything is sent: modules need a login and a plan, SCORM files a licence.
+    "run_worker_first": ["/learn/*", "/api/*", "/scorm-files/*"]
   },
   "observability": { "enabled": true },
   "vars": {

@@ -104,6 +104,14 @@
       + (data.people.length - invited) + ' joined, ' + invited + ' invited but not joined yet.';
     showPeople();
 
+    // Teams with only a SCORM licence have no web seats to invite people to.
+    $('invite-card').hidden = !data.licence;
+    $('seats-card').hidden = !(data.licence && data.licence.open);
+    $('t-reports-link').hidden = !data.licence;
+    $('t-reports-link').querySelector('a').href = 'reports.html?team=' + encodeURIComponent(data.team.id);
+    $('scorm').hidden = !data.scorm;
+    if (data.scorm) loadScorm();
+
     $('t-name').value = data.team.name;
     var me = data.people.find(function (p) { return p.you; });
     $('t-adminseat').checked = !!(me && me.learner);
@@ -245,6 +253,88 @@
     box.appendChild(no);
     cell.appendChild(box);
     yes.focus();
+  }
+
+  // ---------- SCORM downloads ----------
+
+  function size(bytes) { return bytes > 1048576 ? (bytes / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(bytes / 1024)) + ' KB'; }
+
+  function loadScorm() {
+    return api('/api/team/scorm?team=' + encodeURIComponent(teamId())).then(function (out) {
+      if (out.status !== 200) { $('scorm-lic').textContent = out.error || 'We couldn\'t load your downloads.'; return; }
+      var l = out.licence;
+      $('scorm-lic').textContent = l.active
+        ? 'Your SCORM licence runs until ' + day(l.ends_on) + ', for up to ' + Number(l.staff_limit).toLocaleString('en-NZ') + ' staff.'
+        : 'Your SCORM licence ' + (l.ends_on < new Date().toISOString().slice(0, 10) ? 'ended on ' + day(l.ends_on) : 'starts on ' + day(l.starts_on)) + ', so packages can\'t be downloaded right now. Packages already in your LMS keep working. Contact us to renew.';
+
+      var rel = $('scorm-releases');
+      rel.innerHTML = '';
+      out.releases.slice(0, 5).forEach(function (r) {
+        var li = el('li');
+        li.appendChild(el('time', { datetime: r.date }, day(r.date)));
+        li.appendChild(document.createTextNode(': ' + r.notes.join(' ')));
+        rel.appendChild(li);
+      });
+      $('scorm-changes').hidden = !out.releases.length;
+
+      var paths = $('scorm-pathways');
+      paths.innerHTML = '';
+      out.pathways.forEach(function (p) {
+        var li = el('li');
+        var info = el('span');
+        info.appendChild(el('strong', {}, p.level));
+        info.appendChild(el('span', { class: 'dl-meta' }, ' · ' + plural(p.count, 'module', 'modules') + ' · ' + size(p.size)));
+        li.appendChild(info);
+        li.appendChild(dlButton(p.file, 'Download all', p.level + ' pathway', l.active));
+        paths.appendChild(li);
+      });
+
+      var body = $('scorm-modules');
+      body.innerHTML = '';
+      out.modules.forEach(function (m) {
+        var tr = el('tr');
+        var who = el('td');
+        who.appendChild(el('span', { class: 'person-name' }, m.id + ' ' + m.title));
+        who.appendChild(el('span', { class: 'person-email' }, m.level + ' · ' + size(m.size)));
+        if (m.updated) { who.appendChild(document.createTextNode(' ')); who.appendChild(el('span', { class: 'pill warn' }, 'Updated')); }
+        tr.appendChild(who);
+        tr.appendChild(el('td', {}, String(m.version)));
+        tr.appendChild(el('td', {}, m.date ? day(m.date) : '–'));
+        var c = el('td');
+        c.appendChild(dlButton(m.file, 'Download', m.id + ' ' + m.title, l.active));
+        tr.appendChild(c);
+        body.appendChild(tr);
+      });
+    });
+  }
+
+  function dlButton(file, label, what, active) {
+    var b = el('button', { type: 'button', class: 'btn btn-secondary btn-sm' }, label);
+    b.appendChild(el('span', { class: 'visually-hidden' }, ' ' + what));
+    b.disabled = !active;
+    b.addEventListener('click', function () {
+      b.disabled = true;
+      GW.show('sc', 'none');
+      fetch('/api/team/scorm/file?team=' + encodeURIComponent(teamId()) + '&f=' + encodeURIComponent(file), { headers: { Authorization: 'Bearer ' + token } })
+        .then(function (r) {
+          if (!r.ok) return r.json().catch(function () { return {}; }).then(function (o) { throw new Error(o.error || 'bad'); });
+          return r.blob().then(function (blob) {
+            saveBlob(blob, file);
+            GW.show('sc', 'ok', file + ' is downloading.');
+          });
+        })
+        .catch(function (x) { GW.show('sc', 'error', x && x.message !== 'bad' ? x.message : 'We couldn\'t download that file. Please try again.'); })
+        .then(function () { b.disabled = false; });
+    });
+    return b;
+  }
+
+  function saveBlob(blob, name) {
+    var a = el('a', { href: URL.createObjectURL(blob), download: name });
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
 
   // ---------- Progress spreadsheet ----------

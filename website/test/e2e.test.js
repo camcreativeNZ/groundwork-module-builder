@@ -291,7 +291,7 @@ test('team admins invite people, upload a spreadsheet, add seats, remove people 
   await page.click('#login-form button[type=submit]');
   await page.waitForURL(/my-learning/);
   await page.waitForSelector('#ml-team:not([hidden])');
-  await page.click('#ml-team a');
+  await page.click('#ml-team');
   await page.waitForURL(/team(\.html)?$/);
   await page.waitForSelector('#team[aria-busy=false]');
   assert.equal(await page.textContent('#t-seats'), '1 of 3 seats used (2 free)');
@@ -417,4 +417,138 @@ test('team admins invite people, upload a spreadsheet, add seats, remove people 
   await p2.goto(SITE + '/team.html');
   await p2.waitForSelector('#team-notice:not([hidden])');
   assert.match(await p2.textContent('#team-notice'), /Only team admins/);
+});
+
+test('the owner switches on a SCORM licence and sends an update notice; the customer downloads packages', async function () {
+  const boss = { id: 'user-owner', email: 'owner@groundwork.example', password: 'a good password' };
+  S.state.users.push(boss);
+  S.state.owners.push({ user_id: boss.id });
+  // Not the owner: refused.
+  assert.equal((await fetch(SITE + '/api/owner', { headers: { Authorization: 'Bearer tok-user-corp-existing' } })).status, 403);
+  // SCORM files are never served directly.
+  assert.equal((await fetch(SITE + '/scorm-files/index.json')).status, 404);
+
+  const page = await newPage();
+  await page.goto(SITE + '/login.html?next=my-learning.html');
+  await page.fill('#l-email', boss.email);
+  await page.fill('#l-pass', boss.password);
+  await page.click('#login-form button[type=submit]');
+  await page.waitForSelector('#ml-owner:not([hidden])');
+  await page.click('#ml-owner');
+  await page.waitForSelector('#owner[aria-busy=false]');
+  for (const scheme of ['light', 'dark']) { await page.emulateMedia({ colorScheme: scheme }); await axe(page, 'owner (' + scheme + ')'); }
+  await page.emulateMedia({ colorScheme: 'light' });
+  assert.equal(await page.isDisabled('#o-send'), true, 'no SCORM customers yet');
+
+  await page.fill('#o-name', 'Big Org');
+  await page.fill('#o-email', 'scorm.admin@big.example');
+  await page.fill('#o-staff', '2000');
+  await page.click('#o-scorm-form button[type=submit]');
+  await page.waitForSelector('#os-ok:not([hidden])');
+  const lic = S.state.scorm_licences[S.state.scorm_licences.length - 1];
+  assert.equal(lic.staff_limit, 2000);
+  const team = S.state.teams.find(function (t) { return t.id === lic.team_id; });
+  assert.equal(team.name, 'Big Org');
+  const adm = S.state.members.find(function (m) { return m.team_id === team.id; });
+  assert.equal(adm.role, 'admin');
+  assert.equal(adm.learner, false);
+  assert.match(await page.textContent('#o-list'), /Big Org.*Active/);
+
+  await page.waitForFunction(function () { return /This will go to 1 admin/.test(document.getElementById('o-release').textContent); });
+  const before = S.state.emails.length;
+  await page.click('#o-send');
+  await page.waitForSelector('#on-ok:not([hidden])');
+  const notice = S.state.emails.slice(before);
+  assert.deepEqual(notice.map(function (m) { return m.to; }), ['scorm.admin@big.example']);
+  assert.match(notice[0].text, /What has changed:\n- First release/);
+  assert.equal(await page.isDisabled('#o-send'), true, 'sent once only');
+  await axe(page, 'owner after changes');
+
+  // The customer's admin creates an account and downloads packages from the Team page.
+  const p2 = await newPage();
+  await p2.goto(SITE + '/signup.html?next=team.html');
+  await signUp(p2, 'scorm.admin@big.example');
+  await p2.waitForURL(/team(\.html)?$/);
+  await p2.waitForSelector('#team[aria-busy=false]');
+  await p2.waitForSelector('#scorm:not([hidden])');
+  assert.equal(await p2.isVisible('#invite-card'), false, 'no web seats to invite people to');
+  await p2.waitForSelector('#scorm-modules tr');
+  assert.match(await p2.textContent('#scorm-lic'), /up to 2,000 staff/);
+  assert.match(await p2.textContent('#scorm-releases'), /First release/);
+  const [dl] = await Promise.all([p2.waitForEvent('download'), p2.click('#scorm-pathways li:has-text("Foundations") button')]);
+  assert.equal(dl.suggestedFilename(), 'Groundwork-Foundations-pathway-SCORM2004.zip');
+  const zip = require('node:fs').readFileSync(await dl.path());
+  assert.equal(zip.readUInt32LE(0), 0x04034b50, 'a real zip file');
+  const logged = S.state.downloads.filter(function (d) { return d.team_id === team.id; });
+  assert.equal(logged.length, 1);
+  assert.equal(logged[0].email, 'scorm.admin@big.example');
+  await axe(p2, 'team with SCORM');
+
+  // A module changed after the last download is marked "Updated".
+  S.state.downloads.push({ team_id: team.id, module_id: 'F1', file: 'Groundwork-F1-v1-SCORM2004.zip', at: '2026-01-01T00:00:00Z' });
+  logged[0].at = '2026-01-01T00:00:00Z';
+  await p2.reload();
+  await p2.waitForSelector('#scorm-modules tr');
+  assert.match(await p2.textContent('#scorm-modules tr:has-text("F1 ")'), /Updated/);
+
+  // Someone with no SCORM licence can't download.
+  const other = await fetch(SITE + '/api/team/scorm/file?team=team-corp&f=Groundwork-F1-v1-SCORM2004.zip', { headers: { Authorization: 'Bearer tok-user-corp-admin' } });
+  assert.equal(other.status, 403);
+  // An expired licence stops downloads.
+  lic.ends_on = '2026-01-31';
+  const r = await fetch(SITE + '/api/team/scorm/file?team=' + team.id + '&f=Groundwork-F1-v1-SCORM2004.zip', { headers: { Authorization: 'Bearer tok-' + S.state.users.find(function (u) { return u.email === 'scorm.admin@big.example'; }).id } });
+  assert.equal(r.status, 403);
+});
+
+test('team admins see reports by pathway, module and person, with dates and spreadsheets', async function () {
+  const admin = { id: 'user-rep-admin', email: 'boss@rep.example', password: 'a good password' };
+  const a = { id: 'user-rep-a', email: 'aroha@rep.example' }, b = { id: 'user-rep-b', email: 'ben@rep.example' };
+  S.state.users.push(admin, a, b);
+  S.state.teams.push({ id: 'team-rep', name: 'Rep Team' });
+  S.state.licences.push({ id: 'lic-rep', team_id: 'team-rep', plan: 'foundations', seats: 5, status: 'active', renews_at: new Date(Date.now() + 100 * 86400000).toISOString() });
+  [[admin, 'admin', false, ''], [a, 'learner', true, 'Aroha Ngata'], [b, 'learner', true, 'Ben Smith']].forEach(function (x) {
+    S.state.members.push({ team_id: 'team-rep', email: x[0].email, user_id: x[0].id, role: x[1], learner: x[2], name: x[3], invited_at: new Date().toISOString(), removed_at: null });
+  });
+  S.state.progress.push(
+    { user_id: a.id, module_id: 'F1', status: 'completed', passed: true, score: 0.8, completed_at: '2026-10-05T01:00:00Z', updated_at: '2026-10-05T01:00:00Z' },
+    { user_id: a.id, module_id: 'F2', status: 'completed', passed: true, score: 1, completed_at: '2026-11-20T01:00:00Z', updated_at: '2026-11-20T01:00:00Z' },
+    { user_id: b.id, module_id: 'F1', status: 'incomplete', updated_at: '2026-11-21T01:00:00Z' },
+    { user_id: b.id, module_id: 'P1', status: 'completed', score: 0.5, completed_at: '2026-11-21T01:00:00Z', updated_at: '2026-11-21T01:00:00Z' }   // not in a Foundations plan
+  );
+  const page = await newPage();
+  await page.goto(SITE + '/login.html?next=team.html');
+  await page.fill('#l-email', admin.email);
+  await page.fill('#l-pass', admin.password);
+  await page.click('#login-form button[type=submit]');
+  await page.waitForSelector('#t-reports-link:not([hidden])');
+  await page.click('#t-reports-link a');
+  await page.waitForURL(/reports(\.html)?\?team=team-rep/);
+  await page.waitForSelector('#reports[aria-busy=false]');
+  assert.match(await page.textContent('#r-lede'), /2 people have a seat, across 8 modules/);
+  const f1 = await page.textContent('#r-mod tr:has-text("F1 ")');
+  assert.match(f1.replace(/\s+/g, ' '), /F1 .*1 ?1 ?0 ?80%/);
+  assert.doesNotMatch(await page.textContent('#r-mod'), /P1/);
+  assert.match(await page.textContent('#r-path'), /Foundations/);
+  for (const scheme of ['light', 'dark']) { await page.emulateMedia({ colorScheme: scheme }); await axe(page, 'reports (' + scheme + ')'); }
+  await page.emulateMedia({ colorScheme: 'light' });
+
+  // Dates: only November's finishes count.
+  await page.fill('#r-from', '2026-11-01');
+  await page.click('#r-range button[type=submit]');
+  await page.waitForFunction(function () { return /from/.test(document.getElementById('r-range-note').textContent); });
+  assert.match((await page.textContent('#r-mod tr:has-text("F1 ")')).replace(/\s+/g, ' '), /F1 .*0 ?1 ?0 ?–/);
+  await page.click('#r-clear');
+
+  await page.selectOption('#r-who', 'aroha@rep.example');
+  assert.match(await page.textContent('#r-person-sum'), /Aroha Ngata: 2 of 8 modules finished \(25%\)/);
+  assert.match(await page.textContent('#r-person'), /Finished.*100%/);
+
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-csv="person"]')]);
+  const csv = require('node:fs').readFileSync(await dl.path(), 'utf8');
+  assert.match(csv, /Aroha Ngata,aroha@rep\.example,F1 [^,]*,Finished,2026-10-05,80/);
+  assert.match(csv, /Ben Smith,ben@rep\.example,F1 [^,]*,Part way,,/);
+  await axe(page, 'reports after');
+
+  // A learner can't see the reports.
+  assert.equal((await fetch(SITE + '/api/team/report', { headers: { Authorization: 'Bearer tok-' + a.id } })).status, 403);
 });

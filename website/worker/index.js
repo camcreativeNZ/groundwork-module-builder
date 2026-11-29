@@ -8,12 +8,15 @@
 
 import { planAllows, verifyStripeSignature, readCookie, json } from './lib.js';
 import { team } from './team.js';
+import { owner } from './owner.js';
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     try {
       if (url.pathname.startsWith('/learn/')) return await serveModule(request, env, url);
+      if (url.pathname.startsWith('/scorm-files/')) return json({ error: 'Not found' }, 404);   // only via /api/team/scorm/file
+      if (url.pathname === '/api/owner' || url.pathname.startsWith('/api/owner/')) return await owner(request, env, url, TOOLS);
       if (url.pathname === '/api/checkout' && request.method === 'POST') return await checkout(request, env);
       if (url.pathname === '/api/stripe-webhook' && request.method === 'POST') return await stripeWebhook(request, env);
       if (url.pathname === '/api/contact' && request.method === 'POST') return await contact(request, env);
@@ -248,7 +251,7 @@ async function sendEmails(env, list) {
   if (!r.ok) throw new Error('Emails failed: ' + r.status + ' ' + (await r.text()).slice(0, 300));
 }
 
-// What the Team page's server side (team.js) is allowed to use.
+// What the Team and Owner pages' server side (team.js, owner.js) is allowed to use.
 const TOOLS = { db, getUser, stripe, sendEmails };
 
 async function sendEmail(env, m) {

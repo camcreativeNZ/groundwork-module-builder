@@ -79,7 +79,7 @@ function myLearning(modules) {
   <p class="eyebrow" id="ml-who">My learning</p>
   <h1>My learning</h1>
   <p class="lede" id="ml-plan">Loading your modules…</p>
-  <p id="ml-team" hidden><a class="btn btn-secondary" href="team.html">Manage your team</a></p>
+  <p class="btn-row"><a class="btn btn-secondary" id="ml-team" href="team.html" hidden>Manage your team</a><a class="btn btn-secondary" id="ml-owner" href="owner.html" hidden>Owner page</a></p>
 </div></section>
 <section class="band" style="padding-top:1rem"><div class="wrap">
   <div class="notice" id="ml-notice" role="status" hidden></div>
@@ -140,6 +140,7 @@ function team() {
       ${stat('t-finished', 'Finished')}
       ${stat('t-average', 'Average progress')}
     </ul>
+    <p id="t-reports-link" hidden><a href="reports.html">See detailed reports</a>: progress by module, by person and by pathway.</p>
     <div id="t-nudge" hidden><h3 class="h4">Not started yet</h3><p class="small-note">You may want to remind these people.</p><ul class="nudge-list" id="t-nudge-list"></ul></div>
   </section>
 
@@ -172,7 +173,7 @@ function team() {
     </table></div>
   </section>
 
-  <section class="team-card" aria-labelledby="invite-h">
+  <section class="team-card" id="invite-card" aria-labelledby="invite-h">
     <h2 class="h3" id="invite-h" tabindex="-1">Invite people</h2>
     <ol class="steps steps-sm">
       <li>Type the email addresses below, or upload a spreadsheet (CSV file).</li>
@@ -202,7 +203,30 @@ function team() {
     </div>
   </section>
 
-  <section class="team-card" aria-labelledby="seats-h">
+  <section class="team-card" id="scorm" aria-labelledby="scorm-h" hidden>
+    <h2 class="h3" id="scorm-h" tabindex="-1">SCORM downloads</h2>
+    <p id="scorm-lic"></p>
+    <ol class="steps steps-sm">
+      <li>Download a whole pathway, or single modules.</li>
+      <li>Upload each module to your LMS as a SCORM 2004 package. A pathway file holds one package per module.</li>
+      <li>Follow the <a href="scorm-guide.html">LMS set-up guide</a> for the right settings, and test one module before you open it to staff.</li>
+    </ol>
+    ${messages('sc')}
+    <div id="scorm-changes" hidden>
+      <h3 class="h4">What's changed</h3>
+      <ul class="releases" id="scorm-releases"></ul>
+    </div>
+    <h3 class="h4">Whole pathways</h3>
+    <ul class="dl-list" id="scorm-pathways"></ul>
+    <h3 class="h4">Single modules</h3>
+    <div class="table-scroll"><table class="data">
+      <caption class="visually-hidden">SCORM packages for each module</caption>
+      <thead><tr><th scope="col">Module</th><th scope="col">Version</th><th scope="col">Last changed</th><th scope="col"><span class="visually-hidden">Download</span></th></tr></thead>
+      <tbody id="scorm-modules"></tbody>
+    </table></div>
+  </section>
+
+  <section class="team-card" id="seats-card" aria-labelledby="seats-h">
     <h2 class="h3" id="seats-h" tabindex="-1">Add seats</h2>
     <p>Extra seats are added to your current subscription. You pay for the rest of this year now, and all your seats renew together. Seats can be reduced at renewal.</p>
     <ol class="steps steps-sm">
@@ -237,4 +261,162 @@ function team() {
 </div></section>`;
 }
 
-module.exports = { login, signup, reset, myLearning, play, team };
+// Reports: progress by module, by person and by pathway. reports.js fills it in from /api/team/report.
+function reports() {
+  return `<section class="page-head"><div class="wrap">
+  <p class="eyebrow"><a href="team.html">Team</a></p>
+  <h1 id="r-title">Reports</h1>
+  <p class="lede" id="r-lede">Loading your team's progress…</p>
+</div></section>
+<section class="band" style="padding-top:1rem"><div class="wrap team" id="reports" aria-busy="true">
+  <div class="notice" id="r-notice" role="status" hidden></div>
+  <section class="team-card" aria-labelledby="r-range-h">
+    <h2 class="h3" id="r-range-h">Choose what to show</h2>
+    <form class="form inline-form" id="r-range" novalidate>
+      <label for="r-from">Finished from <span class="opt">(optional)</span><input id="r-from" name="from" type="date"></label>
+      <label for="r-to">Finished up to <span class="opt">(optional)</span><input id="r-to" name="to" type="date"></label>
+      <button class="btn btn-secondary" type="submit">Show</button>
+      <button class="btn btn-secondary" type="button" id="r-clear">Show all dates</button>
+    </form>
+    <p class="small-note" id="r-range-note" role="status">Showing all dates. Dates only change the "finished" figures: people who are part way through are always shown.</p>
+    <p class="small-note">These reports cover learning on this website. If you use our SCORM packages, your LMS keeps those records.</p>
+  </section>
+
+  <section class="team-card" aria-labelledby="r-path-h">
+    <div class="card-head"><h2 class="h3" id="r-path-h">By pathway</h2><button class="btn btn-secondary btn-sm" type="button" data-csv="path">Download (spreadsheet)</button></div>
+    <div class="table-scroll"><table class="data">
+      <caption class="visually-hidden">Progress by pathway</caption>
+      <thead><tr><th scope="col">Pathway</th><th scope="col" class="num">Modules</th><th scope="col" class="num">People finished</th><th scope="col" class="num">Average progress</th></tr></thead>
+      <tbody id="r-path"></tbody>
+    </table></div>
+  </section>
+
+  <section class="team-card" aria-labelledby="r-mod-h">
+    <div class="card-head"><h2 class="h3" id="r-mod-h">By module</h2><button class="btn btn-secondary btn-sm" type="button" data-csv="mod">Download (spreadsheet)</button></div>
+    <p class="small-note">Modules with lots of people part way through, or a low average score, may be where people get stuck.</p>
+    <div class="table-scroll"><table class="data">
+      <caption class="visually-hidden">Progress by module</caption>
+      <thead><tr><th scope="col">Module</th><th scope="col" class="num">Finished</th><th scope="col" class="num">Part way</th><th scope="col" class="num">Not started</th><th scope="col" class="num">Average quiz score</th></tr></thead>
+      <tbody id="r-mod"></tbody>
+    </table></div>
+  </section>
+
+  <section class="team-card" aria-labelledby="r-person-h">
+    <div class="card-head"><h2 class="h3" id="r-person-h">By person</h2><button class="btn btn-secondary btn-sm" type="button" data-csv="person">Download everyone (spreadsheet)</button></div>
+    <label for="r-who" class="pick-person">Choose a person<select id="r-who"></select></label>
+    <p id="r-person-sum" role="status"></p>
+    <div class="table-scroll"><table class="data">
+      <caption class="visually-hidden">Module by module progress for the chosen person</caption>
+      <thead><tr><th scope="col">Module</th><th scope="col">Status</th><th scope="col">Finished on</th><th scope="col" class="num">Quiz score</th></tr></thead>
+      <tbody id="r-person"></tbody>
+    </table></div>
+  </section>
+</div></section>`;
+}
+
+// The Owner page, for Groundwork itself. owner.js fills it in from /api/owner.
+function owner() {
+  const stat = function (id, label) {
+    return `<li class="stat"><span class="stat-num" id="${id}">–</span><span class="stat-label">${label}</span></li>`;
+  };
+  return `<section class="page-head"><div class="wrap">
+  <p class="eyebrow">Groundwork staff only</p>
+  <h1>Owner</h1>
+  <p class="lede" id="o-lede">Loading…</p>
+</div></section>
+<section class="band" style="padding-top:1rem"><div class="wrap team" id="owner" aria-busy="true">
+  <div class="notice" id="o-notice" role="status" hidden></div>
+
+  <section class="team-card" aria-labelledby="o-glance-h">
+    <h2 class="h3" id="o-glance-h">At a glance</h2>
+    <ul class="stats">
+      ${stat('o-teams', 'Customers (teams)')}
+      ${stat('o-seats', 'Web seats sold')}
+      ${stat('o-scorm', 'Active SCORM licences')}
+      ${stat('o-active', 'Active learners, last 30 days')}
+    </ul>
+  </section>
+
+  <section class="team-card" aria-labelledby="o-renew-h">
+    <h2 class="h3" id="o-renew-h">Renewals in the next 60 days</h2>
+    <p id="o-renew-none" hidden>Nothing is due in the next 60 days.</p>
+    <div class="table-scroll"><table class="data">
+      <caption class="visually-hidden">Renewals due soon</caption>
+      <thead><tr><th scope="col">Date</th><th scope="col">Customer</th><th scope="col">What</th><th scope="col">Admin</th></tr></thead>
+      <tbody id="o-renew"></tbody>
+    </table></div>
+  </section>
+
+  <section class="team-card" aria-labelledby="o-scorm-h">
+    <h2 class="h3" id="o-scorm-h" tabindex="-1">Switch on a SCORM licence</h2>
+    <ol class="steps steps-sm">
+      <li>Agree the deal and invoice the customer.</li>
+      <li>Choose their team below, or set up a new one with their admin's email address.</li>
+      <li>Set the dates and staff limit, then select <strong>Save licence</strong>. Their admin sees SCORM downloads on their Team page straight away.</li>
+    </ol>
+    <form class="form" id="o-scorm-form" novalidate>
+      <label for="o-team">Customer<select id="o-team" name="team"><option value="">A new customer (set up a team)</option></select></label>
+      <div id="o-new" class="form">
+        <label for="o-name">Organisation name<input id="o-name" name="teamName" type="text" maxlength="80" autocomplete="off"></label>
+        <label for="o-email">Their admin's email address<input id="o-email" name="email" type="email" autocomplete="off"></label>
+      </div>
+      <div class="inline-form">
+        <label for="o-start">Starts<input id="o-start" name="starts_on" type="date" required></label>
+        <label for="o-end">Ends<input id="o-end" name="ends_on" type="date" required></label>
+        <label for="o-staff">Staff covered<input id="o-staff" name="staff_limit" type="number" min="1" step="1" value="1000" inputmode="numeric"></label>
+      </div>
+      <label for="o-note">Note for yourself <span class="opt">(optional, for example the invoice number)</span><input id="o-note" name="note" type="text" maxlength="300" autocomplete="off"></label>
+      ${messages('os')}
+      <button class="btn btn-primary" type="submit">Save licence</button>
+    </form>
+  </section>
+
+  <section class="team-card" aria-labelledby="o-notify-h">
+    <h2 class="h3" id="o-notify-h">Send an update notice</h2>
+    <p>When modules change, add an entry to the release notes, deploy, then send this. Every admin with an active SCORM licence gets an email listing what changed. Each release is sent only once.</p>
+    <div class="preview" id="o-release"></div>
+    ${messages('on')}
+    <p class="btn-row"><button class="btn btn-primary" type="button" id="o-send">Send update notice</button></p>
+  </section>
+
+  <section class="team-card" aria-labelledby="o-list-h">
+    <h2 class="h3" id="o-list-h">All customers</h2>
+    <div class="table-scroll"><table class="data">
+      <caption class="visually-hidden">Every customer team</caption>
+      <thead><tr><th scope="col">Customer</th><th scope="col">Admin</th><th scope="col">Web plan</th><th scope="col">SCORM licence</th></tr></thead>
+      <tbody id="o-list"></tbody>
+    </table></div>
+  </section>
+</div></section>`;
+}
+
+// How to load the SCORM packages into an LMS. Public, so an LMS administrator can read it without an account.
+function scormGuide() {
+  return pageHead('For LMS administrators', 'Setting up our SCORM packages in your LMS', 'A short guide for whoever looks after your learning management system.') + `
+<section class="band" style="padding-top:1rem"><div class="wrap narrow prose-block">
+  <h2 class="h3">What you get</h2>
+  <p>Each module is one SCORM 2004 (4th edition) package: a zip file with an <code>imsmanifest.xml</code> file at the top. A pathway file is a zip that holds one package per module. Unzip it first, then upload each module's package on its own.</p>
+  <p>The packages work offline. They make no calls to outside websites, so they suit LMSs on closed networks.</p>
+  <h2 class="h3">Uploading a module</h2>
+  <ol class="steps">
+    <li>In your LMS, add a new SCORM activity or course item.</li>
+    <li>Upload the module's zip file without unzipping it, for example <code>Groundwork-F1-v1-SCORM2004.zip</code>.</li>
+    <li>If asked for the SCORM version, choose <strong>SCORM 2004</strong>.</li>
+    <li>Open it as a learner, work through two or three screens, close it and open it again. It should pick up where you left off.</li>
+  </ol>
+  <h2 class="h3">Settings to use</h2>
+  <ul>
+    <li><strong>Completion:</strong> let the package report completion. A module is complete when the learner reaches the end.</li>
+    <li><strong>Pass mark:</strong> modules with a quiz report a score and pass or fail. The pass mark is built into each package, so leave your LMS's own mastery score blank or use the package's value.</li>
+    <li><strong>Window:</strong> opening in a new window or the same window both work. The module adjusts to the screen, including phones.</li>
+    <li><strong>Attempts:</strong> allow learners to come back to a module. Progress is saved as they go.</li>
+  </ul>
+  <h2 class="h3">When we update a module</h2>
+  <p>Your organisation's admin gets an email listing what changed, and the module is marked <strong>Updated</strong> on their downloads page. Most LMSs let you replace a package's files and keep learner records. Check your LMS's help on "updating a SCORM package" before you replace one.</p>
+  <h2 class="h3">Need help?</h2>
+  <p><a href="contact.html">Contact us</a> with the name of your LMS and what you see, and we'll help you get set up.</p>
+  <p class="no-print"><button class="btn btn-secondary" type="button" data-print>Print or save as PDF</button></p>
+</div></section>`;
+}
+
+module.exports = { login, signup, reset, myLearning, play, team, reports, owner, scormGuide };
