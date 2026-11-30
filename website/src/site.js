@@ -22,7 +22,7 @@
     say(el.getAttribute('data-soon'));
   });
 
-  // Pricing: tick courses, see the total. Courses in the full suite can't be ticked with it.
+  // Pricing: tick courses, see the total. Courses in the Workplace bundle can't be ticked with it.
   var buyForm = document.getElementById('checkout');
   var seats = document.getElementById('seats');
   var total = document.getElementById('total');
@@ -52,7 +52,7 @@
     var add = new URLSearchParams(location.search).get('add');
     var pick = add && buyForm.querySelector('input[name=plan][value="' + add.replace(/[^a-z-]/g, '') + '"]');
     if (pick) {
-      // Ticking a course the full suite includes means they want it on its own.
+      // Ticking a course the Workplace bundle includes means they want it on its own.
       if (pick.hasAttribute('data-in-full') || pick.value === 'foundations') buyForm.querySelector('input[value=full]').checked = false;
       pick.checked = true;
     }

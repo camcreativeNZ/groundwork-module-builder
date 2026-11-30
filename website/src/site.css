@@ -125,6 +125,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .amount small { font: 500 .95rem/1.3 var(--font-body); color: var(--ink-soft); letter-spacing: 0; display: block; margin-top: .35rem; }
 .price ul { margin: 0; padding-left: 1.1rem; color: var(--ink-soft); flex: 1; display: grid; gap: .3rem; align-content: start; }
 .price-note { margin-top: 1.5rem; color: var(--ink-soft); font-size: .98rem; }
+.price-lede { margin: 0; color: var(--ink); }
 .price-badge { align-self: flex-start; margin: 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-size: .8rem; font-weight: 600; }
 .amount .from { font: 500 1rem/1 var(--font-body); color: var(--ink-soft); letter-spacing: 0; }
 .course-compare { margin-top: 3rem; }

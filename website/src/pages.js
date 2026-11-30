@@ -32,7 +32,7 @@ function pageHead(eyebrow, title, intro) {
 function buyButton(level, pre) {
   return level === 'Foundations'
     ? `<a class="btn btn-primary" href="${pre}pricing.html?add=foundations#checkout">Buy Foundations: ${usd(PLANS.foundations.price)} per learner, per year</a>`
-    : `<a class="btn btn-primary" href="${pre}pricing.html?add=full#checkout">Get ${esc(level)} in the full suite: ${usd(PLANS.full.price)} per learner, per year</a>`;
+    : `<a class="btn btn-primary" href="${pre}pricing.html?add=full#checkout">Get ${esc(level)} in the Workplace bundle: ${usd(PLANS.full.price)} per learner, per year</a>`;
 }
 
 // The "tell me when it's ready" form on coming-soon pages. site.js sends it to /api/interest.
@@ -63,9 +63,9 @@ function coursePage(c, mods) {
     <ul class="ticks">${c.learn.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('')}</ul>
     ${c.needs ? '<p class="notice" style="margin-top:1.5rem"><strong>Before you start:</strong> ' + esc(c.needs) + '</p>' : ''}
     <p class="prose" style="margin-top:1.5rem">${PLANS.full.includes.includes(c.plan)
-      ? 'Buy it on its own, or get it in the <a href="../pricing.html#full-suite">full suite</a> with every other course except Building with Claude.'
-      : 'Sold separately. It isn\'t part of the full suite, but you get ' + MULTI_DISCOUNT.percent + '% off when you buy it with another course.'}</p>
-    <div class="actions"><a class="btn btn-primary" href="../pricing.html?add=${c.plan}#checkout">Buy this course: ${usd(PLANS[c.plan].price)} per learner, per year</a>${PLANS.full.includes.includes(c.plan) ? '<a class="btn btn-secondary" href="../pricing.html#full-suite">See the full suite</a>' : ''}</div>
+      ? 'Buy it on its own, or get it in the <a href="../pricing.html#full-suite">Workplace bundle</a> with every other course except Building with Claude.'
+      : 'Sold separately. It isn\'t part of the Workplace bundle, but you get ' + MULTI_DISCOUNT.percent + '% off when you buy it with another course.'}</p>
+    <div class="actions"><a class="btn btn-primary" href="../pricing.html?add=${c.plan}#checkout">Buy this course: ${usd(PLANS[c.plan].price)} per learner, per year</a>${PLANS.full.includes.includes(c.plan) ? '<a class="btn btn-secondary" href="../pricing.html#full-suite">See the Workplace bundle</a>' : ''}</div>
   </div>
   <div>
     <h2 class="h3">Modules in this course</h2>
@@ -78,8 +78,8 @@ function coursePage(c, mods) {
 function comingSoon(c) {
   const mods = c.modules.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('');
   const included = c.separate
-    ? 'Sold on its own, separate from the full suite.'
-    : 'Included in the <a href="../pricing.html#full-suite">full suite</a> at no extra cost once it opens.';
+    ? 'Sold on its own, separate from the Workplace bundle.'
+    : 'Included in the <a href="../pricing.html#full-suite">Workplace bundle</a> at no extra cost once it opens.';
   return pageHead(c.tool + ' · Coming soon', c.name, esc(c.summary)) + `
 <section class="band" style="padding-top:1rem"><div class="wrap two-col">
   <div>
@@ -145,7 +145,7 @@ function landing(key) {
   <div class="note-card">
     <h2 class="h3">${esc(c.name)} <span class="tag-live">Available now</span></h2>
     <p>${esc(c.summary)}</p>
-    <p>${usd(PLANS[c.plan].price)} per learner, per year, or included in the full suite.</p>
+    <p>${usd(PLANS[c.plan].price)} per learner, per year, or included in the Workplace bundle.</p>
     <div class="actions"><a class="btn btn-primary" href="courses/${c.slug}.html">See the course</a></div>
   </div>
 </div></section>
@@ -204,7 +204,7 @@ ${COURSES.filter(function (c) { return c.live && c.level; }).map(function (c) {
   <div class="section-head">
     <p class="eyebrow">Available now · ${esc(c.tool)}</p>
     <h2 id="${c.slug}-h">${esc(c.name)}: ${mods.length} modules</h2>
-    <p>${esc(c.summary)} About ${hours(minutes)} in all. ${PLANS.full.includes.includes(c.plan) ? 'Included in the full suite.' : 'Sold separately.'}</p>
+    <p>${esc(c.summary)} About ${hours(minutes)} in all. ${PLANS.full.includes.includes(c.plan) ? 'Included in the Workplace bundle.' : 'Sold separately.'}</p>
   </div>
   <ol class="mod-list">${mods.map(function (m) { return `<li><a href="modules/${m.id.toLowerCase()}.html"><span class="mid">${m.id}</span><span class="mtitle">${esc(m.title)}</span><span class="mmin">${m.minutes} min</span></a></li>`; }).join('')}</ol>
   <p><a href="courses/${c.slug}.html">More about ${esc(c.name)}</a></p>
@@ -241,7 +241,7 @@ function modulePage(m, listing, next) {
   const free = m.id === 'F3';
   const btn = free
     ? '<a class="btn btn-primary" href="../try-f3.html">Try this module free</a>'
-    : '<a class="btn btn-primary" href="../pricing.html' + (m.level === 'Foundations' ? '#foundations' : '#full-suite') + '">Get this module</a>';
+    : '<a class="btn btn-primary" href="../pricing.html?add=' + (m.level === 'Foundations' ? 'foundations' : 'full') + '#checkout">Get this module</a>';
   const course = COURSES.find(function (c) { return c.level && c.level === m.level; });
   const partOf = course
     ? `Part of the <a href="../courses/${course.slug}.html">${esc(course.name)}</a> course.`
@@ -290,7 +290,7 @@ function pricing(modules, all) {
   const inFull = COURSES.filter(function (c) { return c.live && c.level && PLANS.full.includes.includes(c.plan); });
   const total = (all || modules).length - count('Building with Claude');
   const faq = [
-    ['Can I buy more than one course?', 'Yes. Tick every course you want, choose the number of learners, and pay once. If you buy two or more courses, you get ' + MULTI_DISCOUNT.percent + '% off all of them, every year you renew. The full suite counts as one course.'],
+    ['Can I buy more than one course?', 'Yes. Tick every course you want, choose the number of learners, and pay once. If you buy two or more courses, you get ' + MULTI_DISCOUNT.percent + '% off all of them, every year you renew. The Workplace bundle counts as one course.'],
     ['Can I buy for just myself?', 'Yes. Buy one seat and you\'re both the buyer and the learner.'],
     ['Can I add more learners later?', 'Yes. Buy extra seats from your team admin page at any time. They renew on the same date as your other seats.'],
     ['What happens when someone leaves?', 'Remove them from your team and the seat is free for someone else.'],
@@ -303,22 +303,22 @@ function pricing(modules, all) {
     const c = COURSES.find(function (x) { return x.plan === k; });
     const what = k === 'full' ? 'All ' + modules.length + ' Claude modules and every course for any AI tool. Not Building with Claude.'
       : k === 'foundations' ? 'The 8 Claude Foundations modules.'
-      : count(c.level) + ' modules. ' + (PLANS.full.includes.includes(k) ? 'Included in the full suite.' : 'Not in the full suite.');
+      : count(c.level) + ' modules. ' + (PLANS.full.includes.includes(k) ? 'Included in the Workplace bundle.' : 'Not in the Workplace bundle.');
     return `<li><label class="plan-pick" for="pick-${k}">
         <input type="checkbox" id="pick-${k}" name="plan" value="${k}" data-price="${pl.price}"${k === 'full' ? ' checked' : ''}${PLANS.full.includes.includes(k) ? ' data-in-full' : ''}>
         <span class="plan-name">${esc(pl.name)}</span>
         <span class="plan-price">${usd(pl.price)}</span>
         <span class="plan-what">${esc(what)}</span>
-        <span class="plan-note" data-note hidden>Already in the full suite you've ticked.</span>
+        <span class="plan-note" data-note hidden>Already in the Workplace bundle you've ticked.</span>
       </label></li>`;
   }).join('');
   const row = function (name, who, mods, price, full, key) {
-    return '<tr><th scope="row">' + esc(name) + (who ? '<span class="compare-who">' + esc(who) + '</span>' : '') + '</th><td data-label="Modules">' + mods + '</td><td data-label="Price">' + price + '</td><td data-label="In the full suite">' + full
+    return '<tr><th scope="row">' + esc(name) + (who ? '<span class="compare-who">' + esc(who) + '</span>' : '') + '</th><td data-label="Modules">' + mods + '</td><td data-label="Price">' + price + '</td><td data-label="In the bundle">' + full
       + '</td><td class="compare-add"><a href="pricing.html?add=' + key + '#checkout">Add<span class="visually-hidden"> ' + esc(name) + '</span></a></td></tr>';
   };
   const claude = COURSES.find(function (c) { return c.slug === 'claude'; });
-  const rows = row(PLANS.full.name, 'Using Claude at work plus every course marked Yes below.', total, usd(PLANS.full.price), '', 'full')
-    + row('Using Claude at work: all five pathways', claude.who, modules.length, 'Full suite only', 'Yes', 'full')
+  const rows = row(PLANS.full.name, 'Every course for everyday work with AI: all the courses marked Yes below.', total, usd(PLANS.full.price), '', 'full')
+    + row('Using Claude at work: all five pathways', claude.who, modules.length, 'Workplace bundle only', 'Yes', 'full')
     + row(PLANS.foundations.name, 'The first Claude pathway, for everyone starting out.', count('Foundations') || 8, usd(PLANS.foundations.price), 'Yes', 'foundations')
     + COURSES.filter(function (c) { return c.live && c.plan; }).map(function (c) {
       const inF = PLANS.full.includes.includes(c.plan);
@@ -330,11 +330,11 @@ function pricing(modules, all) {
   ${priceCards('', modules.length, 'h2')}
 
   <div class="course-compare" id="courses">
-    <h2 class="h3">Compare the courses</h2>
-    <p>Every price is per learner, per year. Tick more than one course at checkout to save ${MULTI_DISCOUNT.percent}%.</p>
+    <h2 class="h3">Mix and match your courses</h2>
+    <p>Choose the courses each team needs. Every price is per learner, per year, and buying two or more saves ${MULTI_DISCOUNT.percent}%.</p>
     <div class="table-scroll" tabindex="0" role="region" aria-label="Course prices">
     <table class="data compare">
-      <thead><tr><th scope="col">Course</th><th scope="col">Modules</th><th scope="col">Price</th><th scope="col">In the full suite</th><th scope="col"><span class="visually-hidden">Buy</span></th></tr></thead>
+      <thead><tr><th scope="col">Course</th><th scope="col">Modules</th><th scope="col">Price</th><th scope="col">In the bundle</th><th scope="col"><span class="visually-hidden">Buy</span></th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
     </div>
@@ -400,7 +400,7 @@ function howItWorks() {
 <section class="band alt"><div class="wrap two-col">
   <div>
     <h2 class="h3">For organisations with their own LMS</h2>
-    <p class="prose">The SCORM licence gives you every module in the full suite as SCORM 2004 files to upload to your learning management system. Your LMS tracks completion and quiz scores.</p>
+    <p class="prose">The SCORM licence gives you every module in the Workplace bundle as SCORM 2004 files to upload to your learning management system. Your LMS tracks completion and quiz scores.</p>
     <p class="prose">When we update a module, you can download the new version from your admin page, with a note on what changed. We release bigger updates about twice a year and tell you in advance.</p>
     <div class="actions"><a class="btn btn-secondary" href="contact.html">Ask about SCORM</a></div>
   </div>

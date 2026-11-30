@@ -88,7 +88,7 @@ function home(modules) {
       <div class="section-head">
         <p class="eyebrow">Courses</p>
         <h2 id="courses-h">A course for every kind of AI user</h2>
-        <p>Whatever AI tool your people use, and whatever their role. The full suite includes every course except Building with Claude, and buying two or more courses together saves 10%.</p>
+        <p>Whatever AI tool your people use, and whatever their role. The Workplace bundle includes every course except Building with Claude, and buying two or more courses together saves 10%.</p>
       </div>
 ${courseGrid('')}
       <p class="price-note">Teachers and trainers: see <a href="for-educators.html">AI for educators</a>. Running a small business? See <a href="for-small-business.html">AI for small business</a>.</p>
@@ -133,7 +133,7 @@ ${ladder}
           <p>No minimum order and no sales call. You stay in charge of who has access.</p>
         </div>
         <ol class="flow">
-          <li><b>1</b><span><strong>Buy seats</strong>Choose a pathway or the full suite and how many learners. Pay by card.</span></li>
+          <li><b>1</b><span><strong>Buy seats</strong>Mix and match the courses you need, or choose the Workplace bundle, then say how many learners. Pay by card.</span></li>
           <li><b>2</b><span><strong>Invite your people</strong>Add learners by email. Remove a leaver and the seat is free for someone new.</span></li>
           <li><b>3</b><span><strong>See progress</strong>Check who has started and finished, and download a report.</span></li>
         </ol>
@@ -161,7 +161,7 @@ ${ladder}
       <div class="section-head">
         <p class="eyebrow">Pricing</p>
         <h2 id="price-h">Three ways to buy</h2>
-        <p>Prices are in US dollars. Choose just the courses you need, or get almost everything in the full suite.</p>
+        <p>Prices are in US dollars. Mix and match the courses your staff need, or get every everyday course in the Workplace bundle.</p>
       </div>
       ${priceCards('', total)}
       <p class="price-note">Teams of 500 or more learners can <a href="contact.html">ask for a quote</a>.</p>

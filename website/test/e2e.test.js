@@ -89,11 +89,11 @@ test('modules are locked until you log in', async function () {
   assert.equal(r2.status, 302);
 });
 
-test('buy the full suite and Building with Claude together, then learn and save progress', async function () {
+test('buy the Workplace bundle and Building with Claude together, then learn and save progress', async function () {
   const page = await newPage();
   await page.goto(SITE + '/pricing.html');
   assert.equal(await page.isChecked('#pick-full'), true);
-  assert.equal(await page.isDisabled('#pick-essentials'), true);             // the full suite already has it
+  assert.equal(await page.isDisabled('#pick-essentials'), true);             // the Workplace bundle already has it
   await page.check('#pick-building');
   await page.fill('#seats', '3');
   assert.equal(await page.isVisible('#discount-line'), true);
@@ -134,7 +134,7 @@ test('buy the full suite and Building with Claude together, then learn and save 
 
   await page.goto(SITE + '/my-learning.html?paid=1');
   await page.waitForSelector('#ml[aria-busy=false]');
-  assert.match(await page.textContent('#ml-plan'), /Full suite and Building with Claude/);
+  assert.match(await page.textContent('#ml-plan'), /Workplace bundle and Building with Claude/);
   assert.equal(await page.isVisible('.ml-item[data-id=D1] [data-open]'), true);
   assert.equal(await page.isVisible('.ml-item[data-id=W1] [data-open]'), true);
   assert.match(await page.textContent('#ml-notice'), /Your modules are ready/);
@@ -264,13 +264,13 @@ test('course pages are accessible, links work, and Buy this course ticks the rig
   }
   // Building with Claude is sold on its own, says what learners need first, and links to the checkout.
   await page.goto(SITE + '/courses/building-with-claude.html');
-  assert.match(await page.textContent('main'), /isn't part of the full suite/);
+  assert.match(await page.textContent('main'), /isn't part of the Workplace bundle/);
   assert.match(await page.textContent('main'), /coding skills/);
   await page.click('main a[href*="add=building"]');
   await page.waitForURL(/pricing(\.html)?\?add=building/);
   assert.equal(await page.isChecked('#pick-building'), true);
   assert.equal(await page.isChecked('#pick-full'), true);
-  // A course the full suite includes, bought on its own.
+  // A course the Workplace bundle includes, bought on its own.
   await page.goto(SITE + '/courses/ai-for-educators.html');
   await page.click('main a[href*="add=educators"]');
   await page.waitForURL(/pricing(\.html)?\?add=educators/);
@@ -344,7 +344,7 @@ test('team admins invite people, upload a spreadsheet, add seats, remove people 
   await page.waitForURL(/team(\.html)?$/);
   await page.waitForSelector('#team[aria-busy=false]');
   assert.equal(await page.textContent('#t-seats'), '1 of 3 seats used (2 free)');
-  assert.match(await page.textContent('#team-plan'), /Full suite\. Renews on/);
+  assert.match(await page.textContent('#team-plan'), /Workplace bundle\. Renews on/);
   for (const scheme of ['light', 'dark']) { await page.emulateMedia({ colorScheme: scheme }); await axe(page, 'team (' + scheme + ')'); }
   await page.emulateMedia({ colorScheme: 'light' });
 
@@ -461,7 +461,7 @@ test('team admins invite people, upload a spreadsheet, add seats, remove people 
   await p2.fill('#l-pass', existing.password);
   await p2.click('#login-form button[type=submit]');
   await p2.waitForSelector('#ml[aria-busy=false]');
-  assert.match(await p2.textContent('#ml-plan'), /Full suite/);
+  assert.match(await p2.textContent('#ml-plan'), /Workplace bundle/);
   assert.equal(await p2.isVisible('#ml-team'), false);
   await p2.goto(SITE + '/team.html');
   await p2.waitForSelector('#team-notice:not([hidden])');
