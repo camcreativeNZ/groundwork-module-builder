@@ -29,10 +29,13 @@
   function money(n) { return 'US$' + n.toLocaleString('en-NZ', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
   function update() {
     var boxes = buyForm.querySelectorAll('input[name=plan]');
-    var full = buyForm.querySelector('input[value=full]');
     var sum = 0, count = 0;
     boxes.forEach(function (b) {
-      var covered = full.checked && b.hasAttribute('data-in-full');
+      // data-in lists the courses that already include this one (the bundle, or Using Claude at work).
+      var covered = (b.getAttribute('data-in') || '').split(' ').some(function (k) {
+        var o = k && buyForm.querySelector('input[name=plan][value="' + k + '"]');
+        return o && o.checked;
+      });
       if (covered) b.checked = false;
       b.disabled = covered;
       b.closest('label').querySelector('[data-note]').hidden = !covered;
@@ -53,7 +56,10 @@
     var pick = add && buyForm.querySelector('input[name=plan][value="' + add.replace(/[^a-z-]/g, '') + '"]');
     if (pick) {
       // Ticking a course the Workplace bundle includes means they want it on its own.
-      if (pick.hasAttribute('data-in-full') || pick.value === 'foundations') buyForm.querySelector('input[value=full]').checked = false;
+      (pick.getAttribute('data-in') || '').split(' ').forEach(function (k) {
+        var o = k && buyForm.querySelector('input[name=plan][value="' + k + '"]');
+        if (o) o.checked = false;
+      });
       pick.checked = true;
     }
     buyForm.addEventListener('change', update);

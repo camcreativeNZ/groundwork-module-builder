@@ -99,7 +99,7 @@ function priceCards(pre, claudeCount, h) {
   const money = function (n) { return '$' + Number(n).toLocaleString('en-NZ'); };
   const yearly = Object.keys(PLANS).filter(function (k) { return k !== 'full'; });
   const from = Math.min.apply(null, yearly.map(function (k) { return PLANS[k].price; }));
-  const inFull = PLANS.full.includes.filter(function (k) { return k !== 'foundations'; })
+  const inFull = PLANS.full.includes.filter(function (k) { return k !== 'foundations' && k !== 'claude'; })
     .map(function (k) { return '<li>' + esc(PLANS[k].name) + '</li>'; }).join('');
   return `<div class="prices">
         <div class="price">

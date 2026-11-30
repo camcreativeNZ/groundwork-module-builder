@@ -16,7 +16,9 @@ export function planAllows(plans, moduleId) {
 // the percentage off (the multi-course discount) or 0.
 export function cart(keys) {
   let list = (Array.isArray(keys) ? keys : []).map(String).filter(function (k, i, a) { return PLANS[k] && a.indexOf(k) === i; });
-  if (list.includes('full')) list = list.filter(function (k) { return !PLANS.full.includes.includes(k); });
+  // Drop a course that another course in the list already includes (the bundle includes most courses;
+  // Using Claude at work includes Foundations).
+  list = list.filter(function (k) { return !list.some(function (o) { return o !== k && (PLANS[o].includes || []).includes(k); }); });
   list.sort(function (a, b) { return PLAN_ORDER.indexOf(a) - PLAN_ORDER.indexOf(b); });
   return { plans: list, discount: list.length >= MULTI_DISCOUNT.minCourses ? MULTI_DISCOUNT.percent : 0 };
 }
@@ -25,7 +27,7 @@ export function cart(keys) {
 export function cartTotal(plans, seats) {
   const c = cart(plans);
   const full = c.plans.reduce(function (t, k) { return t + PLANS[k].price; }, 0) * seats;
-  return { before: full, discount: c.discount, total: Math.round(full * (100 - c.discount)) / 100 };
+  return { before: Math.round(full * 100) / 100, discount: c.discount, total: Math.round(full * (100 - c.discount)) / 100 };
 }
 
 export function readCookie(header, name) {

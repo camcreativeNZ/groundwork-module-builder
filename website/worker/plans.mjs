@@ -6,7 +6,8 @@
 export const PLANS = {
   foundations: { name: 'Claude Foundations', price: 25, modules: '^F\\d', course: 'claude' },
   full: { name: 'Workplace bundle', price: 60, modules: '^[FPAMLWSGBE]\\d',
-    includes: ['foundations', 'essentials', 'safe', 'leading', 'small-business', 'educators'] },
+    includes: ['claude', 'foundations', 'essentials', 'safe', 'leading', 'small-business', 'educators'] },
+  claude: { name: 'Using Claude at work', price: 39.99, modules: '^[FPAML]\\d', course: 'claude', includes: ['foundations'] },
   essentials: { name: 'AI at Work Essentials', price: 25, modules: '^W\\d', course: 'ai-at-work-essentials' },
   safe: { name: 'Safe AI Use', price: 12, modules: '^S\\d', course: 'safe-ai-use' },
   leading: { name: 'Leading AI at Work', price: 40, modules: '^G\\d', course: 'leading-ai-at-work' },
@@ -16,7 +17,7 @@ export const PLANS = {
 };
 
 // The order plans are shown in.
-export const PLAN_ORDER = ['full', 'foundations', 'essentials', 'safe', 'leading', 'small-business', 'educators', 'building'];
+export const PLAN_ORDER = ['full', 'claude', 'foundations', 'essentials', 'safe', 'leading', 'small-business', 'educators', 'building'];
 
 // One-off purchases (not yearly, no seats, no multi-course discount).
 export const ONE_OFF = {

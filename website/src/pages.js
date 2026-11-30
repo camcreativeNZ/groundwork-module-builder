@@ -32,7 +32,7 @@ function pageHead(eyebrow, title, intro) {
 function buyButton(level, pre) {
   return level === 'Foundations'
     ? `<a class="btn btn-primary" href="${pre}pricing.html?add=foundations#checkout">Buy Foundations: ${usd(PLANS.foundations.price)} per learner, per year</a>`
-    : `<a class="btn btn-primary" href="${pre}pricing.html?add=full#checkout">Get ${esc(level)} in the Workplace bundle: ${usd(PLANS.full.price)} per learner, per year</a>`;
+    : `<a class="btn btn-primary" href="${pre}pricing.html?add=claude#checkout">Get ${esc(level)} with Using Claude at work: ${usd(PLANS.claude.price)} per learner, per year</a>`;
 }
 
 // The "tell me when it's ready" form on coming-soon pages. site.js sends it to /api/interest.
@@ -189,6 +189,7 @@ function courses(modules, all) {
     <p>Each module takes 12 to 18 minutes and teaches one practical skill through a workplace story. Start everyone on Foundations, then add the pathways that fit each role.</p>
   </div>
   <div class="course-map">${map}</div>
+  <div class="actions" style="margin-top:1.5rem"><a class="btn btn-primary" href="pricing.html?add=claude#checkout">Buy Using Claude at work: ${usd(PLANS.claude.price)} per learner, per year</a><a class="btn btn-secondary" href="pricing.html?add=foundations#checkout">Just Foundations: ${usd(PLANS.foundations.price)}</a></div>
 </div></section>
 <section class="band"><div class="wrap">
   <div class="section-head"><h2>Which Claude pathway fits?</h2></div>
@@ -241,7 +242,7 @@ function modulePage(m, listing, next) {
   const free = m.id === 'F3';
   const btn = free
     ? '<a class="btn btn-primary" href="../try-f3.html">Try this module free</a>'
-    : '<a class="btn btn-primary" href="../pricing.html?add=' + (m.level === 'Foundations' ? 'foundations' : 'full') + '#checkout">Get this module</a>';
+    : '<a class="btn btn-primary" href="../pricing.html?add=' + (m.level === 'Foundations' ? 'foundations' : 'claude') + '#checkout">Get this module</a>';
   const course = COURSES.find(function (c) { return c.level && c.level === m.level; });
   const partOf = course
     ? `Part of the <a href="../courses/${course.slug}.html">${esc(course.name)}</a> course.`
@@ -301,15 +302,17 @@ function pricing(modules, all) {
   const boxes = PLAN_ORDER.map(function (k) {
     const pl = PLANS[k];
     const c = COURSES.find(function (x) { return x.plan === k; });
+    const inside = PLAN_ORDER.filter(function (o) { return (PLANS[o].includes || []).includes(k); });
     const what = k === 'full' ? 'All ' + modules.length + ' Claude modules and every course for any AI tool. Not Building with Claude.'
+      : k === 'claude' ? 'All ' + modules.length + ' modules in five pathways. Included in the Workplace bundle.'
       : k === 'foundations' ? 'The 8 Claude Foundations modules.'
       : count(c.level) + ' modules. ' + (PLANS.full.includes.includes(k) ? 'Included in the Workplace bundle.' : 'Not in the Workplace bundle.');
     return `<li><label class="plan-pick" for="pick-${k}">
-        <input type="checkbox" id="pick-${k}" name="plan" value="${k}" data-price="${pl.price}"${k === 'full' ? ' checked' : ''}${PLANS.full.includes.includes(k) ? ' data-in-full' : ''}>
+        <input type="checkbox" id="pick-${k}" name="plan" value="${k}" data-price="${pl.price}"${k === 'full' ? ' checked' : ''}${inside.length ? ' data-in="' + inside.join(' ') + '"' : ''}>
         <span class="plan-name">${esc(pl.name)}</span>
         <span class="plan-price">${usd(pl.price)}</span>
         <span class="plan-what">${esc(what)}</span>
-        <span class="plan-note" data-note hidden>Already in the Workplace bundle you've ticked.</span>
+        <span class="plan-note" data-note hidden>Already included in a course you've ticked.</span>
       </label></li>`;
   }).join('');
   const row = function (name, who, mods, price, full, key) {
@@ -318,8 +321,8 @@ function pricing(modules, all) {
   };
   const claude = COURSES.find(function (c) { return c.slug === 'claude'; });
   const rows = row(PLANS.full.name, 'Every course for everyday work with AI: all the courses marked Yes below.', total, usd(PLANS.full.price), '', 'full')
-    + row('Using Claude at work: all five pathways', claude.who, modules.length, 'Workplace bundle only', 'Yes', 'full')
-    + row(PLANS.foundations.name, 'The first Claude pathway, for everyone starting out.', count('Foundations') || 8, usd(PLANS.foundations.price), 'Yes', 'foundations')
+    + row('Using Claude at work: all five pathways', claude.who, modules.length, usd(PLANS.claude.price), 'Yes', 'claude')
+    + row(PLANS.foundations.name, 'The first Claude pathway, for everyone starting out. Part of Using Claude at work.', count('Foundations') || 8, usd(PLANS.foundations.price), 'Yes', 'foundations')
     + COURSES.filter(function (c) { return c.live && c.plan; }).map(function (c) {
       const inF = PLANS.full.includes.includes(c.plan);
       return row(c.name, c.who, count(c.level), usd(PLANS[c.plan].price), inF ? 'Yes' : 'No, sold separately', c.plan);
