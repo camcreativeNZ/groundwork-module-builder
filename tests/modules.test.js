@@ -89,3 +89,18 @@ test('match questions mix up the order of the words, so none sits beside its own
   assert.deepStrictEqual(chips.slice().sort(), ['List', 'Pilot', 'Score']);
   lines.forEach(function (answer, i) { assert.notStrictEqual(chips[i], answer, 'word ' + (i + 1) + ' sits beside its own line'); });
 });
+
+test('a job aid can give its "all together" box its own label, with one paragraph per blank line', function () {
+  const { cardHtml } = require('../src/jobaid');
+  const YAML = require('yaml');
+  const m = YAML.parse(fs.readFileSync(path.join(ROOT, 'modules', 'B4', 'module.yaml'), 'utf8'));
+  const s = m.screens.find(function (x) { return x.template === 'take-away'; });
+  const dir = path.join(ROOT, 'themes', 'groundwork');
+  const theme = { dir, data: YAML.parse(fs.readFileSync(path.join(dir, 'theme.yaml'), 'utf8')) };
+  const parts = {};
+  m.parts.forEach(function (p, i) { parts[p.id] = { n: i + 1, label: p.label }; });
+  const html = cardHtml(m, s, theme, parts);
+  assert.match(html, /<p class="t">Starter prompts:<\/p>/);
+  assert.doesNotMatch(html, /All together:/);
+  assert.strictEqual((html.match(/<div class="together">[\s\S]*?<\/div>/)[0].match(/<p>/g) || []).length, 3);
+});

@@ -23,7 +23,7 @@ module.exports = {
   schema: {
     title: 'text', 'menu_title?': 'text', 'intro?': 'md',
     'table?': { 'caption?': 'text', columns: list('text', { min: 2, max: 5 }), rows: list(row, { min: 1 }) },
-    'job_aid?': { title: 'text', 'intro?': 'md', 'all_together?': 'md', 'footer?': 'md' },
+    'job_aid?': { title: 'text', 'intro?': 'md', 'all_together?': 'md', 'all_together_label?': 'text', 'footer?': 'md' },
     'downloads?': list(download, { max: 4 }),
     'next?': 'md'
   },

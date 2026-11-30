@@ -1,0 +1,209 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI for Small Business Owners (tool-neutral). No product names, logos or screenshots.
+# New story. The café is fictional.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/NFjmKPJqBwtEpvE7M444yH
+
+id: B1
+title: Where AI can save you time this week
+level: AI for Small Business Owners
+version: 1
+minutes: 17
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: spot, label: Spot }
+  - { id: try, label: Try }
+  - { id: keep, label: Keep }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Dante
+    story: |
+      Dante runs a 30-seat café. He opens at 6 am and closes at 4 pm, and then his evenings go on:
+
+      - ==supplier emails and orders==
+      - ==the specials board and social posts==
+      - ==a job ad for a weekend barista==, which he's rewritten three times
+
+      A friend tells him to "just use AI". Dante opens a free AI tool, types "help my café", gets a long, vague list of ideas, and closes it.
+    image:
+      file: assets/dante-cafe.svg
+      alt: A café owner at the counter after closing, surrounded by paperwork
+    reflection:
+      question: "Why didn't AI help Dante?"
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **He started with the tool, not the job.** AI helps most with one real, specific job, described clearly.
+
+        In this module you'll *spot* a job worth handing over, *try* it with a good prompt, and decide whether to *keep* it.
+
+  # ---------- 2. Three steps ----------
+  - template: flip-cards
+    title: Three steps to your first time-saver
+    menu_title: The three steps
+    intro: Select each card to see what it means.
+    cards:
+      - { part: spot, back: "list the jobs that eat your week. Look for ones that are repetitive, mostly writing or sorting, and low risk if a first draft is wrong." }
+      - { part: try, back: "pick one job and give AI the goal, the context and the format you want." }
+      - { part: keep, back: "if it saved time and was good enough after you checked it, keep doing it and save the prompt. If not, drop it." }
+    tip: "**Tip:** AI isn't for final numbers, legal or tax answers, or anything you can't check yourself."
+
+  # ---------- 3 to 5. Dante tries again ----------
+  - template: step-builder
+    prompt_label: "Dante's prompt"
+    steps:
+      - part: spot
+        menu_title: Spot
+        title: "Spot: pick one job"
+        content:
+          - "Dante lists his week: orders (2 hours), specials and posts (2 hours), the job ad (1 hour so far) and the roster (1 hour). He picks the job ad: it's mostly writing, and a first draft that's wrong does no harm."
+          - tip: "**Tip:** pick a job you do often, or one you keep putting off."
+        adds: "I run a 30-seat café. I need to hire a weekend barista."
+        reply: |
+          Here's a job ad: "We're looking for a passionate barista to join our dynamic team! The ideal candidate will be a self-starter..."
+        note: It could be any café, anywhere.
+
+      - part: try
+        menu_title: Try
+        title: "Try: goal, context and format"
+        content:
+          - Dante gives the AI what it needs to know.
+          - tip: "**Tip:** Goal (what you want), Context (what it needs to know), Format (length and layout)."
+        adds: "Write a job ad for a weekend barista, Saturday and Sunday, 7 am to 2 pm. We're a busy neighbourhood café known for good coffee and a friendly team. Six months' espresso experience needed. Keep it under 120 words, friendly, with a short list of what we offer."
+        reply: |
+          **Weekend barista wanted.** Love making great coffee? Our neighbourhood café is looking for a barista for Saturdays and Sundays, 7 am to 2 pm. You'll need six months' espresso experience and a smile for our regulars.
+
+          We offer: free coffee and lunch on shift; a friendly, close-knit team; [pay rate].
+        note: Much closer. Dante fills in the pay rate himself.
+
+      - part: keep
+        menu_title: Keep
+        title: "Keep: check it, then decide"
+        content:
+          - Dante checks the hours and adds the real pay rate. One more request makes it sound like his café.
+          - tip: "**Tip:** time the whole job, including checking. That's your real saving."
+        adds: "Make it a little warmer, and invite people to drop in for a coffee and a chat."
+        reply: |
+          **Weekend barista wanted.** Love making great coffee? Come and join our friendly neighbourhood café on Saturdays and Sundays, 7 am to 2 pm. You'll need six months' espresso experience and a smile for our regulars.
+
+          We offer: free coffee and lunch on shift; a close-knit team; [pay rate].
+
+          Drop in for a coffee and a chat, any weekday morning.
+        note: 10 minutes, not an hour. Dante saves the prompt for next time.
+        success: "Spot, try, keep: one job done faster, and a prompt Dante can reuse."
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Find your first time-saver
+    menu_title: Try it
+    intro: Write a first prompt for a job in your own business, or use our example. Your answers become a prompt you can copy into your AI tool.
+    task: "**Our example business:** a small bakery with four staff."
+    fields:
+      - part: spot
+        label: "The job: which job eats your time and is mostly writing or sorting?"
+        placeholder: Writing the weekly email to our café customers.
+        rows: 2
+      - part: try
+        label: "Goal: what do you want AI to produce?"
+        placeholder: A friendly weekly email listing this week's specials.
+        rows: 2
+      - part: try
+        label: "Context: what does AI need to know?"
+        placeholder: "We're a family bakery. Our customers are cafés that order by Thursday. This week: sourdough rye and lemon slice."
+        rows: 3
+      - part: try
+        label: "Format: what length and layout?"
+        placeholder: Under 150 words, with a bulleted list and the order deadline in bold.
+        rows: 2
+      - part: keep
+        label: "Leave for me: what should AI leave for you to fill in?"
+        placeholder: "Don't add prices. Leave [prices] for me."
+        rows: 2
+    result_label: Your prompt
+    empty_text: Your prompt will appear here as you type.
+    copy_label: Copy prompt
+    copied_text: Copied. Paste it into your AI tool.
+    checklist:
+      title: Before you keep it
+      items:
+        - It saved you time, including checking.
+        - You checked every fact, price and date.
+        - It sounds like your business.
+        - You saved the prompt to use again.
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your time-saver finder.
+    questions:
+      - question: Which job is the best one to try with AI first?
+        options:
+          a: "Working out this quarter's tax"
+          b: Writing the weekly specials post
+          c: "Deciding which staff member's hours to cut"
+        answer: b
+        feedback: "Start with writing that's repetitive and low risk. Leave tax and decisions about people to you."
+
+      - question: "Dante types \"help my café\" and gets a vague list. What should he do next?"
+        options:
+          a: "Give up, because AI doesn't suit cafés"
+          b: Give it one specific job, with a goal, context and format
+          c: Pay for a more expensive AI tool
+        answer: b
+        feedback: A clear job and a clear prompt make the difference, not the price of the tool.
+
+      - type: match
+        question: Match each action to its step.
+        choice_word: step
+        choices: [Spot, Try, Keep]
+        lines:
+          - { text: "List the jobs that eat your week.", answer: Spot }
+          - { text: "Ask for a job ad with the hours, the café and the length.", answer: Try }
+          - { text: "It saved 40 minutes after checking, so save the prompt.", answer: Keep }
+        feedback: Spot, try, keep, one job at a time.
+
+      - question: Sami runs a plumbing business. AI drafts a quote email with a price it made up. What should he do?
+        options:
+          a: "Send it, as it's only a rough figure"
+          b: Put in his own price, then check the rest of the email
+          c: Stop using AI for anything
+        answer: b
+        feedback: "AI doesn't know your prices. Leave numbers for you to fill in."
+
+      - question: When should you stop using AI for a job?
+        options:
+          a: When checking and fixing it takes longer than doing it yourself
+          b: "The first time an answer isn't perfect"
+          c: "Never, once you've started"
+        answer: a
+        feedback: Keep what saves time after checking. Drop the rest.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your time-saver finder
+    menu_title: Take away
+    intro: You can now find jobs where AI saves you time. Download your time-saver finder.
+    table:
+      caption: "Time-saver finder: Spot, Try and Keep"
+      columns: [Step, Ask yourself, Example]
+      rows:
+        - part: spot
+          cells: ["Which job is repetitive, mostly writing or sorting, and low risk?", "\"The weekly specials post.\""]
+        - part: try
+          cells: ["Have I given a goal, context and format?", "\"Under 120 words, friendly, with the hours and what we offer.\""]
+        - part: keep
+          cells: ["Did it save time after checking?", "\"10 minutes, not an hour. Prompt saved.\""]
+    job_aid:
+      title: Time-saver finder
+      intro: Use these three steps to find your next time-saver.
+      footer: "**Never hand over:** final numbers, legal or tax answers, decisions about people, or anything you can't check."
+    next: "**Next:** B2, Marketing and social posts without sounding like a robot."

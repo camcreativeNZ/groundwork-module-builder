@@ -1,0 +1,217 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI for Small Business Owners (tool-neutral). No product names, logos or screenshots.
+# New story. The salon is fictional. Last module of the course, so it ends with the certificate.
+# The Word template (assets/AI-rules-template.docx) is made by source/make-rules-template.py.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/RxtcwLWQ6oQvcz8p9CDBfm
+
+id: B6
+title: Simple AI rules for you and your staff
+level: AI for Small Business Owners
+version: 1
+minutes: 18
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: decide, label: Decide }
+  - { id: write, label: Write }
+  - { id: tell, label: Tell }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Ruth
+    story: |
+      Ruth owns a hair salon with five staff. On a busy Saturday she finds out that:
+
+      - Ellie, her newest stylist, has pasted ==the week's client bookings, with names and phone numbers==, into a free AI tool to "make a nicer list"
+      - Dominic, her senior stylist, has been writing the salon's posts with AI on ==his own personal account==
+
+      Neither of them thought they were doing anything wrong. ==Nobody had ever said what's OK.==
+    image:
+      file: assets/ruth-salon.svg
+      alt: "A salon owner looking at a phone over her stylist's shoulder"
+    reflection:
+      question: What does Ruth need to do?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **Set some simple rules, and make sure everyone knows them.** Not a 20-page policy: one page her team will actually read.
+
+        In this module you'll *decide* the rules, *write* them on one page and *tell* your team.
+
+  # ---------- 2. Three steps ----------
+  - template: flip-cards
+    title: Three steps to simple rules
+    menu_title: The three steps
+    intro: Select each card to see what it means.
+    cards:
+      - { part: decide, back: "which AI tools and accounts the business uses, and what must never go in." }
+      - { part: write, back: "one page, in plain words: the tools, what never goes in, who checks, and what to do if something goes wrong." }
+      - { part: tell, back: "go through it with your team, put it where they'll see it, and look at it again each year." }
+    tip: "**Tip:** work on your own? Write a few rules anyway. They help you stay consistent, and you can show them to clients who ask."
+
+  # ---------- 3 to 5. Ruth writes the rules ----------
+  - template: step-builder
+    prompt_label: "Ruth's rules so far"
+    reply_label: What staff take from it
+    steps:
+      - part: decide
+        menu_title: Decide
+        title: "Decide: tools and what never goes in"
+        content:
+          - "Ruth decides with Dominic which tool the salon uses, and what's off limits."
+          - tip: "**Tip:** name the actual tool and account. \"Approved tools only\" doesn't help if nobody knows which one."
+        adds: "Tools: we use [the salon's AI tool], signed in with the salon's account. No personal accounts for salon work. Never put in: client names, phone numbers, colour records, or anything about their health, such as allergies."
+        reply: |
+          "OK: salon account only, and no client details."
+        note: Clear. But who checks, and what if someone slips up?
+
+      - part: write
+        menu_title: Write
+        title: "Write: checking and slips"
+        content:
+          - Ruth adds who checks and what to do if something goes wrong.
+          - tip: "**Tip:** make reporting easy and blame-free, or slips get hidden."
+        adds: "Checking: posts and client emails are checked by Ruth or Dominic before they go out. If something goes wrong: tell Ruth the same day. Nobody gets in trouble for telling."
+        reply: |
+          "I know who checks, and what to do if I slip up."
+        note: Still one page, in plain words.
+
+      - part: tell
+        menu_title: Tell
+        title: "Tell: share it, then look again"
+        content:
+          - Ruth makes sure everyone knows the rules and can find them.
+          - tip: "**Tip:** talk it through. Don't just send it."
+        adds: "We went through these rules together at our Monday team meeting. They're pinned in the staff room and in our group chat. We'll look at them again every January."
+        reply: |
+          "We all know them, and we know where to find them."
+        note: "Ellie says she'd have asked first if she'd known."
+        success: "Decide, write, tell: one page of rules the whole team knows."
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Write your one-page rules
+    menu_title: Try it
+    intro: Write simple AI rules for your own business, or use our example. Each answer becomes a section of your rules.
+    task: "**Our example business:** a physiotherapy clinic with six staff."
+    fields:
+      - part: decide
+        label: "Tools: which AI tools and accounts do you use?"
+        placeholder: "Our clinic's AI tool, on the clinic account only. No personal accounts for clinic work."
+        rows: 2
+      - part: decide
+        label: "Never put in: what must never go into an AI tool?"
+        placeholder: Patient names, contact details, health notes, and anything from patient files.
+        rows: 2
+      - part: write
+        label: "Checking: who checks AI-assisted work before it goes out?"
+        placeholder: Whoever writes it checks it. Anything for patients is also checked by the clinic manager.
+        rows: 2
+      - part: write
+        label: "If something goes wrong: what should people do?"
+        placeholder: Tell the clinic manager the same day. Nobody gets in trouble for telling.
+        rows: 2
+      - part: tell
+        label: "Sharing and review: how will you share the rules, and when will you look at them again?"
+        placeholder: At our next team meeting, then pinned in the staff room. Looked at again every January.
+        rows: 2
+    result_label: Your AI rules
+    empty_text: Your AI rules will appear here as you type.
+    copy_label: Copy rules
+    copied_text: Copied. Paste them into the Word template, or your own document.
+    checklist:
+      title: Before you share them
+      items:
+        - They fit on one page.
+        - They name the tools and accounts.
+        - They say what never goes in.
+        - They say who checks.
+        - They say what to do if something goes wrong, without blame.
+        - Your team has been through them and knows where to find them.
+        - "There's a date to look at them again."
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your rules card and template.
+    questions:
+      - question: Ellie realises she pasted client bookings into a free AI tool. What should she do now?
+        options:
+          a: Delete the chat and say nothing
+          b: Stop, and tell Ruth the same day
+          c: Wait and see if anyone notices
+        answer: b
+        feedback: Telling quickly means it can be dealt with. Deleting a chat may not delete the information.
+
+      - question: Which rule is clearest?
+        options:
+          a: "\"Be careful with AI.\""
+          b: "\"Never put client names, phone numbers or health details into any AI tool.\""
+          c: "\"Use common sense.\""
+        answer: b
+        feedback: Specific rules are easy to follow.
+
+      - type: match
+        question: Match each line to its step.
+        choice_word: step
+        choices: [Decide, Write, Tell]
+        lines:
+          - { text: "We use the salon's AI tool, on the salon account only.", answer: Decide }
+          - { text: "Keep it to one page, in plain words.", answer: Write }
+          - { text: "Go through it at the team meeting and pin it up.", answer: Tell }
+        feedback: Decide, write, tell.
+
+      - question: Hollie works on her own as a bookkeeper. Does she need AI rules?
+        options:
+          a: "No, rules are only for businesses with staff"
+          b: "Yes, a few short rules help her stay consistent and reassure clients"
+          c: Only if a client asks for them
+        answer: b
+        feedback: "Even a business of one handles other people's information."
+
+      - question: Why should your rules say nobody gets in trouble for telling?
+        options:
+          a: To make the rules longer
+          b: So people can make mistakes on purpose
+          c: So slips are reported quickly and can be fixed
+        answer: c
+        feedback: If people fear blame, slips get hidden.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your rules card and template
+    menu_title: Take away
+    intro: You can now set simple AI rules for your business. Download the rules card and the one-page Word template.
+    table:
+      caption: "Simple AI rules card: Decide, Write and Tell"
+      columns: [Step, Ask yourself, Example]
+      rows:
+        - part: decide
+          cells: ["Which tools and accounts? What never goes in?", "\"Salon account only. No client names, numbers or health details.\""]
+        - part: write
+          cells: ["Does it fit on one page, with checking and slips?", "\"Ruth or Dominic checks. Tell Ruth the same day.\""]
+        - part: tell
+          cells: ["Does everyone know it, and when will we look again?", "\"Team meeting, pinned up, every January.\""]
+    job_aid:
+      title: Simple AI rules card
+      intro: Check your AI rules against these three steps.
+      footer: "**This is a starting point, not legal advice.** If you handle sensitive information, such as health or financial records, check your rules with a professional adviser."
+    downloads:
+      - file: assets/AI-rules-template.docx
+        label: Download the AI rules template (Word)
+    next: "**Next:** your certificate for AI for Small Business Owners."
+
+  # ---------- 9. Certificate ----------
+  - template: certificate
+    title: Your certificate
+    intro: "You've completed AI for Small Business Owners. Check your name, then download your certificate or print it."
+    course: AI for Small Business Owners
+    note: "If you're using a learning system, it keeps its own record of your completion."
