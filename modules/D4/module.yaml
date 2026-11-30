@@ -1,0 +1,242 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==, `code`
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Fence code with ``` lines (```json, ```markdown ...) to show a code box with a Copy button.
+# Course: Building with Claude (technical, Claude-specific).
+# CLAUDE.md, skills and hooks checked against the Claude Code docs on 1 December 2026. Recheck every 3 months.
+# Storyboard (approved by Cam, 1 December 2026): https://claude.ai/artifact/FcWjNjsaQTGXUxqHL1VvvS
+
+id: D4
+title: Teaching Claude your project
+level: Building with Claude
+version: 1
+minutes: 25
+language: en-NZ
+pass_mark: 4
+
+parts:
+  - { id: write, label: Write it down }
+  - { id: package, label: Package }
+  - { id: automate, label: Automate }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Oliver
+    story: |
+      Oliver leads a team of five developers. Everyone uses Claude Code, but:
+
+      - he types =="use pnpm, not npm"== several times a day
+      - Claude keeps ==editing generated files== that get overwritten
+      - one teammate's changes are formatted, ==another's aren't==
+
+      Every session starts from scratch.
+    image:
+      file: assets/oliver-repeat.svg
+      alt: A team lead saying the same instruction over and over
+    reflection:
+      question: What would make Claude behave the same way for the whole team?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **Teach it once, in the project.** Write the rules down where Claude reads them, package the jobs you repeat, and automate what must always happen.
+
+        In this module you'll *write it down*, *package* and *automate*.
+
+  # ---------- 2. Three ways ----------
+  - template: flip-cards
+    title: Three ways to teach Claude
+    menu_title: The three ways
+    intro: Select each card to see what it means.
+    cards:
+      - { part: write, back: "a `CLAUDE.md` file in the project. Claude reads it at the start of every session. Keep it short: commands, conventions and no-go areas." }
+      - { part: package, back: "a skill is a folder with a `SKILL.md` file of steps for one job, such as writing release notes. Claude uses it when the job comes up." }
+      - { part: automate, back: "a hook runs a command at a set moment, such as after every edit. Use one when \"usually\" isn't good enough." }
+    tip: "**Tip:** commit these files to the repository, so the whole team gets the same Claude."
+
+  # ---------- 3 to 5. Oliver teaches Claude once ----------
+  - template: step-builder
+    prompt_label: "Oliver's project set-up"
+    reply_label: What changes
+    steps:
+      - part: write
+        menu_title: Write it down
+        title: "Write it down: a short CLAUDE.md"
+        content:
+          - Oliver writes the rules he keeps repeating into a file at the top of the project.
+          - code:
+              lang: markdown
+              label: CLAUDE.md
+              text: |
+                # Project notes for Claude
+                - Use pnpm, never npm. Test: `pnpm test`. Lint: `pnpm lint`.
+                - TypeScript strict mode. No `any`.
+                - Never edit files in `src/generated/`. Run `pnpm codegen` instead.
+                - Small commits with a one-line message.
+          - tip: "**Tip:** if a line wouldn't change what Claude does, cut it. Long files get skimmed."
+        adds: "`CLAUDE.md` with our commands, conventions and no-go areas."
+        reply: |
+          Oliver stops typing "use pnpm". Claude reads the file at the start of every session, for everyone on the team.
+        note: "Claude treats `CLAUDE.md` as guidance. It follows it most of the time, which is why step 3 matters."
+
+      - part: package
+        menu_title: Package
+        title: "Package repeat jobs: a skill"
+        content:
+          - Writing release notes takes the team the same steps every fortnight. Oliver turns them into a skill.
+          - code:
+              lang: markdown
+              label: .claude/skills/release-notes/SKILL.md
+              text: |
+                ---
+                name: release-notes
+                description: Use when asked to write release notes for a new version.
+                ---
+                1. List merged pull requests since the last tag.
+                2. Group them: New, Improved, Fixed.
+                3. Write one plain-English line each, for customers.
+                4. Leave out internal changes.
+          - tip: "**Tip:** a good description says *when* to use the skill, so Claude picks it up at the right time."
+        adds: "A release-notes skill in `.claude/skills/release-notes/`."
+        reply: |
+          Anyone on the team can now say "write the release notes" and get the same result.
+        note: "The skill's steps only load when the job comes up, so they don't crowd every session."
+
+      - part: automate
+        menu_title: Automate
+        title: "Automate the must-dos: a hook"
+        content:
+          - Formatting must happen every time, not usually. Oliver adds a hook to the project's settings.
+          - code:
+              lang: json
+              label: .claude/settings.json
+              text: |
+                {
+                  "hooks": {
+                    "PostToolUse": [
+                      {
+                        "matcher": "Edit|Write",
+                        "hooks": [{ "type": "command", "command": "pnpm format" }]
+                      }
+                    ]
+                  }
+                }
+          - tip: "**Tip:** instructions are followed most of the time. Hooks run every time."
+        adds: A hook that runs the formatter after every edit.
+        reply: |
+          Every change is formatted, whoever makes it.
+        note: Hooks run commands on your machine, so review a hook like any other code before you commit it.
+        success: "Write it down, package, automate: the whole team gets the same Claude."
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Draft your CLAUDE.md
+    menu_title: Try it
+    intro: Draft a `CLAUDE.md` for your own project, or use our example. Your answers become a file you can paste into your project.
+    task: "**Our example:** a Python data pipeline."
+    fields:
+      - part: write
+        label: "Commands: how do you install, test and lint?"
+        placeholder: uv sync to install. uv run pytest to test. uv run ruff check to lint.
+        rows: 2
+      - part: write
+        label: "Conventions: which should Claude follow?"
+        placeholder: Type hints on every function. Dates in UTC.
+        rows: 2
+      - part: write
+        label: "No-go areas: what must Claude never change?"
+        placeholder: Never edit migrations/ by hand. Never touch data/raw/.
+        rows: 2
+      - part: package
+        label: "Repeat jobs: which job could become a skill?"
+        placeholder: Adding a new data source, which has seven steps.
+        rows: 2
+      - part: automate
+        label: "Must-dos: what must happen every time, so needs a hook?"
+        placeholder: Run ruff format after every edit.
+        rows: 2
+    result_label: Your CLAUDE.md draft
+    empty_text: Your draft will appear here as you type.
+    copy_label: Copy draft
+    copied_text: Copied. Save it as CLAUDE.md in your project.
+    checklist:
+      title: Before you commit it
+      items:
+        - "It's short enough to read in a minute."
+        - Every line changes what Claude does.
+        - Commands are exact.
+        - No-go areas are named.
+        - Repeated jobs are noted for skills.
+        - Must-dos are hooks, not instructions.
+        - No secrets in any of these files.
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your guide.
+    questions:
+      - question: Where should "use pnpm, never npm" go?
+        options:
+          a: In every prompt you type
+          b: "In the project's `CLAUDE.md`"
+          c: In a hook
+        answer: b
+        feedback: "Project-wide rules belong in `CLAUDE.md`, which Claude reads every session."
+
+      - question: Your team writes release notes the same way every fortnight. What fits best?
+        options:
+          a: "A longer `CLAUDE.md`"
+          b: A skill with the steps and a clear description
+          c: A hook
+        answer: b
+        feedback: Skills package a repeated job, and Claude uses them when the job comes up.
+
+      - type: match
+        question: Match each need to the right tool.
+        choice_word: tool
+        choices: [Write it down, Package, Automate]
+        lines:
+          - { text: "Never edit files in `src/generated/`.", answer: Write it down }
+          - { text: "The steps for writing release notes.", answer: Package }
+          - { text: "Run the formatter after every single edit.", answer: Automate }
+        feedback: Instructions, skills, hooks.
+
+      - question: "Claude formats code most of the time, but not always. What makes it every time?"
+        options:
+          a: Write "ALWAYS format" in capitals
+          b: A hook that runs the formatter after each edit
+          c: Remind it at the start of each session
+        answer: b
+        feedback: A hook runs every time, without relying on Claude to remember.
+
+      - question: "What should never go in `CLAUDE.md`?"
+        options:
+          a: Test commands
+          b: API keys or passwords
+          c: No-go folders
+        answer: b
+        feedback: "It's committed and shared. Keep secrets in a secrets manager or environment variables."
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Which tool when
+    menu_title: Take away
+    intro: You can now teach Claude your project once, for the whole team. Download your Which tool when guide.
+    table:
+      caption: "Which tool when: Write it down, Package and Automate"
+      columns: [Step, Ask yourself, Example]
+      rows:
+        - part: write
+          cells: ["Does `CLAUDE.md` hold our commands, conventions and no-go areas, briefly?", "\"Use pnpm. Never edit `src/generated/`.\""]
+        - part: package
+          cells: ["Which jobs do we repeat that could be a skill?", "\"Release notes, every fortnight.\""]
+        - part: automate
+          cells: ["What must happen every time, so needs a hook?", "\"Format after every edit.\""]
+    job_aid:
+      title: "Which tool when: instructions, skills and hooks"
+      intro: Use these three steps to teach Claude your project once.
+      all_together_label: "Quick rule:"
+      all_together: |
+        If it's a fact about the project, write it down in `CLAUDE.md`. If it's a job with steps, package it as a skill. If it must happen every time, automate it with a hook.
+      footer: "**Commit these files** so the whole team shares them, and never put secrets in them."
+    next: "**Next:** D5 Your first API call."

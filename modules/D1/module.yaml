@@ -1,0 +1,225 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==, `code`
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Fence code with ``` lines (```python, ```json ...) to show a code box with a Copy button.
+# Course: Building with Claude (technical, Claude-specific). First module of the course.
+# Model names and prices checked against Anthropic's docs on 30 November 2026. Recheck every 3 months.
+# Storyboard (approved by Cam, 1 December 2026): https://claude.ai/artifact/2937WMDH2AVA2HA8xZCFf7
+
+id: D1
+title: How models work, for builders
+level: Building with Claude
+version: 1
+minutes: 25
+language: en-NZ
+pass_mark: 4
+
+parts:
+  - { id: measure, label: Measure }
+  - { id: match, label: Match }
+  - { id: multiply, label: Multiply }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Rohan
+    story: |
+      Rohan is a backend developer at an online retailer. He builds a feature that summarises each support ticket, using the most powerful model for every ticket. A month later:
+
+      - summaries take ==up to a minute== to appear
+      - some summaries ==stop mid-sentence==
+      - the bill is ==nearly ten times his estimate==
+
+      The feature works. The numbers don't.
+    image:
+      file: assets/rohan-bill.svg
+      alt: A developer at his desk frowning at a very long bill
+    reflection:
+      question: What did Rohan skip before he built it?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **The numbers.** He didn't measure how many tokens each call really uses, match the model to the job, or multiply out the cost.
+
+        In this module you'll *measure*, *match* and *multiply*.
+
+  # ---------- 2. Three steps ----------
+  - template: flip-cards
+    title: Three steps before you build
+    menu_title: The three steps
+    intro: Select each card to see what it means.
+    cards:
+      - { part: measure, back: "count the tokens going in and out of each call, including instructions, examples and the model's thinking. You pay for tokens, not words." }
+      - { part: match, back: "pick the smallest model that does the job well. Test on your own real examples before you decide." }
+      - { part: multiply, back: "cost per call × calls per day × 30. Then cut it: caching, batches and shorter outputs." }
+    tip: "**Tip:** a token is a chunk of text, often part of a word. Use the token counting API for exact numbers instead of guessing from word counts."
+
+  # ---------- 3 to 5. Rohan rebuilds it ----------
+  - template: step-builder
+    prompt_label: "Rohan's model brief"
+    reply_label: What he finds
+    steps:
+      - part: measure
+        menu_title: Measure
+        title: "Measure: count real tokens"
+        content:
+          - Rohan counts the tokens in 50 real tickets with the token counting API.
+          - code:
+              lang: python
+              text: |
+                count = client.messages.count_tokens(
+                    model="claude-opus-5-5",
+                    system=INSTRUCTIONS,
+                    messages=[{"role": "user", "content": ticket}],
+                )
+                print(count.input_tokens)
+          - tip: "**Tip:** always check `stop_reason`. `end_turn` means the answer finished. `max_tokens` means it was cut off."
+        adds: "Each call: about 3,000 tokens in (2,000 of them the same instructions every time) and about 300 tokens of summary out, plus thinking."
+        reply: |
+          `max_tokens` was set to 256, so long summaries were cut off. `stop_reason` said `max_tokens` every time.
+        note: Thinking is billed as output tokens. Leave room for it when you set `max_tokens`.
+
+      - part: match
+        menu_title: Match
+        title: "Match: test the smallest model first"
+        content:
+          - Rohan runs the same 50 tickets through three models and compares the summaries with ones his support lead wrote.
+          - tip: "**Tip:** Opus 5.5 is a strong default for hard work, and Fable 5.2 is for the hardest problems. Most high-volume jobs need neither."
+        adds: Use Claude Haiku 5.5 for routine tickets. Send complaints and refund requests to Claude Sonnet 5.5.
+        reply: |
+          - **Haiku 5.5:** 46 of 50 summaries good enough, and fastest.
+          - **Sonnet 5.5:** 49 of 50.
+          - **Opus 5.5:** 50 of 50, but slowest and most expensive.
+        note: Your own test set beats any general ranking.
+
+      - part: multiply
+        menu_title: Multiply
+        title: "Multiply: work out the cost, then cut it"
+        content:
+          - Rohan works out the daily cost for 5,000 tickets.
+          - tip: "**Tip:** prices are per million tokens, and input and output are priced separately."
+        adds: Cache the 2,000 tokens of instructions. Send the overnight backlog through the Batches API at half price.
+        reply: |
+          **Everything on Opus 5.5:** about US$90 a day, before thinking.
+
+          **Mixed models with caching:** about US$4 a day. Batching the overnight backlog cuts it further.
+        note: Prices checked 30 November 2026. They change, so check Anthropic's pricing page before you set a budget.
+        success: "Measure, match, multiply: the right model, at a cost you predicted."
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Write your model brief
+    menu_title: Try it
+    intro: Plan a feature of your own, or use our example. Your answers become a model brief you can keep.
+    task: "**Our example:** a feature that tags incoming customer emails by topic."
+    fields:
+      - part: measure
+        label: "The job: what does each call do?"
+        placeholder: Tag one customer email with one of eight topics.
+        rows: 2
+      - part: measure
+        label: "Tokens: roughly how many in and out per call?"
+        placeholder: About 1,500 in (1,000 shared instructions), 20 out.
+        rows: 2
+      - part: match
+        label: "Test set: how will you test models?"
+        placeholder: 100 real emails that our team has already tagged.
+        rows: 2
+      - part: match
+        label: "Model: which will you try first, and why?"
+        placeholder: Claude Haiku 5.5, as it's a simple, high-volume job.
+        rows: 2
+      - part: multiply
+        label: "Volume and cost: how many calls a day, and what monthly cost?"
+        placeholder: 20,000 a day, about US$40 a month.
+        rows: 2
+      - part: multiply
+        label: "Savings: which will you use?"
+        placeholder: Cache the instructions. Keep outputs to one word.
+        rows: 2
+    result_label: Your model brief
+    empty_text: Your model brief will appear here as you type.
+    copy_label: Copy brief
+    copied_text: Copied. Keep it with your design notes.
+    checklist:
+      title: Before you build
+      items:
+        - You counted tokens on real inputs.
+        - You allowed for instructions and thinking.
+        - You tested at least two models on your own examples.
+        - "You check `stop_reason` in your code."
+        - You know the monthly cost.
+        - "You've chosen at least one saving."
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your cheat sheet.
+    questions:
+      - question: "Summaries stop mid-sentence and `stop_reason` is `max_tokens`. What's wrong?"
+        options:
+          a: The model is too small
+          b: "`max_tokens` is too low for the output and thinking"
+          c: The context window is full
+        answer: b
+        feedback: "`max_tokens` caps the output. Raise it, leaving room for thinking."
+
+      - question: Which model would you test first for sorting 100,000 short emails into five categories?
+        options:
+          a: Claude Fable 5.2, to be safe
+          b: Claude Haiku 5.5, tested on real examples
+          c: Whichever model is newest
+        answer: b
+        feedback: Start with the smallest model that might work, and let your test set decide.
+
+      - type: match
+        question: Match each action to its step.
+        choice_word: step
+        choices: [Measure, Match, Multiply]
+        lines:
+          - { text: "Count the tokens in 50 real tickets.", answer: Measure }
+          - { text: "Compare three models on your own test set.", answer: Match }
+          - { text: "Cost per call × calls per day × 30.", answer: Multiply }
+        feedback: Measure, match, multiply.
+
+      - question: Every call sends the same 2,000 tokens of instructions. What saves the most?
+        options:
+          a: Shorter tickets
+          b: Prompt caching
+          c: A bigger model
+        answer: b
+        feedback: Cached input costs a small fraction of the normal input price.
+
+      - question: "The results aren't needed until the next morning. What's the cheapest way to run them?"
+        options:
+          a: Send them all at once during the day
+          b: The Batches API, at about half price
+          c: Use a more powerful model so they finish faster
+        answer: b
+        feedback: Batches trade speed for price. Ideal when nobody is waiting.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your cheat sheet
+    menu_title: Take away
+    intro: You can now choose a model and predict its cost. Download your Model and cost cheat sheet.
+    table:
+      caption: "Model and cost cheat sheet: Measure, Match and Multiply"
+      columns: [Step, Ask yourself, Example]
+      rows:
+        - part: measure
+          cells: ["Have I counted tokens on real inputs, including instructions and thinking?", "\"3,000 in, 300 out, plus thinking.\""]
+        - part: match
+          cells: ["Have I tested the smallest model that might work, on my own examples?", "\"Haiku 5.5 for routine tickets, Sonnet 5.5 for complaints.\""]
+        - part: multiply
+          cells: ["Do I know the monthly cost, and which savings I'm using?", "\"5,000 a day, cached instructions, overnight batches.\""]
+    job_aid:
+      title: Model and cost cheat sheet
+      intro: Use these three steps before you build anything on Claude.
+      all_together_label: "Prices at a glance (US$ per million tokens, in / out, checked 30 November 2026):"
+      all_together: |
+        **Haiku 5.5:** 0.10 / 0.50 (prompts up to 100,000 tokens). **Sonnet 5.5:** 2 / 10. **Opus 5.5:** 4 / 20. **Fable 5.2:** 8 / 40.
+
+        **Batches:** about half price. **Cached input:** a small fraction of the input price.
+      footer: "**Prices change.** Check Anthropic's pricing page before you set a budget."
+    next: "**Next:** D2 Getting started with Claude Code."
