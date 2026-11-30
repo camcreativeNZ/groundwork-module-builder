@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const { esc, inline, blocks } = require('../text');
+const { esc, inline, blocks, codeBlock } = require('../text');
 const { custom, check } = require('../schema');
 
 function partTag(id, ctx) {
@@ -13,8 +13,10 @@ function partLabel(id, ctx) { const p = ctx.parts[id]; return p ? p.label : ''; 
 
 // Content blocks: a list where each item is a paragraph of text, or one of
 //   - tip: ...           - ticks: [...]           - compare: { weak, better }
+//   - code: { text, lang?, label? }   a short code example with a Copy button
 const BLOCK_SCHEMAS = {
   tip: 'md',
+  code: { text: 'text', 'lang?': 'text', 'label?': 'text' },
   ticks: { $list: 'md', min: 1 },
   compare: { weak: 'md', better: 'md', 'weak_label?': 'text', 'better_label?': 'text' }
 };
@@ -36,6 +38,7 @@ function renderBlocks(list) {
   return (list || []).map(function (b) {
     if (typeof b === 'string') return '<p>' + inline(b) + '</p>';
     if (b.tip) return '<p class="tip">' + inline(b.tip) + '</p>';
+    if (b.code) return codeBlock(b.code.text, b.code.lang, b.code.label);
     if (b.ticks) return '<ul class="ticks">\n' + b.ticks.map(function (t) { return '    <li>' + inline(t) + '</li>'; }).join('\n') + '\n  </ul>';
     if (b.compare) {
       const c = b.compare;

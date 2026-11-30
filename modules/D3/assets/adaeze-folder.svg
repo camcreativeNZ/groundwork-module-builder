@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">
+  <rect x="20" y="168" width="280" height="10" rx="4" class="ill-desk"/>
+  <rect x="140" y="24" width="160" height="130" rx="6" class="ill-screen"/>
+  <rect x="140" y="24" width="160" height="12" rx="6" class="ill-p3"/>
+  <path d="M178 70 L204 70 L212 80 L262 80 L262 128 L178 128 Z" class="ill-screen"/>
+  <path d="M220 44 L236 72 L204 72 Z" class="ill-p1"/>
+  <rect x="219" y="52" width="2" height="10" class="ill-ink"/><rect x="219" y="65" width="2" height="3" class="ill-ink"/>
+  <circle cx="74" cy="84" r="22" fill="#5c3a24"/>
+  <path d="M50 84 Q50 56 74 56 Q98 56 98 84 Q94 64 74 64 Q54 64 50 84 Z" class="ill-ink"/>
+  <circle cx="67" cy="86" r="2.5" class="ill-ink"/><circle cx="81" cy="86" r="2.5" class="ill-ink"/>
+  <path d="M67 98 Q74 94 81 98" class="ill-stroke"/>
+  <path d="M38 168 Q44 116 74 112 Q104 116 110 168 Z" class="ill-shirt"/>
+</svg>

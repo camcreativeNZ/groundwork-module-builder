@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">
+  <rect x="236" y="60" width="64" height="110" rx="6" class="ill-screen"/>
+  <rect x="246" y="74" width="44" height="10" rx="3" class="ill-p3"/><rect x="246" y="96" width="44" height="10" rx="3" class="ill-p3"/><rect x="246" y="118" width="44" height="10" rx="3" class="ill-p3"/>
+  <circle cx="282" cy="150" r="5" class="ill-p2"/>
+  <rect x="120" y="40" width="90" height="56" rx="14" class="ill-screen"/>
+  <path d="M138 96 L132 112 L152 96 Z" class="ill-screen"/>
+  <text x="165" y="80" text-anchor="middle" class="ill-q">?</text>
+  <path d="M214 120 L230 120" class="ill-stroke" stroke-dasharray="4 5"/>
+  <circle cx="70" cy="90" r="22" fill="#e0b48f"/>
+  <path d="M48 86 Q50 64 70 64 Q90 64 92 86 Q86 74 70 74 Q54 74 48 86 Z" class="ill-ink"/>
+  <circle cx="63" cy="92" r="2.5" class="ill-ink"/><circle cx="77" cy="92" r="2.5" class="ill-ink"/>
+  <path d="M64 103 Q70 100 76 103" class="ill-stroke"/>
+  <path d="M34 180 Q40 122 70 118 Q100 122 106 180 Z" class="ill-shirt"/>
+</svg>

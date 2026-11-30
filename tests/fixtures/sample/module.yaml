@@ -28,7 +28,27 @@ screens:
       - { part: b, back: the second idea. }
   - template: step-builder
     steps:
-      - { part: a, title: Step one, adds: First line., reply: First reply. }
+      - part: a
+        title: Step one
+        content:
+          - Run `npm test` before you **commit**.
+          - code:
+              lang: json
+              text: |
+                {
+                  "permissions": { "deny": ["Bash(rm -rf:*)"], "defaultMode": "plan", "note": "a deliberately long line to prove the code box scrolls inside itself and never makes the page scroll sideways" }
+                }
+        adds: Add `max_tokens`.
+        reply: |
+          First reply.
+
+          ```python
+          import anthropic
+
+          client = anthropic.Anthropic()
+          ```
+
+          After the code.
       - { part: b, title: Step two, adds: Second line., reply: Second reply., image: { file: assets/chart.svg, alt: A small bar chart } }
   - template: try-it
     title: Try it

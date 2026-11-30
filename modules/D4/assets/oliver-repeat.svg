@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">
+  <rect x="150" y="20" width="140" height="34" rx="12" class="ill-screen"/>
+  <g class="ill-lines"><rect x="164" y="34" width="100" height="6" rx="3"/></g>
+  <rect x="160" y="66" width="140" height="34" rx="12" class="ill-screen"/>
+  <g class="ill-lines"><rect x="174" y="80" width="100" height="6" rx="3"/></g>
+  <rect x="150" y="112" width="140" height="34" rx="12" class="ill-screen"/>
+  <g class="ill-lines"><rect x="164" y="126" width="100" height="6" rx="3"/></g>
+  <rect x="246" y="34" width="22" height="6" rx="3" class="ill-p1"/><rect x="256" y="80" width="22" height="6" rx="3" class="ill-p1"/><rect x="246" y="126" width="22" height="6" rx="3" class="ill-p1"/>
+  <circle cx="84" cy="88" r="22" fill="#e0b48f"/>
+  <path d="M60 86 Q62 62 84 62 Q106 62 108 86 Q100 72 84 72 Q68 72 60 86 Z" class="ill-ink"/>
+  <circle cx="77" cy="90" r="2.5" class="ill-ink"/><circle cx="91" cy="90" r="2.5" class="ill-ink"/>
+  <path d="M78 101 L90 101" class="ill-stroke"/>
+  <path d="M48 180 Q54 120 84 116 Q114 120 120 180 Z" class="ill-shirt"/>
+  <path d="M110 100 L146 80" class="ill-stroke"/>
+</svg>
