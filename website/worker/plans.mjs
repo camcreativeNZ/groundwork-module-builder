@@ -9,7 +9,7 @@ export const PLANS = {
     includes: ['claude', 'foundations', 'essentials', 'safe', 'leading', 'small-business', 'educators'] },
   claude: { name: 'Using Claude at work', price: 39.99, modules: '^[FPAML]\\d', course: 'claude', includes: ['foundations'] },
   essentials: { name: 'AI at Work Essentials', price: 25, modules: '^W\\d', course: 'ai-at-work-essentials' },
-  safe: { name: 'Safe AI Use', price: 12, modules: '^S\\d', course: 'safe-ai-use' },
+  safe: { name: 'Safe AI Use', price: 25, modules: '^S\\d', course: 'safe-ai-use' },
   leading: { name: 'Leading AI at Work', price: 40, modules: '^G\\d', course: 'leading-ai-at-work' },
   'small-business': { name: 'AI for Small Business Owners', price: 30, modules: '^B\\d', course: 'ai-for-small-business' },
   educators: { name: 'AI for Educators', price: 30, modules: '^E\\d', course: 'ai-for-educators' },
