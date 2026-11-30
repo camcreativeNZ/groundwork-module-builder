@@ -1,0 +1,208 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI for Educators (tool-neutral). No product names, logos or screenshots.
+# New story. The school and the article are fictional.
+# Storyboard (approved by Cam, 1 December 2026): https://claude.ai/artifact/GLMFsKsY73EydP5HuFyZFc
+
+id: E5
+title: Accessibility and differentiation with AI
+level: AI for Educators
+version: 1
+minutes: 17
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: level, label: Level }
+  - { id: support, label: Support }
+  - { id: check, label: Check }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Ivy
+    story: |
+      Ivy teaches a class of 11-year-olds. Tomorrow's lesson uses one article about honeybees. In her class:
+
+      - reading levels are ==five years apart==
+      - two learners are ==new to English==
+      - one learner has ==dyslexia==
+
+      Making three versions by hand would take her whole evening.
+    image:
+      file: assets/ivy-versions.svg
+      alt: A teacher holding three versions of the same worksheet, with a laptop on her desk
+    reflection:
+      question: How could AI help Ivy, and what would she need to watch for?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **AI can make different versions and supports in minutes, but Ivy has to check they still say the same thing.** And she can describe her class's needs without naming anyone.
+
+        In this module you'll *level* the text, add *support* and *check* every version.
+
+  # ---------- 2. Three steps ----------
+  - template: flip-cards
+    title: Three steps to materials for every learner
+    menu_title: The three steps
+    intro: Select each card to see what it means.
+    cards:
+      - { part: level, back: "ask AI to rewrite a text at different reading levels. Tell it which key ideas and words must stay." }
+      - { part: support, back: "ask for glossaries, sentence starters, step-by-step instructions or alt text for images." }
+      - { part: check, back: "compare every version with the original. Is it still accurate? Does it keep the meaning? Have a person check any translation." }
+    tip: "**Tip:** describe needs in general terms, such as \"for learners new to English\". Never put a learner's name, diagnosis or support plan into an AI tool."
+
+  # ---------- 3 to 5. Ivy's honeybee lesson ----------
+  - template: step-builder
+    prompt_label: "Ivy's prompt"
+    steps:
+      - part: level
+        menu_title: Level
+        title: "Level: one text, three reading levels"
+        content:
+          - "Ivy pastes in the article, which her school has the right to use, and says what must stay."
+          - tip: "**Tip:** name the key ideas and words every version must keep, so the class can still learn together."
+        adds: "Rewrite this article about honeybees at three reading levels: for confident readers aged 11, for readers about two years behind, and for early readers. Every version must keep these ideas: bees pollinate plants, a hive works as a team, and bee numbers are falling. Keep the words 'pollinate' and 'hive' in all three."
+        reply: |
+          *Early readers: "Bees help plants grow. They carry pollen from flower to flower. This is called pollinate. Bees live together in a hive..."*
+
+          *(and two more versions)*
+        note: Three versions in a minute. Now for some extra help.
+
+      - part: support
+        menu_title: Support
+        title: "Support: add what helps"
+        content:
+          - Ivy asks for supports that help everyone, without naming any learner.
+          - tip: "**Tip:** many supports help the whole class, not just one learner."
+        adds: "For all three versions, add a short glossary and three sentence starters for writing about bees. Use a clear layout with short lines, for learners who find dense text hard to read."
+        reply: |
+          *Glossary: pollinate (to carry pollen between flowers); hive (the home bees build together)...*
+
+          *Sentence starters: "Bees are important because...", "In a hive, each bee...", "We can help bees by..."*
+        note: "Useful for her learners new to English and for the learner with dyslexia, and Ivy hasn't named anyone."
+
+      - part: check
+        menu_title: Check
+        title: "Check: does it still say the same thing?"
+        content:
+          - Ivy reads each version against the original.
+          - tip: "**Tip:** AI sometimes changes the meaning when it simplifies. Check the facts in every version."
+        adds: "Does each version still say that bee numbers are falling? List any facts that changed between versions."
+        reply: |
+          *The early reader version says "there are no more bees", which changes the meaning. Suggested fix: "There are fewer bees than before."*
+        note: "Ivy fixes it, and asks a colleague who speaks one learner's home language to check a translated glossary."
+        success: "Level, support, check: every learner can take part in the same lesson."
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Make a text work for every learner
+    menu_title: Try it
+    intro: Write a prompt for a text or task you use, or use our example. Your answers become a prompt you can copy into your AI tool.
+    task: "**Our example:** a workplace trainer whose first-aid handout is hard for some staff to read."
+    fields:
+      - part: level
+        label: "The text: what text or task do you want to adapt? Only use material you have the right to use."
+        placeholder: Our one-page handout on what to do if someone faints.
+        rows: 2
+      - part: level
+        label: "Reading levels: which levels or versions do you need? Describe the group, not individuals."
+        placeholder: The original, plus a plain-language version for staff who find written English hard.
+        rows: 2
+      - part: level
+        label: "Must stay: what key ideas and words must every version keep?"
+        placeholder: "The four steps, in the same order, and the words 'recovery position'."
+        rows: 2
+      - part: support
+        label: "Extra help: what supports would help?"
+        placeholder: Numbered steps, a short glossary, and alt text for the diagram.
+        rows: 2
+      - part: check
+        label: "Checking: how will you check it?"
+        placeholder: List any facts that changed, so I can check them against our first-aid guidelines.
+        rows: 2
+    result_label: Your prompt
+    empty_text: Your prompt will appear here as you type.
+    copy_label: Copy prompt
+    copied_text: Copied. Paste it into your AI tool.
+    checklist:
+      title: Before you use it
+      items:
+        - Every version keeps the key ideas and words.
+        - "You've checked the facts against the original."
+        - No learner names, diagnoses or support plans went in.
+        - A person has checked any translation.
+        - "It doesn't replace specialist support a learner needs."
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your differentiation prompt card.
+    questions:
+      - question: You ask AI for an easier version of a text. What should you tell it?
+        options:
+          a: "Just \"make it easier\""
+          b: The reading level you need, and the key ideas and words every version must keep
+          c: The names of the learners who will use it
+        answer: b
+        feedback: Say the level and what must stay, so the class can still learn together.
+
+      - question: Which is the safest way to describe your learners to an AI tool?
+        options:
+          a: "A learner's name and diagnosis"
+          b: "\"Two learners new to English, and one who finds dense text hard to read.\""
+          c: "A copy of a learner's support plan"
+        answer: b
+        feedback: Describe needs in general terms. Names, diagnoses and support plans stay out.
+
+      - type: match
+        question: Match each action to its step.
+        choice_word: step
+        choices: [Level, Support, Check]
+        lines:
+          - { text: "Rewrite the article for early readers, keeping 'pollinate'.", answer: Level }
+          - { text: "Add a glossary and three sentence starters.", answer: Support }
+          - { text: "Ask which facts changed between versions.", answer: Check }
+        feedback: Level, support, check.
+
+      - question: "Abdul uses AI to translate a parent letter into a family's home language. What should he do before sending it?"
+        options:
+          a: "Send it, as AI translation is accurate"
+          b: Have someone who speaks the language check it
+          c: Translate it back into English to check it himself
+        answer: b
+        feedback: AI translation can change the meaning. A person who speaks the language should check it.
+
+      - question: Rania is a tertiary tutor. A learner has an accessibility plan from the disability service. How should AI fit in?
+        options:
+          a: AI versions can replace the support in the plan
+          b: AI can help make materials clearer, alongside the support in the plan
+          c: She pastes the plan into AI to get ideas
+        answer: b
+        feedback: AI is an extra, not a replacement for specialist support. The plan stays out of the AI tool.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your differentiation prompt card
+    menu_title: Take away
+    intro: You can now use AI to make materials that work for more of your learners. Download your differentiation prompt card.
+    table:
+      caption: "Differentiation prompt card: Level, Support and Check"
+      columns: [Step, Ask yourself, Example]
+      rows:
+        - part: level
+          cells: ["Have I said the levels, and what every version must keep?", "\"Three reading levels. Keep 'pollinate' and 'hive'.\""]
+        - part: support
+          cells: ["What extra help would make it easier for everyone?", "\"Glossary, sentence starters, short lines.\""]
+        - part: check
+          cells: ["Does every version still say the same thing?", "\"Fixed 'no more bees'. Translation checked by a person.\""]
+    job_aid:
+      title: Differentiation prompt card
+      intro: Use these three steps to adapt any text or task.
+      footer: "**Describe the group, never the learner.** Names, diagnoses and support plans stay out of AI tools."
+    next: "**Next:** E6, Teaching learners to use AI well."

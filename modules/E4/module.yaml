@@ -1,0 +1,207 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI for Educators (tool-neutral). No product names, logos or screenshots. No detector product names.
+# New story. The school is fictional.
+# The Word template (assets/AI-use-guide-for-a-task.docx) is made by source/make-task-guide.py.
+# Storyboard (approved by Cam, 1 December 2026): https://claude.ai/artifact/8vXs5BxT8XQ2UzBAWmvviR
+
+id: E4
+title: Academic integrity and AI-aware assessment
+level: AI for Educators
+version: 1
+minutes: 17
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: talk, label: Talk }
+  - { id: clarify, label: Clarify }
+  - { id: redesign, label: Redesign }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Daniel
+    story: |
+      Daniel teaches secondary history. Maya's essay on the causes of a war is much better than her usual work. He runs it through a free AI detector:
+
+      - the detector says =="87% likely AI-written"==
+      - the class was never told ==what AI use was allowed== on this essay
+      - Daniel has drafted an email to the deputy principal: =="Maya has cheated."==
+    image:
+      file: assets/daniel-detector.svg
+      alt: A teacher looking unsure at a percentage score on his laptop, with an essay beside it
+    reflection:
+      question: What should Daniel do before sending that email?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **Talk to Maya first, and don't treat the detector as proof.** Detectors are often wrong, and they flag learners writing in a second language more often than others. And because nobody said what AI use was allowed, Maya may not have broken any rule.
+
+        In this module you'll *talk* before you accuse, *clarify* the rules and *redesign* the task.
+
+  # ---------- 2. Three steps ----------
+  - template: flip-cards
+    title: Three steps to fair assessment
+    menu_title: The three steps
+    intro: Select each card to see what it means.
+    cards:
+      - { part: talk, back: "if you have a concern, start with a conversation. Ask them to explain their thinking. Then follow your school or provider's process." }
+      - { part: clarify, back: "for each task, tell learners what AI use is allowed: none, for ideas and checking only, or allowed if they say how they used it." }
+      - { part: redesign, back: "build in steps AI can't do for them, such as drafts, notes, a short conversation about their work, or writing done in class." }
+    tip: "**Tip:** AI detectors can't prove anything. They get it wrong both ways, and they flag learners writing in a second language more often. Never use a detector score as your only evidence."
+
+  # ---------- 3 to 5. Daniel starts again ----------
+  - template: step-builder
+    prompt_label: "Daniel's plan so far"
+    reply_label: What students take from it
+    steps:
+      - part: talk
+        menu_title: Talk
+        title: "Talk: a conversation, not an accusation"
+        content:
+          - Daniel deletes the email. First, he asks Maya to talk him through her essay.
+          - tip: "**Tip:** ask open questions about their thinking, such as \"How did you decide on this argument?\""
+        adds: "I'll talk to Maya about her essay first. I'll ask how she chose her argument and where her evidence came from. If I'm still concerned, I'll follow the school's process, and I won't use the detector score as evidence."
+        reply: |
+          "If my teacher has a question about my work, I get to explain it."
+        note: "Maya explains her argument well. She used AI to check her grammar, which nobody had said was a problem."
+
+      - part: clarify
+        menu_title: Clarify
+        title: "Clarify: say what's allowed"
+        content:
+          - For the next essay, Daniel tells the class exactly what AI use is allowed.
+          - tip: "**Tip:** use the same three levels every time, so learners get used to them."
+        adds: "For this essay: you may use AI to find ideas and check your spelling and grammar. You may not use it to write any part of the essay. In a short note at the end, say how you used AI, or that you didn't."
+        reply: |
+          "I know what's OK, and I say what I did."
+        note: Clear for everyone, including Daniel.
+
+      - part: redesign
+        menu_title: Redesign
+        title: "Redesign: build in the thinking"
+        content:
+          - "Daniel adds steps that show each student's own thinking."
+          - tip: "**Tip:** you don't have to redesign everything. Add one or two steps AI can't do for them."
+        adds: "Students hand in their plan and notes with the essay, write the introduction in class, and have a two-minute chat with me about their argument."
+        reply: |
+          "My thinking counts, not just the final essay."
+        note: "The essays are more varied, and Daniel learns more about each student's thinking."
+        success: "Talk, clarify, redesign: fair to every student, and no detector needed."
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Write an AI use guide for a task
+    menu_title: Try it
+    intro: Write an AI use guide for one of your own tasks, or use our example. Each answer becomes a section of your guide.
+    task: "**Our example:** a tertiary tutor setting a reflective journal for trainee early childhood teachers."
+    fields:
+      - part: clarify
+        label: "The task: what's the task?"
+        placeholder: A reflective journal about your first two weeks of placement.
+        rows: 2
+      - part: clarify
+        label: "AI allowed: what AI use is allowed?"
+        placeholder: You may use AI to check spelling and grammar only. Your reflections must be your own words.
+        rows: 2
+      - part: clarify
+        label: "Saying how: how should learners say how they used AI?"
+        placeholder: "Add one sentence at the end saying how you used AI, or that you didn't."
+        rows: 2
+      - part: redesign
+        label: "Showing thinking: what will learners hand in or do to show their own thinking?"
+        placeholder: Your placement notes, and a five-minute conversation with your tutor about one entry.
+        rows: 2
+      - part: talk
+        label: "If there's a concern: what happens?"
+        placeholder: "Your tutor will talk with you first, and then follow the provider's academic integrity process."
+        rows: 2
+    result_label: Your AI use guide
+    empty_text: Your AI use guide will appear here as you type.
+    copy_label: Copy guide
+    copied_text: Copied. Paste it into the Word template, or your task instructions.
+    checklist:
+      title: Before you set the task
+      items:
+        - It says what AI use is allowed.
+        - It says how learners show how they used AI.
+        - "There's at least one step that shows their own thinking."
+        - "It matches your school or provider's rules."
+        - "You'll start any concern with a conversation, not a detector score."
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your checklist and template.
+    questions:
+      - question: "An AI detector says a learner's essay is \"87% AI-written\". What does that tell you?"
+        options:
+          a: The learner definitely cheated
+          b: "Very little on its own. Detectors are often wrong, so talk to the learner"
+          c: The learner wrote 13% of it
+        answer: b
+        feedback: "A detector score isn't proof. Start with a conversation."
+
+      - question: Which instruction makes AI use clearest for learners?
+        options:
+          a: "\"Use AI sensibly.\""
+          b: "\"You may use AI to check grammar only. Say how you used it at the end.\""
+          c: "\"AI is cheating.\""
+        answer: b
+        feedback: "Say exactly what's allowed for this task, and how to show it."
+
+      - type: match
+        question: Match each action to its step.
+        choice_word: step
+        choices: [Talk, Clarify, Redesign]
+        lines:
+          - { text: "Ask the learner to explain how they chose their argument.", answer: Talk }
+          - { text: "Tell the class AI may be used for ideas, but not for writing.", answer: Clarify }
+          - { text: "Have learners write the introduction in class.", answer: Redesign }
+        feedback: Talk, clarify, redesign.
+
+      - question: "Pablo's detector flags essays from learners writing in their second language more than others. What should he do?"
+        options:
+          a: "Check those learners' work more closely"
+          b: Stop relying on the detector, and use conversations and drafts instead
+          c: Switch to a different detector
+        answer: b
+        feedback: "Detectors can treat some learners unfairly. Don't rely on them."
+
+      - question: "Gemma trains apprentices and worries they'll use AI to answer written questions. Which change helps most?"
+        options:
+          a: Ban phones during the course
+          b: "Add a short practical demonstration where they explain what they're doing"
+          c: Make the written questions longer
+        answer: b
+        feedback: Build in steps that show their own thinking and skill.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your checklist and template
+    menu_title: Take away
+    intro: You can now handle AI in assessment fairly. Download the AI-aware assessment checklist and the one-page Word template.
+    table:
+      caption: "AI-aware assessment checklist: Talk, Clarify and Redesign"
+      columns: [Step, Ask yourself, Example]
+      rows:
+        - part: talk
+          cells: ["Have I started with a conversation, not a score?", "\"Maya, talk me through how you chose your argument.\""]
+        - part: clarify
+          cells: ["Have I said what AI use is allowed for this task?", "\"Ideas and grammar only. Say how you used it.\""]
+        - part: redesign
+          cells: ["Is there a step that shows their own thinking?", "\"Plan and notes handed in, introduction written in class.\""]
+    job_aid:
+      title: AI-aware assessment checklist
+      intro: Use these three steps for any task where AI could be used.
+      footer: "**A detector score is never proof.** Follow your school or provider's academic integrity process."
+    downloads:
+      - file: assets/AI-use-guide-for-a-task.docx
+        label: Download the AI use guide for a task (Word)
+    next: "**Next:** E5, Accessibility and differentiation with AI."

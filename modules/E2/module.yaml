@@ -1,0 +1,202 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI for Educators (tool-neutral). No product names, logos or screenshots.
+# New story. The school is fictional. No curriculum from any one country.
+# Storyboard (approved by Cam, 1 December 2026): https://claude.ai/artifact/PDM52a9G3e92KgZP8XBp48
+
+id: E2
+title: Planning lessons and resources with AI
+level: AI for Educators
+version: 1
+minutes: 17
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: outcome, label: Outcome }
+  - { id: context, label: Context }
+  - { id: verify, label: Verify }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Samuel
+    story: |
+      Samuel teaches a mixed class of 9- and 10-year-olds. It's Sunday evening, and he needs a three-week unit on water by Monday. He types "make a unit plan about water". The AI gives him:
+
+      - ==15 lessons==, when he has 9
+      - activities written ==for teenagers==
+      - a "fact" that ==most of the world's fresh water is in rivers==. It isn't.
+    image:
+      file: assets/samuel-planning.svg
+      alt: A teacher planning at his kitchen table in the evening, with a laptop and a pile of books
+    reflection:
+      question: What should Samuel have told the AI?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **What his learners need to learn, who they are, and how much time he has.** Then he needs to check everything before it reaches the class.
+
+        In this module you'll start from the *outcome*, give the *context* and *verify* what comes back.
+
+  # ---------- 2. Three steps ----------
+  - template: flip-cards
+    title: Three steps to plans that fit
+    menu_title: The three steps
+    intro: Select each card to see what it means.
+    cards:
+      - { part: outcome, back: "start with what learners should know or be able to do by the end. Activities come after." }
+      - { part: context, back: "say their age, level, what they already know, how much time you have and what resources you've got. No names or personal details." }
+      - { part: verify, back: "check every fact, the reading level and the timing. Would it work for *your* learners?" }
+    tip: "**Tip:** only paste in material you have the right to use, such as your own notes or resources your school owns. Don't paste in whole published textbooks."
+
+  # ---------- 3 to 5. Samuel tries again ----------
+  - template: step-builder
+    prompt_label: "Samuel's prompt"
+    steps:
+      - part: outcome
+        menu_title: Outcome
+        title: "Outcome: what should they learn?"
+        content:
+          - Samuel starts with what his class needs to understand by the end.
+          - tip: "**Tip:** two or three clear outcomes are enough for a short unit."
+        adds: "I'm planning a unit on water. By the end, learners should be able to: explain the water cycle in their own words; say where most of Earth's fresh water is; and suggest two ways to save water at school."
+        reply: |
+          *Here's a unit built around those three outcomes: Week 1, the water cycle; Week 2, where fresh water is found; Week 3, saving water at school...*
+        note: "Better shape. But it still doesn't know who the learners are."
+
+      - part: context
+        menu_title: Context
+        title: "Context: who are your learners?"
+        content:
+          - Samuel adds the age, time and resources, without naming anyone.
+          - tip: "**Tip:** describe the class, not individual learners."
+        adds: "The class is 28 learners aged 9 and 10, with a wide range of reading levels. We have nine 45-minute lessons over three weeks, a school garden and a set of tablets. Suggest one hands-on activity per week."
+        reply: |
+          *Nine lessons, three a week. Week 1: build a water cycle in a sealed bag on the window. Week 2: a "bucket model" showing how little of Earth's water is fresh and easy to reach. Week 3: a water audit of the school garden taps...*
+        note: The right length and the right age. Now to check it.
+
+      - part: verify
+        menu_title: Verify
+        title: "Verify: check before it reaches the class"
+        content:
+          - Samuel checks the facts and asks for a short quiz.
+          - tip: "**Tip:** check facts against a source you trust, such as your curriculum materials or a science organisation's website."
+        adds: "Write a five-question quiz for the end of Week 2. Use simple words for 9-year-olds. Tell me the source for each answer so I can check it."
+        reply: |
+          *1. Where is most of Earth's fresh water? a) rivers b) ice and glaciers c) clouds (Answer: b)...*
+        note: Samuel checks each answer against his science resources. Two questions need simpler wording, and he fixes them himself.
+        success: "Outcome, context, verify: a unit that fits his class, planned in an hour."
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Plan a lesson or resource
+    menu_title: Try it
+    intro: Write a planning prompt for your own teaching, or use our example. Your answers become a prompt you can copy into your AI tool.
+    task: "**Our example:** a tertiary tutor teaching first-year nursing students about hand hygiene."
+    fields:
+      - part: outcome
+        label: "Learning outcomes: what should learners know or be able to do by the end?"
+        placeholder: Explain the five moments for hand hygiene and show the correct handwashing steps.
+        rows: 2
+      - part: context
+        label: "Learners: who are your learners? Describe the group, not individuals."
+        placeholder: 40 first-year nursing students, mostly new to clinical settings.
+        rows: 2
+      - part: context
+        label: "Time and resources: how much time, and what resources have you got?"
+        placeholder: One two-hour session, a practice room with sinks, and a projector.
+        rows: 2
+      - part: outcome
+        label: "What you want: what do you want AI to produce?"
+        placeholder: A session plan with timings, one hands-on activity and five check questions.
+        rows: 2
+      - part: verify
+        label: "Checking: how will you check it? Ask AI to help."
+        placeholder: Give the source for every fact so I can check it against our clinical guidelines.
+        rows: 2
+    result_label: Your prompt
+    empty_text: Your prompt will appear here as you type.
+    copy_label: Copy prompt
+    copied_text: Copied. Paste it into your AI tool.
+    checklist:
+      title: Before you use it
+      items:
+        - "It's built around your learning outcomes."
+        - "It fits your learners' age and level."
+        - It fits the time you have.
+        - "You've checked every fact against a source you trust."
+        - "You haven't pasted in anything you don't have the right to use."
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your lesson planning prompt card.
+    questions:
+      - question: What should a planning prompt start with?
+        options:
+          a: A list of fun activities
+          b: What learners should know or be able to do by the end
+          c: The number of slides you want
+        answer: b
+        feedback: Start with the outcome. Activities come after.
+
+      - question: "An AI-made worksheet says most of Earth's fresh water is in rivers. What do you do?"
+        options:
+          a: "Use it, because the AI is usually right"
+          b: Check it against a source you trust, and fix it
+          c: Ask the AI to say it more confidently
+        answer: b
+        feedback: Check every fact before it reaches a learner.
+
+      - type: match
+        question: Match each action to its step.
+        choice_word: step
+        choices: [Outcome, Context, Verify]
+        lines:
+          - { text: "By the end, learners can explain the water cycle.", answer: Outcome }
+          - { text: "28 learners aged 9 and 10, nine 45-minute lessons.", answer: Context }
+          - { text: "Check each quiz answer against your science resources.", answer: Verify }
+        feedback: Outcome, context, verify.
+
+      - question: Andre wants AI to turn a chapter of a published textbook into a worksheet. What should he do?
+        options:
+          a: Paste in the whole chapter
+          b: Use his own notes or material his school has the right to use
+          c: "Paste it in and remove the publisher's name"
+        answer: b
+        feedback: Only paste in material you have the right to use.
+
+      - question: Jacob describes his class to the AI. Which is the best way?
+        options:
+          a: He names the learners who have support needs, and what the needs are
+          b: "\"Twenty-five learners aged 12, with a wide range of reading levels.\""
+          c: He pastes in the class list with reading scores
+        answer: b
+        feedback: Describe the group, not individual learners.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your lesson planning prompt card
+    menu_title: Take away
+    intro: You can now get AI to help plan lessons and resources that fit your learners. Download your lesson planning prompt card.
+    table:
+      caption: "Lesson planning prompt card: Outcome, Context and Verify"
+      columns: [Step, Ask yourself, Example]
+      rows:
+        - part: outcome
+          cells: ["What should learners know or be able to do by the end?", "\"Explain the water cycle in their own words.\""]
+        - part: context
+          cells: ["Have I described the group, the time and the resources?", "\"28 learners aged 9 and 10, nine 45-minute lessons.\""]
+        - part: verify
+          cells: ["Have I checked the facts, level and timing?", "\"Every quiz answer checked against our science resources.\""]
+    job_aid:
+      title: Lesson planning prompt card
+      intro: Use these three steps whenever you plan with AI.
+      footer: "**Paste in only what you have the right to use,** and describe the group, never individual learners."
+    next: "**Next:** E3, Feedback and marking: what AI should and shouldn't do."
