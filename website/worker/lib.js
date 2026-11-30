@@ -15,7 +15,8 @@ export function planAllows(plans, moduleId) {
 // suite already includes when the full suite is in the list. Returns { plans, discount } where discount is
 // the percentage off (the multi-course discount) or 0.
 export function cart(keys) {
-  let list = (Array.isArray(keys) ? keys : []).map(String).filter(function (k, i, a) { return PLANS[k] && a.indexOf(k) === i; });
+  // Only the courses shown at checkout (PLAN_ORDER): a school licence is bought on its own.
+  let list = (Array.isArray(keys) ? keys : []).map(String).filter(function (k, i, a) { return PLAN_ORDER.includes(k) && a.indexOf(k) === i; });
   // Drop a course that another course in the list already includes (the bundle includes most courses;
   // Using Claude at work includes Foundations).
   list = list.filter(function (k) { return !list.some(function (o) { return o !== k && (PLANS[o].includes || []).includes(k); }); });

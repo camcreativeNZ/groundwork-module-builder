@@ -12,7 +12,7 @@
 //   GET  /api/team/scorm            the SCORM downloads list (teams with a SCORM licence only)
 //   GET  /api/team/scorm/file?f=    one SCORM package (each download is logged)
 
-import { json, planAllows, checkInvites, memberProgress, toCsv, EMAIL_RE } from './lib.js';
+import { json, planAllows, checkInvites, memberProgress, toCsv, EMAIL_RE, PLANS } from './lib.js';
 
 // Database ids (uuids). Kept to letters, numbers and dashes so they are safe inside a database query.
 const ID_RE = /^[A-Za-z0-9-]{1,64}$/;
@@ -257,6 +257,7 @@ async function addSeats(ctx, body) {
   const add = Math.floor(Number(body.add));
   if (!ctx.open || !ctx.licence.stripe_subscription) return json({ error: 'Your subscription isn\'t active, so seats can\'t be added right now.' }, 409);
   if (!(add >= 1)) return json({ error: 'Choose how many seats to add.' }, 400);
+  if ((ctx.licence.plans || []).some(function (k) { return PLANS[k] && PLANS[k].school; })) return json({ error: 'A school licence covers up to ' + PLANS['educators-school'].staff + ' staff. For more, please contact us.' }, 400);
   if (ctx.seats + add > 499) return json({ error: 'Teams of 500 or more are priced by quote. Please contact us.' }, 400);
   const subId = ctx.licence.stripe_subscription;
   const sub = await t.stripe(env, 'GET', 'subscriptions/' + encodeURIComponent(subId));

@@ -152,8 +152,10 @@ function standIns() {
             if (!ids.includes(form['items[' + i + '][id]'])) return send(400, { error: { message: 'No such item' } });
             if (form['items[' + i + '][quantity]'] !== form['items[0][quantity]']) return send(400, { error: { message: 'stand-in expects the same quantity on every item' } });
           }
-          if (form['items[' + ids.length + '][id]'] !== undefined || form['items[' + (ids.length - 1) + '][id]'] === undefined) return send(400, { error: { message: 'stand-in expects every item' } });
-          sb.quantity = Number(form['items[0][quantity]']);
+          if (form['items[0][id]'] !== undefined) {
+            if (form['items[' + ids.length + '][id]'] !== undefined || form['items[' + (ids.length - 1) + '][id]'] === undefined) return send(400, { error: { message: 'stand-in expects every item' } });
+            sb.quantity = Number(form['items[0][quantity]']);
+          }
         }
         return send(200, { id: sid, status: 'active', items: { data: subItems(sb) } });
       }
@@ -181,6 +183,7 @@ function standIns() {
       }
       if (p === '/stripe/coupons' && req.method === 'POST') {
         const form = Object.fromEntries(new URLSearchParams(body));
+        form.valid = true;
         state.coupons.push(form);
         return send(200, form);
       }

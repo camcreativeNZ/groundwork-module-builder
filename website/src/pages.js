@@ -4,7 +4,9 @@
 const { esc, md } = require('./layout');
 const { pathwayStats, hours } = require('./home');
 const { COURSES, TOOLKIT, courseGrid, priceCards } = require('./catalogue');
-const { PLANS, PLAN_ORDER, ONE_OFF, MULTI_DISCOUNT } = require('../worker/plans.mjs');
+const { PLANS, PLAN_ORDER, ONE_OFF, MULTI_DISCOUNT, FOUNDING, foundingOpen } = require('../worker/plans.mjs');
+const schoolPlan = PLANS['educators-school'];
+function longDate(d) { return new Date(d + 'T00:00:00Z').toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); }
 
 function usd(n) { return 'US$' + Number(n).toLocaleString('en-NZ'); }
 
@@ -65,7 +67,7 @@ function coursePage(c, mods) {
     <p class="prose" style="margin-top:1.5rem">${PLANS.full.includes.includes(c.plan)
       ? 'Buy it on its own, or get it in the <a href="../pricing.html#full-suite">Workplace bundle</a> with every other course except Building with Claude.'
       : 'Sold separately. It isn\'t part of the Workplace bundle, but you get ' + MULTI_DISCOUNT.percent + '% off when you buy it with another course.'}</p>
-    <div class="actions"><a class="btn btn-primary" href="../pricing.html?add=${c.plan}#checkout">Buy this course: ${usd(PLANS[c.plan].price)} per learner, per year</a>${PLANS.full.includes.includes(c.plan) ? '<a class="btn btn-secondary" href="../pricing.html#full-suite">See the Workplace bundle</a>' : ''}</div>
+    <div class="actions"><a class="btn btn-primary" href="../pricing.html?add=${c.plan}#checkout">Buy this course: ${usd(PLANS[c.plan].price)} per learner, per year</a>${c.plan === 'educators' ? '<a class="btn btn-secondary" href="../pricing.html#school">School licence: ' + usd(schoolPlan.price) + ' a year, up to ' + schoolPlan.staff + ' staff</a>' : PLANS.full.includes.includes(c.plan) ? '<a class="btn btn-secondary" href="../pricing.html#full-suite">See the Workplace bundle</a>' : ''}</div>
   </div>
   <div>
     <h2 class="h3">Modules in this course</h2>
@@ -145,7 +147,7 @@ function landing(key) {
   <div class="note-card">
     <h2 class="h3">${esc(c.name)} <span class="tag-live">Available now</span></h2>
     <p>${esc(c.summary)}</p>
-    <p>${usd(PLANS[c.plan].price)} per learner, per year, or included in the Workplace bundle.</p>
+    <p>${usd(PLANS[c.plan].price)} per learner, per year, or included in the Workplace bundle.${c.plan === 'educators' ? ' Whole schools can buy a <a href="pricing.html#school">school licence</a>: ' + usd(schoolPlan.price) + ' a year for up to ' + schoolPlan.staff + ' staff.' : ''}</p>
     <div class="actions"><a class="btn btn-primary" href="courses/${c.slug}.html">See the course</a></div>
   </div>
 </div></section>
@@ -293,6 +295,8 @@ function pricing(modules, all) {
   const faq = [
     ['Can I buy more than one course?', 'Yes. Tick every course you want, choose the number of learners, and pay once. If you buy two or more courses, you get ' + MULTI_DISCOUNT.percent + '% off all of them, every year you renew. The Workplace bundle counts as one course.'],
     ['Do I need a learning management system (LMS)?', 'No. Your people take the courses in their web browser, and you invite learners, manage seats and download progress reports from your team admin page. If your organisation already has an LMS, you can buy a SCORM licence and load the modules into it instead.'],
+    ['Why pay when there are free AI courses?', 'Free courses, including those from AI companies, are a good start for individuals. Groundwork is built for organisations: you set up your whole team in minutes, see who has finished, download progress reports and give everyone a certificate. Our modules practise real workplace situations, and most of our courses work with any AI tool, so one programme covers your whole team.'],
+    ['Is there a price for whole schools?', 'Yes. A school licence for AI for Educators costs ' + usd(schoolPlan.price) + ' a year and covers up to ' + schoolPlan.staff + ' staff. For larger schools or groups of schools, please contact us.'],
     ['Can I buy for just myself?', 'Yes. Buy one seat and you\'re both the buyer and the learner.'],
     ['Can I add more learners later?', 'Yes. Buy extra seats from your team admin page at any time. They renew on the same date as your other seats.'],
     ['What happens when someone leaves?', 'Remove them from your team and the seat is free for someone else.'],
@@ -316,9 +320,9 @@ function pricing(modules, all) {
         <span class="plan-note" data-note hidden>Already included in a course you've ticked.</span>
       </label></li>`;
   }).join('');
-  const row = function (name, who, mods, price, full, key) {
+  const row = function (name, who, mods, price, full, key, href) {
     return '<tr><th scope="row">' + esc(name) + (who ? '<span class="compare-who">' + esc(who) + '</span>' : '') + '</th><td data-label="Modules">' + mods + '</td><td data-label="Price">' + price + '</td><td data-label="In the bundle">' + full
-      + '</td><td class="compare-add"><a href="pricing.html?add=' + key + '#checkout">Add<span class="visually-hidden"> ' + esc(name) + '</span></a></td></tr>';
+      + '</td><td class="compare-add"><a href="' + (href || 'pricing.html?add=' + key + '#checkout') + '">' + (href ? 'See' : 'Add') + '<span class="visually-hidden"> ' + esc(name) + '</span></a></td></tr>';
   };
   const claude = COURSES.find(function (c) { return c.slug === 'claude'; });
   const rows = row(PLANS.full.name, 'Every course for everyday work with AI: all the courses marked Yes below.', total, usd(PLANS.full.price), '', 'full')
@@ -326,11 +330,13 @@ function pricing(modules, all) {
     + row(PLANS.foundations.name, 'The first Claude pathway, for everyone starting out. Part of Using Claude at work.', count('Foundations') || 8, usd(PLANS.foundations.price), 'Yes', 'foundations')
     + COURSES.filter(function (c) { return c.live && c.plan; }).map(function (c) {
       const inF = PLANS.full.includes.includes(c.plan);
-      return row(c.name, c.who, count(c.level), usd(PLANS[c.plan].price), inF ? 'Yes' : 'No, sold separately', c.plan);
+      return row(c.name, c.who, count(c.level), usd(PLANS[c.plan].price), inF ? 'Yes' : 'No, sold separately', c.plan)
+        + (c.plan === 'educators' ? row(schoolPlan.name, 'A whole school, up to ' + schoolPlan.staff + ' staff.', count(c.level), usd(schoolPlan.price) + ' per school', 'No', '', '#school') : '');
     }).join('');
   return pageHead('Pricing', 'Simple pricing, per learner, per year',
     'Prices are in US dollars. Buy 1 seat or 499 with no minimum order. Seats renew each year. Buy two or more courses together and get ' + MULTI_DISCOUNT.percent + '% off. Everything runs in your web browser, so you don\'t need a learning management system (LMS).') + `
 <section class="band" style="padding-top:1rem"><div class="wrap">
+  ${foundingOpen() ? '<p class="notice founding" id="founding">Founding-customer offer: ' + FOUNDING.percent + '% off your first year, for our first ' + FOUNDING.customers + ' customers. Ends ' + longDate(FOUNDING.until) + '.</p>' : ''}
   ${priceCards('', modules.length, 'h2')}
 
   <div class="course-compare" id="courses">
@@ -344,7 +350,7 @@ function pricing(modules, all) {
     </div>
   </div>
 
-  <form class="checkout" id="checkout" aria-labelledby="checkout-h" data-discount="${MULTI_DISCOUNT.percent}" data-min="${MULTI_DISCOUNT.minCourses}" novalidate>
+  <form class="checkout" id="checkout" aria-labelledby="checkout-h" data-discount="${MULTI_DISCOUNT.percent}" data-min="${MULTI_DISCOUNT.minCourses}" data-founding="${foundingOpen() ? FOUNDING.percent : 0}" data-kit="${ONE_OFF.toolkit.freeWithBundleSeats}" novalidate>
     <h2 id="checkout-h" class="h3">Buy seats</h2>
     <fieldset class="plan-picks">
       <legend>Choose your courses <span class="opt">(prices per learner, per year)</span></legend>
@@ -355,10 +361,12 @@ function pricing(modules, all) {
         <input id="seats" name="seats" type="number" min="1" max="499" value="10" inputmode="numeric">
       </label>
       <div class="total" aria-live="polite">
-        <p id="discount-line" hidden>Multi-course discount (${MULTI_DISCOUNT.percent}%): <strong id="discount">US$0</strong></p>
-        <p>Total per year: <strong id="total">${usd(PLANS.full.price * 10)}</strong></p>
+        <p id="discount-line" hidden><span id="discount-label">Multi-course discount (${MULTI_DISCOUNT.percent}%)</span>: <strong id="discount">US$0</strong></p>
+        <p><span id="total-label">Total per year</span>: <strong id="total">${usd(PLANS.full.price * 10)}</strong></p>
       </div>
     </div>
+    <p class="small-note" id="renew-note" hidden>From your second year, the ${MULTI_DISCOUNT.percent}% multi-course discount applies instead.</p>
+    <p class="notice" id="kit-bonus" hidden>With ${ONE_OFF.toolkit.freeWithBundleSeats} or more Workplace bundle seats, the ${esc(TOOLKIT.name)} (${usd(ONE_OFF.toolkit.price)}) is included free. You'll find it on your My learning page.</p>
     <p class="small-note">Everyone on your team gets every course you buy, so choose the number of people who need them.</p>
     <p class="form-error" id="checkout-error" role="alert" hidden></p>
     <button class="btn btn-primary" type="submit">Continue to payment</button>
@@ -370,7 +378,13 @@ function pricing(modules, all) {
   <div class="toolkit-note" id="toolkit">
     <h2 class="h3" id="kit-h">${esc(TOOLKIT.name)}: ${usd(ONE_OFF.toolkit.price)} one-off</h2>
     <p>${esc(TOOLKIT.summary)} Includes a year of updates. Not part of the multi-course discount.</p>
-    <a href="courses/${TOOLKIT.slug}.html">See what's in the toolkit</a>
+    <a href="courses/${TOOLKIT.slug}.html">See what's in the toolkit</a>. Included free with ${ONE_OFF.toolkit.freeWithBundleSeats} or more Workplace bundle seats.
+  </div>
+  <div class="toolkit-note" id="school" style="margin-top:1rem">
+    <h2 class="h3">${esc(schoolPlan.name)}: ${usd(schoolPlan.price)} a year</h2>
+    <p>Every module of AI for Educators for up to ${schoolPlan.staff} staff at one school, with the same team page, progress reports and certificates. For larger schools or groups of schools, <a href="contact.html">contact us</a>.</p>
+    <p class="form-error" id="school-error" role="alert" hidden></p>
+    <button class="btn btn-primary" type="button" id="school-buy">Buy a school licence</button>
   </div>
 </div></section>
 <section class="band alt"><div class="wrap narrow">

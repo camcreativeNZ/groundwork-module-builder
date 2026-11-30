@@ -90,10 +90,12 @@ test('cart: tidies the courses and gives 10% off two or more', async () => {
   assert.deepEqual(cart(['foundations', 'claude']), { plans: ['claude'], discount: 0 });   // Using Claude at work includes Foundations
   assert.deepEqual(cart(['claude', 'full']), { plans: ['full'], discount: 0 });
   assert.deepEqual(cart(['claude', 'safe']), { plans: ['claude', 'safe'], discount: 10 });
-  assert.equal(cartTotal(['claude'], 10).total, 399.9);
+  assert.equal(cartTotal(['claude'], 10).total, 390);
   assert.equal(planAllows('claude', 'L6'), true);
   assert.equal(planAllows('claude', 'W1'), false);
   assert.deepEqual(cart('full'), { plans: [], discount: 0 });
-  assert.deepEqual(cartTotal(['full', 'building'], 3), { before: 537, discount: 10, total: 483.3 });
+  assert.deepEqual(cartTotal(['full', 'building'], 3), { before: 684, discount: 10, total: 615.6 });
+  assert.deepEqual(cart(['educators-school', 'safe']), { plans: ['safe'], discount: 0 });   // a school licence is bought on its own
+  assert.equal(planAllows(['educators-school'], 'E6'), true);
   assert.deepEqual(cartTotal(['safe'], 7), { before: 175, discount: 0, total: 175 });
 });

@@ -6,7 +6,7 @@
 // organisation "compliant" with any law.
 
 const { esc } = require('./layout');
-const { PLANS, MULTI_DISCOUNT } = require('../worker/plans.mjs');
+const { PLANS, MULTI_DISCOUNT, ONE_OFF } = require('../worker/plans.mjs');
 
 const COURSES = [
   {
@@ -114,7 +114,7 @@ function priceCards(pre, claudeCount, h) {
           <${h}>Workplace bundle</${h}>
           <p class="amount">${money(PLANS.full.price)}<small>per learner, per year</small></p>
           <p class="price-lede">Every course for everyday work with AI, for everyone in your organisation.</p>
-          <ul><li>Using Claude at work (${claudeCount} modules)</li>${inFull}<li>Learn in the browser, with team management, progress reports and certificates</li></ul>
+          <ul><li>Using Claude at work (${claudeCount} modules)</li>${inFull}<li>Learn in the browser, with team management, progress reports and certificates</li><li>${ONE_OFF.toolkit.freeWithBundleSeats} or more seats: the AI Rollout Toolkit is included free</li></ul>
           <p class="small-note">Not included: Building with Claude, our technical course for developers. Add it and save ${MULTI_DISCOUNT.percent}% on both.</p>
           <a class="btn btn-primary" href="${pre}pricing.html?add=full#checkout">Choose the Workplace bundle</a>
         </div>

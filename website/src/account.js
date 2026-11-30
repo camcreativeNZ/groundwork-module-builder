@@ -450,4 +450,27 @@
     kitBuy.addEventListener('click', startKit);
     if (new URLSearchParams(location.search).get('buy')) kitBuy.focus();
   }
+
+  // Pricing page: a school licence for AI for Educators, bought on its own.
+  var schoolBuy = $('school-buy');
+  if (schoolBuy) {
+    schoolBuy.addEventListener('click', function () {
+      var err = $('school-error');
+      err.hidden = true;
+      sb.auth.getSession().then(function (r) {
+        var s = r.data && r.data.session;
+        if (!s) { location.href = 'signup.html?next=' + encodeURIComponent('pricing.html?school=1'); return; }
+        schoolBuy.disabled = true;
+        return fetch('/api/school/checkout', { method: 'POST', headers: { Authorization: 'Bearer ' + s.access_token } })
+          .then(function (res) { return res.json(); })
+          .then(function (out) { if (out.url) { location.href = out.url; return; } throw new Error(out.error || 'no url'); })
+          .catch(function (x) {
+            schoolBuy.disabled = false;
+            err.textContent = x && x.message && x.message !== 'no url' && !/fetch|JSON/i.test(x.message) ? x.message : 'We couldn\'t start the payment. Please try again in a minute.';
+            err.hidden = false;
+          });
+      });
+    });
+    if (new URLSearchParams(location.search).get('school')) { $('school').scrollIntoView(); schoolBuy.focus(); }
+  }
 })();

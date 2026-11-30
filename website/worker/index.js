@@ -7,7 +7,7 @@
 // Secrets (npx wrangler secret put ...): SUPABASE_SECRET_KEY, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY
 
 import { planAllows, verifyStripeSignature, readCookie, json, cart, PLANS, MULTI_DISCOUNT } from './lib.js';
-import { ONE_OFF } from './plans.mjs';
+import { ONE_OFF, FOUNDING, foundingOpen } from './plans.mjs';
 import { team } from './team.js';
 import { owner } from './owner.js';
 
@@ -21,6 +21,7 @@ export default {
       if (url.pathname === '/api/owner' || url.pathname.startsWith('/api/owner/')) return await owner(request, env, url, TOOLS);
       if (url.pathname === '/api/checkout' && request.method === 'POST') return await checkout(request, env);
       if (url.pathname === '/api/toolkit/checkout' && request.method === 'POST') return await toolkitCheckout(request, env);
+      if (url.pathname === '/api/school/checkout' && request.method === 'POST') return await schoolCheckout(request, env);
       if (url.pathname === '/api/toolkit' && request.method === 'GET') return await toolkitFile(request, env, url);
       if (url.pathname === '/api/purchases' && request.method === 'GET') return await purchases(request, env);
       if (url.pathname === '/api/stripe-webhook' && request.method === 'POST') return await stripeWebhook(request, env);
@@ -138,12 +139,48 @@ async function checkout(request, env) {
     form['line_items[' + i + '][price]'] = await priceFor(env, c.plans[i]);
     form['line_items[' + i + '][quantity]'] = String(seats);
   }
-  if (c.discount) form['discounts[0][coupon]'] = await multiCoupon(env);
+  // Stripe takes one coupon at checkout. The founding offer, while it's open, wins for the first year; the
+  // multi-course discount is then added to the subscription once it exists (see the webhook).
+  const founding = await foundingCoupon(env);
+  if (founding) {
+    form['discounts[0][coupon]'] = founding;
+    if (c.discount) form['metadata[multi]'] = '1';
+  } else if (c.discount) form['discounts[0][coupon]'] = await multiCoupon(env);
   try {
     const s = await stripe(env, 'POST', 'checkout/sessions', form);
     return json({ url: s.url });
   } catch (e) {
     console.error('Checkout: ' + e.message);
+    return json({ error: 'We couldn\'t start the payment. Please try again.' }, 502);
+  }
+}
+
+// A school licence for AI for Educators: one yearly price for up to 100 staff, bought on its own.
+async function schoolCheckout(request, env) {
+  const token = (request.headers.get('Authorization') || '').replace(/^Bearer /, '');
+  const user = await getUser(env, token);
+  if (!user) return json({ error: 'Please log in or create an account first.' }, 401);
+  const plan = PLANS['educators-school'];
+  const form = {
+    mode: 'subscription',
+    'line_items[0][price]': await priceFor(env, 'educators-school'),
+    'line_items[0][quantity]': '1',
+    customer_email: user.email,
+    client_reference_id: user.id,
+    'metadata[plans]': 'educators-school',
+    'metadata[seats]': String(plan.staff),
+    'subscription_data[metadata][plans]': 'educators-school',
+    'subscription_data[metadata][seats_each]': String(plan.staff),
+    success_url: env.SITE_URL + '/my-learning.html?paid=1',
+    cancel_url: env.SITE_URL + '/pricing.html?cancelled=1#school'
+  };
+  const founding = await foundingCoupon(env);
+  if (founding) form['discounts[0][coupon]'] = founding;
+  try {
+    const s = await stripe(env, 'POST', 'checkout/sessions', form);
+    return json({ url: s.url });
+  } catch (e) {
+    console.error('School checkout: ' + e.message);
     return json({ error: 'We couldn\'t start the payment. Please try again.' }, 502);
   }
 }
@@ -208,7 +245,7 @@ async function priceFor(env, key) {
   const found = await stripe(env, 'GET', 'prices?active=true&lookup_keys[]=' + encodeURIComponent(lookup));
   let id = found.data && found.data[0] && found.data[0].id;
   if (!id) {
-    const form = { currency: 'usd', unit_amount: String(cents), lookup_key: lookup, 'product_data[name]': 'Groundwork: ' + item.name + (once ? '' : ' (per learner, per year)') };
+    const form = { currency: 'usd', unit_amount: String(cents), lookup_key: lookup, 'product_data[name]': 'Groundwork: ' + item.name + (once ? '' : item.school ? ' (per school, per year)' : ' (per learner, per year)') };
     if (!once) form['recurring[interval]'] = 'year';
     id = (await stripe(env, 'POST', 'prices', form)).id;
   }
@@ -223,6 +260,20 @@ async function multiCoupon(env) {
   if (r.ok) return id;
   await stripe(env, 'POST', 'coupons', { id, percent_off: String(MULTI_DISCOUNT.percent), duration: 'forever', name: 'Multi-course discount (' + MULTI_DISCOUNT.percent + '%)' });
   return id;
+}
+
+// The founding-customer offer as a Stripe coupon: off the first year only, limited to the first customers
+// and to the offer's end date. Returns null when the offer is closed or used up.
+async function foundingCoupon(env) {
+  if (!foundingOpen()) return null;
+  const id = 'gw-founding-' + FOUNDING.percent;
+  const r = await fetch(stripeApi(env) + 'coupons/' + id, { headers: { Authorization: 'Bearer ' + env.STRIPE_SECRET_KEY } });
+  if (r.ok) { const c = await r.json(); return c.valid === false ? null : id; }
+  try {
+    await stripe(env, 'POST', 'coupons', { id, percent_off: String(FOUNDING.percent), duration: 'once', max_redemptions: String(FOUNDING.customers),
+      redeem_by: String(Math.floor(Date.parse(FOUNDING.until + 'T00:00:00Z') / 1000)), name: 'Founding-customer offer (' + FOUNDING.percent + '% off the first year)' });
+    return id;
+  } catch (e) { console.error('Founding coupon: ' + e.message); return null; }
 }
 
 // ---------- Stripe tells us about payments ----------
@@ -249,7 +300,8 @@ async function stripeWebhook(request, env) {
     if (existing.length) return json({ received: true });            // Stripe can send an event twice
     const sub = await stripeGet(env, 'subscriptions/' + o.subscription);
     // Older checkouts sent one plan; newer ones a comma-separated list.
-    const plans = cart(String(o.metadata.plans || o.metadata.plan || '').split(',')).plans;
+    const asked = String(o.metadata.plans || o.metadata.plan || '').split(',');
+    const plans = asked.includes('educators-school') ? ['educators-school'] : cart(asked).plans;
     const plan = plans[0];
     const seats = Number(o.metadata.seats);
     const email = (o.customer_details && o.customer_details.email) || o.customer_email;
@@ -261,6 +313,18 @@ async function stripeWebhook(request, env) {
     });
     // The buyer is the admin, and takes a seat (they can change this on the Team page).
     await db(env, 'members', 'POST', { team_id: team.id, email: email.toLowerCase(), user_id: o.client_reference_id, role: 'admin', learner: true });
+    // Bought with the founding offer and two or more courses: the multi-course discount starts at renewal.
+    if (o.metadata.multi === '1') {
+      try { await stripe(env, 'POST', 'subscriptions/' + encodeURIComponent(o.subscription), { 'discounts[0][coupon]': await multiCoupon(env) }); }
+      catch (e) { console.error('Multi-course discount after founding offer: ' + e.message); }
+    }
+    // A big enough Workplace bundle comes with the Rollout Toolkit.
+    if (plans.includes('full') && seats >= ONE_OFF.toolkit.freeWithBundleSeats) {
+      await db(env, 'purchases', 'POST', {
+        user_id: o.client_reference_id, email: email.toLowerCase(), item: 'toolkit', stripe_session: o.id,
+        updates_until: new Date(Date.now() + ONE_OFF.toolkit.updatesDays * 86400000).toISOString()
+      }, 'return=minimal');
+    }
   }
 
   if (event.type === 'customer.subscription.updated' || event.type === 'customer.subscription.deleted') {
@@ -268,7 +332,8 @@ async function stripeWebhook(request, env) {
       : o.status === 'past_due' || o.status === 'unpaid' ? 'past_due' : 'active';
     const qty = o.items && o.items.data && o.items.data[0] ? o.items.data[0].quantity : undefined;
     const patch = { status, renews_at: new Date(periodEnd(o) * 1000).toISOString() };
-    if (qty) patch.seats = qty;
+    // A school licence is one item for many staff; seats_each says how many people one unit covers.
+    if (qty) patch.seats = qty * Number((o.metadata && o.metadata.seats_each) || 1);
     await db(env, 'licences?stripe_subscription=eq.' + encodeURIComponent(o.id), 'PATCH', patch, 'return=minimal');
   }
   return json({ received: true });

@@ -43,9 +43,17 @@
       if (b.checked) { sum += Number(b.getAttribute('data-price')); count++; }
     });
     var n = Math.max(0, Math.floor(Number(seats.value) || 0));
-    var pct = count >= Number(buyForm.getAttribute('data-min')) ? Number(buyForm.getAttribute('data-discount')) : 0;
+    var multi = count >= Number(buyForm.getAttribute('data-min')) ? Number(buyForm.getAttribute('data-discount')) : 0;
+    // The founding offer, while open, replaces the multi-course discount in the first year.
+    var founding = count ? Number(buyForm.getAttribute('data-founding')) || 0 : 0;
+    var pct = founding || multi;
     var before = sum * n;
     var off = Math.round(before * pct) / 100;
+    document.getElementById('discount-label').textContent = founding ? 'Founding-customer offer (' + founding + '% off the first year)' : 'Multi-course discount (' + multi + '%)';
+    document.getElementById('total-label').textContent = founding ? 'Total for the first year' : 'Total per year';
+    document.getElementById('renew-note').hidden = !(founding && multi);
+    var full = buyForm.querySelector('input[name=plan][value=full]');
+    document.getElementById('kit-bonus').hidden = !(full && full.checked && n >= Number(buyForm.getAttribute('data-kit')));
     document.getElementById('discount-line').hidden = !pct;
     document.getElementById('discount').textContent = '−' + money(off);
     total.textContent = money(before - off);
