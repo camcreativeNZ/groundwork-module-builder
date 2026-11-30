@@ -104,3 +104,27 @@ test('a job aid can give its "all together" box its own label, with one paragrap
   assert.doesNotMatch(html, /All together:/);
   assert.strictEqual((html.match(/<div class="together">[\s\S]*?<\/div>/)[0].match(/<p>/g) || []).length, 3);
 });
+
+test('code shows as code: inline, in content and in replies, with a Copy button that works by keyboard', async function () {
+  const report = await build({ module: path.join(ROOT, 'tests', 'fixtures', 'sample', 'module.yaml'), out: path.join(ROOT, 'tests', 'output', 'sample-code') });
+  assert.ok(report.ok, JSON.stringify(report.problems, null, 2));
+  const html = fs.readFileSync(path.join(report.webDir, 'index.html'), 'utf8');
+  assert.match(html, /Run <code>npm test<\/code> before you <strong>commit<\/strong>/);
+  assert.match(html, /Add <code>max_tokens<\/code>/);
+  assert.match(html, /<figcaption class="label">JSON<\/figcaption>/);
+  assert.match(html, /<figcaption class="label">Python<\/figcaption><pre tabindex="0"><code>import anthropic&#10;&#10;client = anthropic.Anthropic\(\)<\/code><\/pre>/);
+  assert.match(html, /<p>After the code\.<\/p>/);
+  assert.match(html, /aria-label="Copy Python code"/);
+
+  const { chromium } = require('playwright');
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.goto('file://' + path.join(report.webDir, 'index.html'));
+    const box = page.locator('.code-block').filter({ hasText: 'import anthropic' });
+    await box.locator('.code-copy').evaluate(function (b) { b.closest('.screen').hidden = false; b.closest('.screen').style.display = 'block'; });
+    await box.locator('.code-copy').focus();
+    await page.keyboard.press('Enter');
+    await assert.doesNotReject(box.locator('.code-copy-status').filter({ hasText: /Copied\.|Copy didn't work/ }).waitFor({ timeout: 3000 }));
+  } finally { await browser.close(); }
+});

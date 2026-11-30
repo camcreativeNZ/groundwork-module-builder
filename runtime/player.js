@@ -119,6 +119,28 @@
     });
   });
 
+  /* ---------- Code boxes ---------- */
+  function copyText(t, done, failed) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'absolute'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { failed(); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(done, fallback);
+    else fallback();
+  }
+  document.querySelectorAll('.code-block').forEach(function (box) {
+    var btn = box.querySelector('.code-copy');
+    var status = box.querySelector('.code-copy-status');
+    btn.addEventListener('click', function () {
+      copyText(box.querySelector('pre').textContent,
+        function () { status.textContent = btn.getAttribute('data-copied') || 'Copied.'; },
+        function () { status.textContent = 'Copy didn\'t work. Select the code and copy it yourself.'; });
+    });
+  });
+
   /* ---------- Matching questions ---------- */
   var allMatchButtons = [];
   var matchSets = Array.prototype.slice.call(document.querySelectorAll('.q.match')).map(function (fs) {
