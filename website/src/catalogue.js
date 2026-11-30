@@ -106,7 +106,7 @@ function priceCards(pre, claudeCount, h) {
           <${h}>Mix and match</${h}>
           <p class="amount"><span class="from">from</span> ${money(from)}<small>per learner, per year, per course</small></p>
           <p class="price-lede">Choose the courses each team needs.</p>
-          <ul><li>Buy any course on its own</li><li>Buy two or more and save ${MULTI_DISCOUNT.percent}% every year</li><li>Includes Building with Claude, for technical teams</li></ul>
+          <ul><li>Learn in the browser: no LMS needed</li><li>Buy any course on its own</li><li>Buy two or more and save ${MULTI_DISCOUNT.percent}% every year</li><li>Includes Building with Claude, for technical teams</li></ul>
           <a class="btn btn-secondary" href="${pre}pricing.html#courses">Compare the courses</a>
         </div>
         <div class="price featured" id="full-suite">
@@ -114,13 +114,14 @@ function priceCards(pre, claudeCount, h) {
           <${h}>Workplace bundle</${h}>
           <p class="amount">${money(PLANS.full.price)}<small>per learner, per year</small></p>
           <p class="price-lede">Every course for everyday work with AI, for everyone in your organisation.</p>
-          <ul><li>Using Claude at work (${claudeCount} modules)</li>${inFull}<li>Progress reports and certificates</li></ul>
+          <ul><li>Using Claude at work (${claudeCount} modules)</li>${inFull}<li>Learn in the browser, with team management, progress reports and certificates</li></ul>
           <p class="small-note">Not included: Building with Claude, our technical course for developers. Add it and save ${MULTI_DISCOUNT.percent}% on both.</p>
           <a class="btn btn-primary" href="${pre}pricing.html?add=full#checkout">Choose the Workplace bundle</a>
         </div>
-        <div class="price">
+        <div class="price" id="scorm">
           <${h}>Your own LMS</${h}>
           <p class="amount">$20,000<small>per year, up to 1,000 staff</small></p>
+          <p class="price-lede">Only if you already have a learning management system.</p>
           <ul><li>Every module in the Workplace bundle, as SCORM 2004 files</li><li>Updates included</li><li>Larger organisations by quote</li></ul>
           <a class="btn btn-secondary" href="${pre}contact.html">Ask about SCORM</a>
         </div>

@@ -292,6 +292,7 @@ function pricing(modules, all) {
   const total = (all || modules).length - count('Building with Claude');
   const faq = [
     ['Can I buy more than one course?', 'Yes. Tick every course you want, choose the number of learners, and pay once. If you buy two or more courses, you get ' + MULTI_DISCOUNT.percent + '% off all of them, every year you renew. The Workplace bundle counts as one course.'],
+    ['Do I need a learning management system (LMS)?', 'No. Your people take the courses in their web browser, and you invite learners, manage seats and download progress reports from your team admin page. If your organisation already has an LMS, you can buy a SCORM licence and load the modules into it instead.'],
     ['Can I buy for just myself?', 'Yes. Buy one seat and you\'re both the buyer and the learner.'],
     ['Can I add more learners later?', 'Yes. Buy extra seats from your team admin page at any time. They renew on the same date as your other seats.'],
     ['What happens when someone leaves?', 'Remove them from your team and the seat is free for someone else.'],
@@ -328,7 +329,7 @@ function pricing(modules, all) {
       return row(c.name, c.who, count(c.level), usd(PLANS[c.plan].price), inF ? 'Yes' : 'No, sold separately', c.plan);
     }).join('');
   return pageHead('Pricing', 'Simple pricing, per learner, per year',
-    'Prices are in US dollars. Buy 1 seat or 499 with no minimum order. Seats renew each year. Buy two or more courses together and get ' + MULTI_DISCOUNT.percent + '% off.') + `
+    'Prices are in US dollars. Buy 1 seat or 499 with no minimum order. Seats renew each year. Buy two or more courses together and get ' + MULTI_DISCOUNT.percent + '% off. Everything runs in your web browser, so you don\'t need a learning management system (LMS).') + `
 <section class="band" style="padding-top:1rem"><div class="wrap">
   ${priceCards('', modules.length, 'h2')}
 

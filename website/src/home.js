@@ -51,13 +51,14 @@ function home(modules) {
       <div>
         <p class="eyebrow">AI training for the whole workplace</p>
         <h1 style="margin-top:.9rem">Help everyone at work use AI well.</h1>
-        <p class="lede">Short, scenario-based courses teach your people to use AI with confidence. Start today with ${total} modules on Claude, from first prompt to leading the change, or with our courses that work with any AI tool. Each module takes about ${avg} minutes.</p>
+        <p class="lede">Short, scenario-based courses teach your people to use AI with confidence. Start today with ${total} modules on Claude, from first prompt to leading the change, or with our courses that work with any AI tool. Each module takes about ${avg} minutes, and runs in any web browser.</p>
         <div class="actions">
           <a class="btn btn-primary" href="try-f3.html">Try a module free</a>
           <a class="btn btn-secondary" href="pricing.html">See pricing</a>
         </div>
         <ul class="facts">
           <li>No sign-up for the free module</li>
+          <li>No LMS needed</li>
           <li>Buy 1 seat or 1,000</li>
           <li>Accessible (WCAG 2.2 AA)</li>
         </ul>
@@ -128,15 +129,16 @@ ${ladder}
     <div class="wrap teams">
       <div>
         <div class="section-head" style="margin-bottom:1.75rem">
-          <p class="eyebrow">For teams</p>
-          <h2 id="teams-h">Set up your team in minutes</h2>
-          <p>No minimum order and no sales call. You stay in charge of who has access.</p>
+          <p class="eyebrow">No LMS needed</p>
+          <h2 id="teams-h">Train your team straight from our website</h2>
+          <p>You don't need a learning management system (LMS). Your people take the courses in their web browser, and you manage your team here. It's ideal for small businesses, and it works just as well for large teams.</p>
         </div>
         <ol class="flow">
           <li><b>1</b><span><strong>Buy seats</strong>Mix and match the courses you need, or choose the Workplace bundle, then say how many learners. Pay by card.</span></li>
           <li><b>2</b><span><strong>Invite your people</strong>Add learners by email. Remove a leaver and the seat is free for someone new.</span></li>
           <li><b>3</b><span><strong>See progress</strong>Check who has started and finished, and download a report.</span></li>
         </ol>
+        <p class="small-note">Already have an LMS? You can <a href="pricing.html#scorm">load the modules into it</a> instead.</p>
       </div>
       <div class="admin" role="img" aria-label="An example team admin page: 15 of 20 seats used, with three learners and their progress">
         <div class="admin-top"><h3>Team admin</h3><span class="seats">15 of 20 seats used</span></div>
