@@ -1,0 +1,213 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI for Educators (tool-neutral). No product names, logos or screenshots.
+# New story. The school is fictional. Last module of the course, so it ends with the certificate.
+# Storyboard (approved by Cam, 1 December 2026): https://claude.ai/artifact/6j98cJebipKWXfNNhV5xZ9
+
+id: E6
+title: Teaching learners to use AI well
+level: AI for Educators
+version: 1
+minutes: 18
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: show, label: Show }
+  - { id: question, label: Question }
+  - { id: credit, label: Credit }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Helena
+    story: |
+      Helena teaches secondary science. Her school has approved one AI tool for students aged 13 and over. This term:
+
+      - homework answers are ==long, confident and sound the same==
+      - one student writes that =="the heart has five chambers"==, straight from an AI answer
+      - when Helena asks how they got their answers, students say =="I just asked it"==
+
+      Nobody has taught them how to use it.
+    image:
+      file: assets/helena-class.svg
+      alt: A teacher pointing to an AI answer on a big screen while her class looks on
+    reflection:
+      question: "What do Helena's students need to learn?"
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **How to use AI as a starting point, not an answer.** Learners need to see good use, learn to check what AI says, and be honest about how they used it.
+
+        In this module you'll *show*, *question* and *credit*.
+
+  # ---------- 2. Three steps ----------
+  - template: flip-cards
+    title: Three steps to teaching AI well
+    menu_title: The three steps
+    intro: Select each card to see what it means.
+    cards:
+      - { part: show, back: "use AI in front of the class. Think aloud: what you ask, what you notice, and what you check." }
+      - { part: question, back: "teach learners to ask: Is it true? How do I know? What's missing? Then check against a trusted source." }
+      - { part: credit, back: "teach learners to say how they used AI, in a sentence, every time." }
+    tip: "**Tip:** check your school or provider's rules and the tool's age limits before learners use any AI tool. Many tools aren't meant for children under 13."
+
+  # ---------- 3 to 5. Helena's AI lesson ----------
+  - template: step-builder
+    prompt_label: "Helena's lesson so far"
+    reply_label: What students take from it
+    steps:
+      - part: show
+        menu_title: Show
+        title: "Show: use it in front of the class"
+        content:
+          - "Helena plans one lesson, then uses the same habits all term. First, she asks the school's AI tool a question on the big screen and thinks aloud."
+          - tip: "**Tip:** let learners see you find a mistake. It shows checking is normal, not a sign you've done something wrong."
+        adds: "I'll ask the AI 'How does the heart pump blood?' on the big screen. I'll read the answer aloud, say what I notice, and point out one thing I'm not sure is right."
+        reply: |
+          "Even the teacher checks what AI says."
+        note: "The AI's answer is mostly right, but leaves out the valves. The class spots it."
+
+      - part: question
+        menu_title: Question
+        title: "Question: check and challenge"
+        content:
+          - Helena gives the class three questions to ask of any AI answer.
+          - tip: "**Tip:** keep the questions short enough to put on the wall."
+        adds: "Before you use an AI answer, ask: Is it true? How do I know? What's missing? Check one fact in your textbook or another trusted source."
+        reply: |
+          "AI is a starting point. I check it before I use it."
+        note: In pairs, students find the mistake in an AI answer Helena prepared earlier.
+
+      - part: credit
+        menu_title: Credit
+        title: "Credit: say how you used it"
+        content:
+          - Helena asks for one honest sentence with every piece of homework.
+          - tip: "**Tip:** make saying how they used AI normal and safe, so learners don't hide it."
+        adds: "At the end of your homework, write one sentence: how you used AI, or that you didn't. For example: 'I used AI to explain how valves work, then checked it in my textbook.'"
+        reply: |
+          "Saying how I used AI is normal, and I won't get in trouble for being honest."
+        note: "The next week's homework is shorter, more varied and more accurate. The \"five chambers\" fact doesn't come back."
+        success: "Show, question, credit: learners who use AI as a starting point, not an answer."
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Plan your AI lesson
+    menu_title: Try it
+    intro: Plan a short lesson for your own learners, or use our example. Your answers become a lesson plan you can keep.
+    task: "**Our example:** a tutor teaching adult learners on a business administration course."
+    fields:
+      - part: show
+        label: "Demonstration: what will you ask AI in front of your learners?"
+        placeholder: Write a short email declining a meeting politely.
+        rows: 2
+      - part: show
+        label: "Thinking aloud: what will you point out as you go?"
+        placeholder: The tone is too formal, and it made up a reason for declining.
+        rows: 2
+      - part: question
+        label: "Checking questions: what will learners ask of every AI answer?"
+        placeholder: Is it true? Does it sound like me? What's missing?
+        rows: 2
+      - part: question
+        label: "Practice: how will learners practise checking?"
+        placeholder: In pairs, fix an AI email that has two mistakes in it.
+        rows: 2
+      - part: credit
+        label: "Saying how: how will learners say how they used AI?"
+        placeholder: One sentence at the end of each assignment.
+        rows: 2
+    result_label: Your lesson plan
+    empty_text: Your lesson plan will appear here as you type.
+    copy_label: Copy plan
+    copied_text: Copied. Keep it with your lesson notes.
+    checklist:
+      title: Before you teach it
+      items:
+        - The tool is approved for your learners and suits their age.
+        - "You've tried the demonstration yourself first."
+        - Learners have simple questions to check AI answers.
+        - They practise finding a mistake.
+        - They know how to say how they used AI.
+        - "Saying how they used it won't get them in trouble."
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your lesson card.
+    questions:
+      - question: "What's the best way to start teaching learners about AI?"
+        options:
+          a: Give them a list of rules to read
+          b: Use AI in front of them and think aloud, including checking its answer
+          c: Let them work it out on their own
+        answer: b
+        feedback: Learners copy what they see. Show them good use.
+
+      - question: "A student hands in an AI answer that says the heart has five chambers. What's the most useful response?"
+        options:
+          a: Ban AI for homework
+          b: Teach the class to check AI answers against a trusted source
+          c: "Ignore it, as it's only one mistake"
+        answer: b
+        feedback: Turn the mistake into a lesson on checking.
+
+      - type: match
+        question: Match each action to its step.
+        choice_word: step
+        choices: [Show, Question, Credit]
+        lines:
+          - { text: "Ask AI a question on the big screen and think aloud.", answer: Show }
+          - { text: "Is it true? How do I know? What's missing?", answer: Question }
+          - { text: "Write one sentence on how you used AI.", answer: Credit }
+        feedback: Show, question, credit.
+
+      - question: Nils teaches 10-year-olds and wants them to try an AI tool in class. What should he check first?
+        options:
+          a: Which tool is most popular
+          b: "His school's rules and the tool's age limits"
+          c: Whether the students have used it at home
+        answer: b
+        feedback: "Many AI tools aren't meant for children under 13. Check before learners use any tool."
+
+      - question: "Bridget's learners hide their AI use because they think they'll get in trouble. What helps most?"
+        options:
+          a: Stricter punishments
+          b: "Make saying how they used AI normal, and be clear about what's allowed"
+          c: Stop asking about AI
+        answer: b
+        feedback: When honesty is safe, learners tell you, and you can help them use AI well.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your lesson card
+    menu_title: Take away
+    intro: You can now teach learners to use AI well. Download your Teaching AI well lesson card.
+    table:
+      caption: "Teaching AI well lesson card: Show, Question and Credit"
+      columns: [Step, Ask yourself, Example]
+      rows:
+        - part: show
+          cells: ["Have I used AI in front of learners and thought aloud?", "\"Asked how the heart pumps blood, and spotted what was missing.\""]
+        - part: question
+          cells: ["Do learners have simple questions to check AI answers?", "\"Is it true? How do I know? What's missing?\""]
+        - part: credit
+          cells: ["Do learners know how to say how they used AI?", "\"One sentence at the end of every piece of homework.\""]
+    job_aid:
+      title: Teaching AI well lesson card
+      intro: Use these three steps to teach learners of any age to use AI well.
+      footer: "**Check first:** your school or provider's rules, and the tool's age limits, before learners use any AI tool."
+    next: "**Next:** your certificate for AI for Educators."
+
+  # ---------- 9. Certificate ----------
+  - template: certificate
+    title: Your certificate
+    intro: "You've completed AI for Educators. Check your name, then download your certificate or print it."
+    course: AI for Educators
+    note: "If you're using a learning system, it keeps its own record of your completion."

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">
+  <rect x="10" y="190" width="300" height="10" rx="3" class="ill-desk"/>
+  <rect x="190" y="40" width="40" height="54" rx="3" class="ill-p1"/>
+  <rect x="236" y="40" width="40" height="54" rx="3" class="ill-p2"/>
+  <rect x="282" y="40" width="30" height="54" rx="3" class="ill-p3"/>
+  <g class="ill-lines"><rect x="196" y="50" width="28" height="3" rx="1.5"/><rect x="196" y="58" width="28" height="3" rx="1.5"/><rect x="196" y="66" width="28" height="3" rx="1.5"/><rect x="196" y="74" width="28" height="3" rx="1.5"/><rect x="242" y="50" width="28" height="4" rx="2"/><rect x="242" y="62" width="22" height="4" rx="2"/><rect x="242" y="74" width="28" height="4" rx="2"/><rect x="288" y="52" width="18" height="6" rx="3"/><rect x="288" y="70" width="14" height="6" rx="3"/></g>
+  <rect x="200" y="140" width="80" height="46" rx="5" class="ill-screen"/>
+  <rect x="190" y="184" width="100" height="6" rx="3" class="ill-desk"/>
+  <circle cx="110" cy="80" r="24" fill="#5c3a24"/>
+  <path d="M84 86 Q78 46 110 46 Q142 46 136 86 Q136 62 110 60 Q84 62 84 86 Z" class="ill-ink"/>
+  <circle cx="102" cy="82" r="2.5" class="ill-ink"/><circle cx="118" cy="82" r="2.5" class="ill-ink"/>
+  <path d="M102 95 Q110 99 118 95" class="ill-stroke"/>
+  <path d="M70 190 Q76 114 110 110 Q144 114 150 190 Z" class="ill-shirt"/>
+  <path d="M140 130 Q160 110 186 92" class="ill-stroke"/>
+</svg>
