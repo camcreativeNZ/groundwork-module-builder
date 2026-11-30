@@ -1,0 +1,206 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI for Small Business Owners (tool-neutral). No product names, logos or screenshots.
+# New story. The building company is fictional.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/M3agFKUzdTLNh39ry9f9Th
+
+id: B3
+title: Customer emails, quotes and complaints
+level: AI for Small Business Owners
+version: 1
+minutes: 17
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: calm, label: Calm }
+  - { id: clear, label: Clear }
+  - { id: check, label: Check }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Lachlan
+    story: |
+      Lachlan runs a small building company with three builders. At 10 pm he opens an email from Clara, whose new deck is two weeks late: "This is ridiculous. Nobody has told me anything."
+
+      - the delay was ==a late timber delivery==, not his team's fault
+      - he still has ==three quotes to send by tomorrow==
+      - his first draft reply starts: =="As I've already explained..."==
+    image:
+      file: assets/lachlan-email.svg
+      alt: A builder reading an angry customer email on his phone late at night
+    reflection:
+      question: What would you do before sending a reply?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **Take the heat out of it first.** AI is good at turning a tired, annoyed draft into a calm, clear reply, but only if you give it the facts and check what it promises.
+
+        In this module you'll write replies that are *calm*, *clear* and *checked*.
+
+  # ---------- 2. Three steps ----------
+  - template: flip-cards
+    title: Three steps to a better reply
+    menu_title: The three steps
+    intro: Select each card to see what it means.
+    cards:
+      - { part: calm, back: "say sorry for how it's affected them, and state the facts without blame or excuses." }
+      - { part: clear, back: "say exactly what happens next, and when." }
+      - { part: check, back: "check every price, date and promise before you send. AI sometimes adds things you never said." }
+    tip: "**Tip:** keep customer details out of the AI tool. Use placeholders such as [Customer] and [address], and add the real details yourself. If someone is very upset, pick up the phone."
+
+  # ---------- 3 to 5. Lachlan's reply to Clara ----------
+  - template: step-builder
+    prompt_label: "Lachlan's prompt"
+    steps:
+      - part: calm
+        menu_title: Calm
+        title: "Calm: the facts, without blame"
+        content:
+          - "Lachlan describes the situation, using a placeholder instead of Clara's name."
+          - tip: "**Tip:** tell the AI how you feel, and how you want to come across."
+        adds: "Help me reply to an unhappy customer, [Customer]. Her deck is two weeks late because our timber delivery was delayed, and we didn't keep her updated. I'm frustrated too, but I want to stay calm and professional. Don't blame her or the supplier."
+        reply: |
+          *Hi [Customer], I'm sorry your deck is late, and sorry we didn't keep you updated. That's on us. Our timber delivery was delayed, and we should have told you sooner.*
+        note: Calm and honest. But what happens now?
+
+      - part: clear
+        menu_title: Clear
+        title: "Clear: what happens next"
+        content:
+          - Lachlan adds the plan and how he'll keep Clara updated.
+          - tip: "**Tip:** a date and a next step calm people down more than any apology."
+        adds: "Say the timber arrives Tuesday, we start Wednesday, and we'll finish by the end of next week. I'll text her each evening with an update."
+        reply: |
+          *...The timber arrives on Tuesday, and we'll start on Wednesday. We expect to finish by the end of next week, and I'll text you each evening to let you know how it's going. ==To make up for the delay, we'll take 10% off your final invoice.==*
+        note: Clear. But Lachlan never offered a discount.
+
+      - part: check
+        menu_title: Check
+        title: "Check: every price, date and promise"
+        content:
+          - Lachlan reads every line. The dates are right, but the AI added a discount.
+          - tip: "**Tip:** AI often adds a \"goodwill gesture\". Only offer what you've decided to offer."
+        adds: "Remove the discount. I haven't offered one."
+        reply: |
+          *Hi [Customer], I'm sorry your deck is late, and sorry we didn't keep you updated. That's on us. Our timber delivery was delayed, and we should have told you sooner.*
+
+          *The timber arrives on Tuesday, and we'll start on Wednesday. We expect to finish by the end of next week, and I'll text you each evening to let you know how it's going.*
+
+          *Thanks for your patience, and sorry again. Lachlan*
+        note: Lachlan puts in Clara's name, sends it, and moves on to his quotes.
+        success: "Calm, clear and checked, and it only promises what Lachlan can deliver."
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Write a reply to a customer
+    menu_title: Try it
+    intro: Write a prompt for a customer email in your own business, or use our example. Your answers become a prompt you can copy into your AI tool.
+    task: "**Our example business:** a painting and decorating company. A customer asked for a quote two weeks ago and is chasing it."
+    fields:
+      - part: calm
+        label: "The situation: what's happened, and how is the customer feeling?"
+        placeholder: "[Customer] asked for a quote two weeks ago and hasn't heard back. They're annoyed, and they're right."
+        rows: 3
+      - part: calm
+        label: "Tone: how do you want to come across?"
+        placeholder: Apologetic, friendly and professional. No excuses.
+        rows: 2
+      - part: clear
+        label: "Next steps: what happens next, and when?"
+        placeholder: "We'll measure the hallway on Wednesday, and the quote will be with them by Thursday at 5 pm."
+        rows: 2
+      - part: check
+        label: "Don't add: what should AI not add?"
+        placeholder: "No prices, discounts or start dates. I'll add those myself."
+        rows: 2
+      - part: clear
+        label: "Length: how long?"
+        placeholder: Under 100 words.
+        rows: 1
+    result_label: Your prompt
+    empty_text: Your prompt will appear here as you type.
+    copy_label: Copy prompt
+    copied_text: Copied. Paste it into your AI tool.
+    checklist:
+      title: Before you send
+      items:
+        - "You've swapped the placeholders for the real details."
+        - Every price, date and promise is right.
+        - "There's no discount or promise you didn't mean."
+        - "You'd be happy to read it aloud to the customer."
+        - "If they're very upset, you've thought about calling instead."
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your customer reply checklist.
+    questions:
+      - question: Which opening is calmest?
+        options:
+          a: "\"As I've already explained...\""
+          b: "\"I'm sorry for the delay, and sorry we didn't keep you updated.\""
+          c: "\"This wasn't our fault.\""
+        answer: b
+        feedback: Say sorry for how it's affected them, then give the facts.
+
+      - question: "AI's draft reply offers a discount you never mentioned. What do you do?"
+        options:
+          a: "Send it, as the customer will be pleased"
+          b: Take it out before you send
+          c: Make the discount bigger
+        answer: b
+        feedback: "Only promise what you've decided to offer."
+
+      - type: match
+        question: Match each line to its step.
+        choice_word: step
+        choices: [Calm, Clear, Check]
+        lines:
+          - { text: "I'm sorry we didn't keep you updated.", answer: Calm }
+          - { text: "We'll start on Wednesday and finish by the end of next week.", answer: Clear }
+          - { text: "Read every price and date before you send.", answer: Check }
+        feedback: Calm, clear and checked.
+
+      - question: Ahmed runs an electrical business and wants AI's help with a complaint. What should he put into the AI tool?
+        options:
+          a: "The customer's full name, address and phone number"
+          b: The situation in general terms, with placeholders for personal details
+          c: "The customer's whole account history"
+        answer: b
+        feedback: "The AI doesn't need to know who the customer is to help you write well."
+
+      - question: When is a phone call better than an AI-polished email?
+        options:
+          a: "Never, as email is always better"
+          b: When the customer is very upset, or the problem is serious
+          c: Only when the email is long
+        answer: b
+        feedback: Some problems need a real conversation. Use AI to plan what to say.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your customer reply checklist
+    menu_title: Take away
+    intro: You can now use AI to write calm, clear customer emails, and check them before you send. Download your customer reply checklist.
+    table:
+      caption: "Customer reply checklist: Calm, Clear and Check"
+      columns: [Step, Ask yourself, Example]
+      rows:
+        - part: calm
+          cells: ["Have I said sorry and given the facts, without blame?", "\"Sorry we didn't keep you updated. The timber was late.\""]
+        - part: clear
+          cells: ["Does it say what happens next, and when?", "\"We start Wednesday and finish by the end of next week.\""]
+        - part: check
+          cells: ["Are every price, date and promise right?", "\"No discount I didn't offer. Real name added.\""]
+    job_aid:
+      title: Customer reply checklist
+      intro: Use these three steps for complaints, quotes and tricky emails.
+      footer: "**Keep it private:** use [Customer] and other placeholders in the AI tool, and add the real details yourself."
+    next: "**Next:** B4, Admin: invoices, rosters, notes and planning."

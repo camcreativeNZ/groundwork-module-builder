@@ -1,0 +1,207 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==, `code`
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: Building with Claude (technical, Claude-specific).
+# Claude Code facts (plan mode, Shift+Tab, /init) checked against the docs on 1 December 2026. Recheck every 3 months.
+# Storyboard (approved by Cam, 1 December 2026): https://claude.ai/artifact/4QHL8atrgVp9NjsVMgYWAX
+
+id: D2
+title: Getting started with Claude Code
+level: Building with Claude
+version: 1
+minutes: 25
+language: en-NZ
+pass_mark: 4
+
+parts:
+  - { id: explore, label: Explore }
+  - { id: plan, label: Plan }
+  - { id: small, label: Do small }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Elodie
+    story: |
+      Elodie is a front-end developer, new to Claude Code. In a large codebase she types: =="fix the login bug"==. Claude:
+
+      - reads ==dozens of files== she didn't expect
+      - ==changes 14 files==, including shared styles
+      - fixes the bug, but ==two other pages now look wrong==
+
+      She can't tell which changes matter.
+    image:
+      file: assets/elodie-files.svg
+      alt: A developer staring at a long list of changed files
+    reflection:
+      question: What would you do differently?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **Give Claude less to guess.** Ask it to explore first, agree a plan, then make one small change at a time.
+
+        In this module you'll *explore*, *plan* and *do small*.
+
+  # ---------- 2. Three steps ----------
+  - template: flip-cards
+    title: Three steps for every task
+    menu_title: The three steps
+    intro: Select each card to see what it means.
+    cards:
+      - { part: explore, back: "ask Claude to find and explain the relevant code before it changes anything. Say where to look if you know." }
+      - { part: plan, back: "use plan mode so Claude proposes steps without editing. Read the plan and correct it before you approve it." }
+      - { part: small, back: "one task at a time, with a clear \"done when\". Check the result, then commit." }
+    tip: "**Tip:** new to a project? Run `/init` and Claude writes a starter `CLAUDE.md` describing it. You'll improve it in D4."
+
+  # ---------- 3 to 5. Elodie tries again ----------
+  - template: step-builder
+    prompt_label: "Elodie's prompts so far"
+    reply_label: "Claude's reply"
+    steps:
+      - part: explore
+        menu_title: Explore
+        title: "Explore: find it and explain it"
+        content:
+          - Elodie undoes the changes with Git and starts again.
+          - tip: "**Tip:** \"Don't change anything yet\" keeps the first step read-only."
+        adds: "Find where the login form is submitted and explain how errors are handled. Don't change anything yet. Start in `src/auth/`."
+        reply: |
+          The form submits in `src/auth/LoginForm.tsx`. Server errors are caught, but a 401 response is treated as a network error, so users see "Check your connection" instead of "Wrong email or password".
+        note: One file, one cause, found in under a minute.
+
+      - part: plan
+        menu_title: Plan
+        title: "Plan: agree the approach"
+        content:
+          - "Elodie presses `Shift+Tab` until plan mode is on."
+          - tip: "**Tip:** in plan mode, Claude can read and propose, but edits stay blocked until you approve the plan."
+        adds: "Plan a fix for the 401 handling only. List the files you'd change and how you'll test it."
+        reply: |
+          1. In `LoginForm.tsx`, check the status code before the network-error branch.
+          2. Add a test for a 401 response in `LoginForm.test.tsx`.
+          3. Tidy the form styles.
+        note: "Elodie removes step 3. It isn't part of this task."
+
+      - part: small
+        menu_title: Do small
+        title: "Do small: change, test, review, commit"
+        content:
+          - Elodie approves the plan, minus step 3.
+          - tip: "**Tip:** a test that passes is a better \"done when\" than \"looks right\"."
+        adds: "Go ahead with steps 1 and 2 only. Run the login tests when you're done."
+        reply: |
+          Changed 2 files and added one test. `npm test -- LoginForm`: 12 passed.
+        note: Elodie reads the changes, then commits them with a clear message.
+        success: "Explore, plan, do small: two files changed, one bug fixed, nothing else broken."
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Write your first task
+    menu_title: Try it
+    intro: Write a task for your own project, or use our example. Your answers become a prompt you can paste into Claude Code.
+    task: "**Our example:** invoice totals are off by a cent."
+    fields:
+      - part: explore
+        label: "Where to look: which files or folders should Claude start in?"
+        placeholder: Start in src/billing/ and the invoice tests.
+        rows: 2
+      - part: explore
+        label: "Explain first: what should Claude explain before changing anything?"
+        placeholder: Explain how invoice totals are rounded. Don't change anything yet.
+        rows: 2
+      - part: plan
+        label: "The goal: what's the one change you want?"
+        placeholder: Round totals to 2 decimal places at the end, not on each line.
+        rows: 2
+      - part: plan
+        label: "Limits: what must Claude not touch?"
+        placeholder: Don't change the database or any other module.
+        rows: 2
+      - part: small
+        label: "Done when: how will you know it's done?"
+        placeholder: The invoice tests pass, and a new test covers rounding.
+        rows: 2
+    result_label: Your task prompt
+    empty_text: Your task prompt will appear here as you type.
+    copy_label: Copy prompt
+    copied_text: Copied. Paste it into Claude Code.
+    checklist:
+      title: Before you send it
+      items:
+        - One task, not several.
+        - It says where to look.
+        - It asks for an explanation or a plan before edits.
+        - It says what not to touch.
+        - "It has a clear \"done when\", ideally a test."
+        - "You'll review the changes before you commit."
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your first-week guide.
+    questions:
+      - question: "You're new to a codebase. What should you ask Claude Code first?"
+        options:
+          a: "\"Fix all the bugs you can find\""
+          b: "\"Find the code that handles X and explain it. Don't change anything yet.\""
+          c: "\"Rewrite it in a newer framework\""
+        answer: b
+        feedback: "Understand first. It's faster than undoing a wrong guess."
+
+      - question: What does plan mode do?
+        options:
+          a: Makes Claude work faster
+          b: "Claude explores and proposes steps, and can't edit until you approve"
+          c: Commits each change automatically
+        answer: b
+        feedback: Plan mode lets you correct the approach before any file changes.
+
+      - type: match
+        question: Match each prompt to its step.
+        choice_word: step
+        choices: [Explore, Plan, Do small]
+        lines:
+          - { text: "Explain how errors are handled. Don't change anything yet.", answer: Explore }
+          - { text: "List the files you'd change and how you'll test it.", answer: Plan }
+          - { text: "Make steps 1 and 2 only, then run the login tests.", answer: Do small }
+        feedback: Explore, plan, do small.
+
+      - question: "Claude has changed 14 files to fix a one-line bug. What's the best next step?"
+        options:
+          a: Commit it and hope for the best
+          b: Undo the changes with Git and restart with a smaller, clearer task
+          c: Ask Claude to fix the new problems too
+        answer: b
+        feedback: Small, clear tasks give small, clear changes.
+
+      - question: Which is the best "done when"?
+        options:
+          a: "\"When it looks right\""
+          b: "\"When the invoice tests pass and a new test covers rounding\""
+          c: "\"When Claude says it's finished\""
+        answer: b
+        feedback: A test you can run beats a feeling.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your first-week guide
+    menu_title: Take away
+    intro: You can now give Claude Code tasks it can do well. Download your Claude Code first-week guide.
+    table:
+      caption: "Claude Code first-week guide: Explore, Plan and Do small"
+      columns: [Step, Ask yourself, Example]
+      rows:
+        - part: explore
+          cells: ["Have I asked Claude to find and explain the code first?", "\"Explain how errors are handled. Don't change anything yet.\""]
+        - part: plan
+          cells: ["Have I read and corrected the plan before any edits?", "\"Remove step 3. It isn't part of this task.\""]
+        - part: small
+          cells: ["Is it one task, with a clear \"done when\", reviewed before I commit?", "\"Run the login tests. I'll review, then commit.\""]
+    job_aid:
+      title: Claude Code first-week guide
+      intro: Use these three steps for every task.
+      all_together_label: "Five good starter tasks:"
+      all_together: |
+        1. Explain how this project is structured. 2. Find where something happens and explain it. 3. Write tests for a function that has none. 4. Fix one small, well-understood bug. 5. Update one outdated dependency and run the tests.
+      footer: "**Setting up?** Install and sign-in steps change, so follow the official Claude Code docs."
+    next: "**Next:** D3 Working safely with Claude Code."

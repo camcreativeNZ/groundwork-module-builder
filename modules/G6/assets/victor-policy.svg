@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">
+  <rect x="10" y="176" width="300" height="10" rx="3" class="ill-desk"/>
+  <g class="ill-screen"><rect x="40" y="70" width="110" height="20" rx="2"/><rect x="40" y="90" width="110" height="20" rx="2"/><rect x="40" y="110" width="110" height="20" rx="2"/><rect x="40" y="130" width="110" height="20" rx="2"/><rect x="40" y="150" width="110" height="26" rx="2"/></g>
+  <rect x="40" y="40" width="110" height="30" rx="3" class="ill-p2"/>
+  <g class="ill-lines"><rect x="52" y="50" width="70" height="6" rx="3"/></g>
+  <text x="70" y="104" class="ill-label">20 pages</text>
+  <circle cx="244" cy="86" r="24" fill="#6e4630"/>
+  <path d="M220 80 Q222 60 244 60 Q266 60 268 80 Q258 68 244 68 Q230 68 220 80 Z" class="ill-ink"/>
+  <circle cx="254" cy="88" r="2.5" class="ill-ink"/><circle cx="262" cy="88" r="2.5" class="ill-ink"/>
+  <path d="M204 176 Q209 122 244 118 Q279 122 284 176 Z" class="ill-shirt"/>
+  <path d="M290 130 h14 M294 142 h12 M290 154 h14" class="ill-axis"/>
+</svg>

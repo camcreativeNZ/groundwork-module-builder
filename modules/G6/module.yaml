@@ -1,0 +1,218 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: Leading AI at Work (tool-neutral). No product names, logos or screenshots.
+# Adapted from L2 with a new story. The company is fictional.
+# The Word template is made by source/make-policy-template.py (run it again after changing the wording).
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/KKJQNB9x7B89wvaRbZEsC6
+
+id: G6
+title: Writing an AI use policy
+level: Leading AI at Work
+version: 1
+minutes: 18
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: short, label: Short }
+  - { id: specific, label: Specific }
+  - { id: reviewed, label: Reviewed }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Victor
+    story: |
+      Victor is the general manager of a 60-person engineering consultancy. A client asks to see the company's AI policy, so Victor finds one online, changes the company name, and emails it to all staff.
+
+      Three months later:
+
+      - the policy is ==20 pages long==, and nobody Victor asks has read it
+      - it ==bans the AI tool the company already pays for==
+      - when Odette pastes a client drawing into a free AI website, she says she didn't know it wasn't allowed
+    image:
+      file: assets/victor-policy.svg
+      alt: A very thick policy document that a person walks past without reading
+    reflection:
+      question: "What's wrong with Victor's policy?"
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **It was written for someone else, and it's too long to use.** A policy only works if people read it and it fits how they really work. Victor's doesn't name the company's own tools, doesn't say clearly what never goes in, and has nobody keeping it up to date.
+
+        In this module you'll write one that's *short*, *specific* and *reviewed*.
+
+  # ---------- 2. Three parts ----------
+  - template: flip-cards
+    title: Three parts of a policy people follow
+    menu_title: The three parts
+    intro: Select each card to see what it means.
+    cards:
+      - { part: short, back: "one or two pages, in plain language. If people can't read it in five minutes, they won't." }
+      - { part: specific, back: "the approved tools and accounts, what never goes in, who checks AI-assisted work, and how to report a slip." }
+      - { part: reviewed, back: "a named owner and a review date, at least once a year. AI tools and rules change quickly." }
+    tip: "**Tip:** a policy is a starting point. Team agreements (G2) turn it into everyday habits."
+
+  # ---------- 3 to 5. Victor starts again ----------
+  - template: step-builder
+    prompt_label: "Victor's policy so far"
+    reply_label: What staff take from it
+    steps:
+      - part: short
+        menu_title: Short
+        title: "Short: one page, plain language"
+        content:
+          - Victor starts with a short purpose and the big picture.
+          - tip: "**Tip:** write for the person who'll read it on their phone between meetings."
+        adds: "Purpose: we use AI to save time on routine work, safely. This policy applies to everyone who works for us, including contractors. It takes five minutes to read."
+        reply: |
+          "OK, it's short. But which tools can I use?"
+        note: "Readable, but people still don't know the rules."
+
+      - part: specific
+        menu_title: Specific
+        title: "Specific: the rules people need"
+        content:
+          - Victor adds the day-to-day rules, with help from IT and the privacy contact.
+          - tip: "**Tip:** name the actual tools. \"Approved tools only\" doesn't help if nobody knows which ones."
+        adds: "Use only the tools on our approved list (on the intranet), with your work account. Never put client drawings, contracts, personal details or passwords into any AI tool. Whoever sends AI-assisted work checks it and owns it. Report any slip to your manager or our privacy contact the same day. You won't be blamed for reporting."
+        reply: |
+          "I can use the approved tool for reports, not client drawings, and I check what I send."
+        note: "Clear and specific. But who keeps it current?"
+
+      - part: reviewed
+        menu_title: Reviewed
+        title: "Reviewed: an owner and a date"
+        content:
+          - Victor makes someone responsible for the policy.
+          - tip: "**Tip:** review it when tools, laws or clients' requirements change, as well as on the date."
+        adds: "Policy owner: Victor (general manager). Questions to Celia (IT). Reviewed every 12 months, or sooner if our tools or obligations change. Next review: November 2027."
+        reply: |
+          "I know who to ask, and it'll keep up to date."
+        note: Two pages, and the client is happy with it.
+        success: Short, specific and reviewed, and people actually follow it.
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Draft your policy
+    menu_title: Try it
+    intro: Draft a policy for your own organisation, or use ours. Each answer becomes a section of your draft.
+    task: "**Our organisation:** a 40-person marketing agency."
+    fields:
+      - part: short
+        label: "Purpose: why does your organisation use AI, and who does this policy apply to?"
+        placeholder: "We use AI to save time on drafts, research and routine admin, safely. This applies to all staff and contractors."
+        rows: 2
+      - part: specific
+        label: "Tools: which tools and accounts are approved, and where's the list?"
+        placeholder: Only the tools on our approved list, signed in with work accounts. Ask IT before trying anything new.
+        rows: 2
+      - part: specific
+        label: "Never share: what must never go into an AI tool?"
+        placeholder: Client briefs marked confidential, personal details, passwords, and unpublished campaign plans.
+        rows: 2
+      - part: specific
+        label: "Checking and slips: who checks AI-assisted work, and how should people report a slip?"
+        placeholder: Whoever sends it checks it and owns it. Report slips to your manager the same day. Nobody is blamed for reporting.
+        rows: 2
+      - part: reviewed
+        label: "Owner: who owns the policy, and when will it be reviewed?"
+        placeholder: "Owner: our operations director. Reviewed every 12 months, or sooner if things change."
+        rows: 2
+    result_label: Your draft policy
+    empty_text: Your draft policy will appear here as you type.
+    copy_label: Copy policy
+    copied_text: Copied. Paste it into the Word template, or your own document.
+    checklist:
+      title: Before you share it
+      items:
+        - It fits on one or two pages.
+        - It names the approved tools and accounts.
+        - It says what never goes in.
+        - It says who checks and who owns AI-assisted work.
+        - It says how to report a slip, without blame.
+        - It has an owner and a review date.
+        - IT and your privacy contact have read it.
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your policy checklist and template.
+    questions:
+      - question: Why might a 20-page AI policy fail?
+        options:
+          a: "It's too detailed to be legal"
+          b: Few people will read it, so few will follow it
+          c: Long policies are not allowed
+        answer: b
+        feedback: Short policies get read. One or two pages is plenty.
+
+      - question: Which rule is most specific?
+        options:
+          a: "\"Use AI responsibly.\""
+          b: "\"Use only the tools on our approved list, with your work account.\""
+          c: "\"Follow best practice.\""
+        answer: b
+        feedback: "Name the tools. People can't follow a rule they can't apply."
+
+      - type: match
+        question: Match each policy line to its part.
+        choice_word: part
+        choices: [Short, Specific, Reviewed]
+        lines:
+          - { text: "This policy takes five minutes to read.", answer: Short }
+          - { text: "Never put client contracts into any AI tool.", answer: Specific }
+          - { text: "Next review: November 2027.", answer: Reviewed }
+        feedback: A good policy has all three.
+
+      - question: "Anton copies a policy from another company's website. What's the biggest risk?"
+        options:
+          a: "It may not fit his organisation's tools, risks or rules"
+          b: It will be too short
+          c: There is no risk
+        answer: a
+        feedback: Start from a template if it helps, but make it yours.
+
+      - question: Why should a policy say nobody is blamed for reporting a slip?
+        options:
+          a: To make the policy longer
+          b: So people can make mistakes on purpose
+          c: So slips are reported quickly and can be fixed
+        answer: c
+        feedback: If people fear blame, slips get hidden.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your policy checklist and template
+    menu_title: Take away
+    intro: You can now write an AI use policy people will read and follow. Download the checklist card and the Word template.
+    table:
+      caption: "Policy checklist card: Short, Specific and Reviewed"
+      columns: [Part, Ask yourself, Example]
+      rows:
+        - part: short
+          cells: ["Can someone read it in five minutes?", "\"One page. Plain language. No jargon.\""]
+        - part: specific
+          cells: ["Does it name the tools, what never goes in, checking and slips?", "\"Approved list only. No client contracts. Report slips the same day.\""]
+        - part: reviewed
+          cells: ["Who owns it, and when is it reviewed?", "\"Owner: general manager. Next review: November 2027.\""]
+    job_aid:
+      title: Policy checklist card
+      intro: Check your AI use policy against these three parts.
+      footer: "**This is a starting point, not legal advice.** Ask your privacy contact or a lawyer to check your policy."
+    downloads:
+      - file: assets/AI-use-policy-template.docx
+        label: Download the AI use policy template (Word)
+    next: "**Next:** your certificate for Leading AI at Work."
+
+  # ---------- 9. Certificate ----------
+  - template: certificate
+    title: Your certificate
+    intro: "You've completed Leading AI at Work. Check your name, then download your certificate or print it."
+    course: Leading AI at Work
+    note: "Your organisation's learning system keeps its own record of your completion."

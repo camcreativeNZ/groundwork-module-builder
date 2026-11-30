@@ -41,6 +41,26 @@ const question = custom(function (q, p, ctx) {
 
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
+// Puts the choices for a match question in a mixed-up order, so no word sits beside (above) the line it
+// answers and learners have to read each line. The order is fixed for each question (worked out from
+// its wording), so every build of a module looks the same.
+function chipOrder(q) {
+  const choices = q.choices.slice();
+  const answers = q.lines.map(function (l) { return l.answer; });
+  const perms = [];
+  (function permute(rest, done) {
+    if (!rest.length) { perms.push(done); return; }
+    rest.forEach(function (c, i) { permute(rest.slice(0, i).concat(rest.slice(i + 1)), done.concat([c])); });
+  })(choices, []);
+  const mixed = perms.filter(function (p) {
+    return p.every(function (c, i) { return i >= answers.length || answers[i] !== c; }) && p.join('|') !== choices.join('|');
+  });
+  if (!mixed.length) return choices;
+  let hash = 0;
+  String(q.question + answers.join('|')).split('').forEach(function (ch) { hash = (hash * 31 + ch.charCodeAt(0)) >>> 0; });
+  return mixed[hash % mixed.length];
+}
+
 module.exports = {
   name: 'knowledge-check',
   summary: 'Scored questions (multiple choice and matching) with feedback, a pass mark and retries. Sends the score to the LMS.',
@@ -67,7 +87,7 @@ module.exports = {
         const word = q.choice_word || 'answer';
         html += '\n    <fieldset class="q match" data-q="' + qn + '">\n      ' + legendStart + ' Drag ' + (/^[aeiou]/i.test(word) ? 'an ' : 'a ') + esc(word) + ' onto a line, or select ' + (/^[aeiou]/i.test(word) ? 'an ' : 'a ') + esc(word) + ' and then select a line.</legend>\n' +
           '      <div class="chips" role="group" aria-label="' + esc(cap(word)) + 's to place">\n' +
-          q.choices.map(function (c) { return '        <button type="button" class="chip" draggable="true" data-part="' + esc(c) + '" aria-pressed="false">' + esc(c) + '</button>'; }).join('\n') +
+          chipOrder(q).map(function (c) { return '        <button type="button" class="chip" draggable="true" data-part="' + esc(c) + '" aria-pressed="false">' + esc(c) + '</button>'; }).join('\n') +
           '\n      </div>\n      <ol class="slots">\n' +
           q.lines.map(function (l) { return '        <li><button type="button" class="slot" data-correct="' + esc(l.answer) + '"><span class="slot-label">Choose ' + (/^[aeiou]/i.test(word) ? 'an ' : 'a ') + esc(word) + '</span></button> <span class="line">' + inline(l.text) + '</span></li>'; }).join('\n') +
           '\n      </ol>\n      <p class="sr-only match-status" role="status"></p>\n' + fb + '    </fieldset>\n';

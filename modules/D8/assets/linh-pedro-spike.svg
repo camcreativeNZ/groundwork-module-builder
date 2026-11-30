@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">
+  <rect x="150" y="24" width="150" height="110" rx="6" class="ill-screen"/>
+  <rect x="150" y="24" width="150" height="12" rx="6" class="ill-p3"/>
+  <path d="M164 120 L164 48 M164 120 L288 120" class="ill-axis"/>
+  <path d="M168 112 L184 110 L200 112 L216 108 L232 110 L248 106 L258 58 L268 104 L284 106" class="ill-axis"/>
+  <circle cx="258" cy="58" r="6" class="ill-p1"/>
+  <circle cx="58" cy="100" r="20" fill="#e0b48f"/>
+  <path d="M38 96 Q40 76 58 76 Q76 76 78 96 Q72 84 58 84 Q44 84 38 96 Z" class="ill-ink"/>
+  <circle cx="52" cy="102" r="2.5" class="ill-ink"/><circle cx="64" cy="102" r="2.5" class="ill-ink"/>
+  <ellipse cx="58" cy="112" rx="3.5" ry="2.5" class="ill-ink"/>
+  <path d="M26 184 Q32 132 58 128 Q84 132 90 184 Z" class="ill-p2"/>
+  <circle cx="118" cy="104" r="20" fill="#8d5a3b"/>
+  <path d="M96 110 Q92 80 118 80 Q144 80 140 110 Q140 88 118 88 Q96 88 96 110 Z" class="ill-ink"/>
+  <circle cx="112" cy="106" r="2.5" class="ill-ink"/><circle cx="124" cy="106" r="2.5" class="ill-ink"/>
+  <path d="M112 117 L124 117" class="ill-stroke"/>
+  <path d="M86 184 Q92 136 118 132 Q144 136 150 184 Z" class="ill-shirt"/>
+</svg>

@@ -27,6 +27,14 @@ h2 { font-size: var(--h-size); font-weight: var(--h-weight); letter-spacing: var
 p { margin: 0 0 1rem; max-width: 68ch; }
 .muted { color: var(--ink-soft); font-style: italic; }
 mark { background: var(--mark); color: inherit; padding: 0 .15em; border-radius: 3px; }
+code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+code { font-size: .9em; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; padding: .05em .3em; overflow-wrap: anywhere; }
+.code-block { margin: 1rem 0; background: var(--surface-2); border: 1px solid var(--line); border-radius: calc(var(--radius) * .6); padding: .75rem .9rem .8rem; min-width: 0; max-width: 100%; }
+.code-block .label { margin-bottom: .4rem; text-transform: none; letter-spacing: .02em; }
+.code-block pre { margin: 0 0 .6rem; overflow-x: auto; white-space: pre; font-size: .9rem; line-height: 1.5; color: var(--ink); max-width: 100%; }
+.code-block pre code { background: none; border: 0; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.code-actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.code-actions .btn { min-height: 40px; padding: .35rem 1rem; font-size: .95rem; }
 .label { display: block; font-size: .75rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: .45rem; font-family: var(--font-head); }
 
 .screen { display: grid; gap: 1.1rem; }
@@ -170,3 +178,27 @@ input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; a
 .changes h3 { font-family: var(--font-head); font-size: 1.1rem; margin: 0 0 .5rem; }
 .changes ol { margin: 0; padding-left: 1.4rem; }
 .changes li { margin-bottom: .35rem; }
+
+/* Certificate */
+.cert-name-field { max-width: 28rem; margin-bottom: 1rem; }
+.cert-name-field input { width: 100%; min-height: 46px; padding: .5rem .75rem; font: inherit; color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); }
+.cert-name-field label { display: block; font-weight: 700; margin-bottom: .35rem; }
+.cert { background: var(--surface); border: 3px double var(--accent); border-radius: var(--radius); box-shadow: var(--card-shadow); padding: 2rem 1.5rem; text-align: center; max-width: 46rem; margin: 0 0 1rem; }
+.cert p { max-width: none; margin: 0 0 .5rem; }
+.cert-brand { font-family: var(--font-head); font-weight: 700; color: var(--accent); letter-spacing: .08em; text-transform: uppercase; font-size: .85rem; }
+.cert-heading { font-family: var(--font-head); font-weight: var(--h-weight); font-size: 1.9rem; color: var(--ink); margin-bottom: 1.25rem !important; }
+.cert-small { color: var(--ink-soft); }
+.cert-name { font-family: var(--font-head); font-size: 1.7rem; font-weight: 700; color: var(--ink); border-bottom: 2px solid var(--line); display: inline-block; min-width: 60%; padding-bottom: .25rem; margin-bottom: 1rem !important; }
+.cert-name.empty { color: var(--ink-soft); font-style: italic; }
+.cert-course { font-family: var(--font-head); font-size: 1.35rem; font-weight: 700; color: var(--accent); }
+.cert-module { color: var(--ink-soft); }
+.cert-facts { display: flex; justify-content: center; gap: 2.5rem; margin: 1.25rem 0 0; flex-wrap: wrap; }
+.cert-facts dt { font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-soft); }
+.cert-facts dd { margin: 0; font-weight: 700; color: var(--ink); }
+@media (max-width: 520px) { .cert { padding: 1.5rem 1rem; } .cert-heading { font-size: 1.45rem; } .cert-name { font-size: 1.35rem; min-width: 80%; } }
+@media print {
+  .skip, .topbar, .navbar, .progress { display: none !important; }
+  .cert-screen > :not(.cert-ready), .cert-ready > :not(.cert) { display: none !important; }
+  body, main { background: var(--surface) !important; }
+  .cert { box-shadow: none; margin: 2cm auto 0; }
+}

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">
+  <rect x="20" y="150" width="280" height="10" rx="4" class="ill-desk"/>
+  <rect x="170" y="40" width="120" height="90" rx="6" class="ill-screen"/>
+  <rect x="170" y="40" width="120" height="12" rx="6" class="ill-p1"/>
+  <g class="ill-lines"><rect x="182" y="62" width="80" height="6" rx="3"/><rect x="182" y="76" width="96" height="6" rx="3"/><rect x="182" y="90" width="64" height="6" rx="3"/></g>
+  <rect x="182" y="106" width="40" height="8" rx="3" class="ill-p3"/>
+  <circle cx="80" cy="66" r="22" fill="#6e4630"/>
+  <path d="M58 62 Q60 38 80 38 Q100 38 102 62 Q96 48 80 48 Q64 48 58 62 Z" class="ill-ink"/>
+  <circle cx="73" cy="68" r="2.5" class="ill-ink"/><circle cx="87" cy="68" r="2.5" class="ill-ink"/>
+  <path d="M73 80 Q80 76 87 80" class="ill-stroke"/>
+  <path d="M44 150 Q50 98 80 94 Q110 98 116 150 Z" class="ill-shirt"/>
+  <rect x="112" y="96" width="34" height="112" rx="3" class="ill-screen"/>
+  <g class="ill-lines"><rect x="118" y="106" width="22" height="4" rx="2"/><rect x="118" y="116" width="18" height="4" rx="2"/><rect x="118" y="126" width="22" height="4" rx="2"/><rect x="118" y="136" width="16" height="4" rx="2"/><rect x="118" y="146" width="22" height="4" rx="2"/><rect x="118" y="156" width="18" height="4" rx="2"/><rect x="118" y="166" width="22" height="4" rx="2"/><rect x="118" y="176" width="20" height="4" rx="2"/></g>
+  <rect x="118" y="190" width="22" height="8" rx="2" class="ill-p2"/>
+  <path d="M106 118 L118 112" class="ill-stroke"/>
+</svg>

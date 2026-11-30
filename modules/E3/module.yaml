@@ -1,0 +1,207 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI for Educators (tool-neutral). No product names, logos or screenshots.
+# New story. The training provider is fictional.
+# Storyboard (approved by Cam, 1 December 2026): https://claude.ai/artifact/4w1fKkZ6K9kQXqcJiyAkgp
+
+id: E3
+title: "Feedback and marking: what AI should and shouldn't do"
+level: AI for Educators
+version: 1
+minutes: 17
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: criteria, label: Criteria }
+  - { id: draft, label: Draft }
+  - { id: judge, label: Judge }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Amira
+    story: |
+      Amira tutors a business diploma at a training provider. She has ==120 reports== to give feedback on by Friday. A colleague says:
+
+      - =="Just upload them all to a free AI tool and let it mark them."==
+      - =="Nobody will know."==
+
+      Amira tries one report as a test. The AI gives it 82%. She would have given it 61%.
+    image:
+      file: assets/amira-feedback.svg
+      alt: A tutor at her desk with a tall stack of reports and a laptop
+    reflection:
+      question: What should Amira do with the other 119 reports?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **Mark them herself, and use AI only to help with the wording.** AI marks inconsistently, can be fooled by confident writing, and doesn't know her learners. Uploading learner work to a free tool also breaks most providers' rules.
+
+        In this module you'll set the *criteria*, *draft* feedback with AI's help and *judge* the work yourself.
+
+  # ---------- 2. Three steps ----------
+  - template: flip-cards
+    title: Three steps to faster, fair feedback
+    menu_title: The three steps
+    intro: Select each card to see what it means.
+    cards:
+      - { part: criteria, back: "give AI your marking guide or rubric. Never learner names, ID numbers or their whole work, unless your provider has approved the tool for it." }
+      - { part: draft, back: "ask AI to suggest clear, kind wording for the feedback you give often, such as \"needs more evidence\"." }
+      - { part: judge, back: "you read the work, decide the mark and choose the feedback. AI never marks on its own." }
+    tip: "**Tip:** be open with learners. If AI helped you word their feedback, say so. You still own every word."
+
+  # ---------- 3 to 5. Amira gets through the pile ----------
+  - template: step-builder
+    prompt_label: "Amira's prompt"
+    steps:
+      - part: criteria
+        menu_title: Criteria
+        title: "Criteria: share the marking guide"
+        content:
+          - "Amira uses her provider's approved AI tool, and puts in no learner work or details. She pastes in the marking guide for the report, which she wrote herself."
+          - tip: "**Tip:** your marking guide is yours to share. Learner work usually isn't."
+        adds: "Here's my marking guide for a business report. It has four criteria: analysis, use of evidence, recommendations and structure. I'm going to read and mark every report myself. I'd like help writing clear feedback."
+        reply: |
+          *Happy to help. Tell me which feedback you find yourself writing most often, and I'll suggest wording for each criterion.*
+        note: "The AI knows what good looks like. It hasn't seen any learner's work."
+
+      - part: draft
+        menu_title: Draft
+        title: "Draft: wording for common feedback"
+        content:
+          - Amira lists the comments she writes again and again.
+          - tip: "**Tip:** ask for feedback that says what to do next, not just what's wrong."
+        adds: "For each of these, write one kind, specific sentence a learner can act on: not enough evidence; recommendations don't follow from the analysis; good structure."
+        reply: |
+          *Not enough evidence: "Back up each main point with a figure or a source, so your reader can see why it's true."*
+
+          *Recommendations: "Link each recommendation to a finding in your analysis, so it's clear where it comes from."*
+
+          *Good structure: "Your headings make the report easy to follow. Keep doing this."*
+        note: Amira tweaks the wording to sound like her, and saves it as a feedback bank.
+
+      - part: judge
+        menu_title: Judge
+        title: "Judge: you read and you decide"
+        content:
+          - Amira reads each report, decides the mark, and picks and adapts feedback from her bank.
+          - tip: "**Tip:** AI can't see what a learner has improved since last time. You can."
+        adds: "Thanks. I'll use these as a starting point and adapt them for each learner."
+        reply: |
+          *Sounds good. You might also add one comment per report about something specific that learner did well.*
+        note: "Every mark is Amira's. She finishes on Thursday, and tells her learners that AI helped her word some feedback."
+        success: "Criteria, draft, judge: fair marks, faster feedback, and no learner work in the AI tool."
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Build a feedback bank
+    menu_title: Try it
+    intro: Build a prompt for feedback wording you use often, or use our example. Your answers become a prompt you can copy into your AI tool.
+    task: "**Our example:** a secondary maths teacher giving feedback on problem-solving tasks."
+    fields:
+      - part: criteria
+        label: "The task: what's the task, and who are the learners?"
+        placeholder: A problem-solving task for 13-year-olds, on area and perimeter.
+        rows: 2
+      - part: criteria
+        label: "Marking guide: what are your criteria? Paste your own guide or summarise it."
+        placeholder: Choosing a method, showing working, accuracy, and explaining the answer.
+        rows: 2
+      - part: draft
+        label: "Common feedback: what feedback do you give again and again?"
+        placeholder: Working not shown; mixed up area and perimeter; answer has no units.
+        rows: 2
+      - part: draft
+        label: "Tone: how should it sound?"
+        placeholder: Kind, specific, one sentence each, and it says what to do next.
+        rows: 2
+      - part: judge
+        label: "Your part: what will you do yourself?"
+        placeholder: "I'll read every task and decide every mark. I won't paste in any learner work."
+        rows: 2
+    result_label: Your prompt
+    empty_text: Your prompt will appear here as you type.
+    copy_label: Copy prompt
+    copied_text: Copied. Paste it into your AI tool.
+    checklist:
+      title: Before you use the feedback
+      items:
+        - No learner names, ID numbers or work went into the AI tool.
+        - You read every piece of work yourself.
+        - Every mark is your decision.
+        - "You've adapted the feedback for each learner."
+        - "You've told learners how AI helped, if your provider expects it."
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your feedback checklist.
+    questions:
+      - question: "A colleague suggests uploading all your learners' reports to a free AI tool to mark them. What do you do?"
+        options:
+          a: "Do it, as long as you check a few marks"
+          b: "Don't. Mark them yourself, and use an approved tool only for feedback wording"
+          c: "Do it, but delete the chats afterwards"
+        answer: b
+        feedback: "AI marking is unreliable, and learner work shouldn't go into tools your provider hasn't approved."
+
+      - question: "What's safe to put into an approved AI tool when drafting feedback?"
+        options:
+          a: Your own marking guide and the feedback you often give
+          b: "Learners' names and their marks"
+          c: "A learner's whole report, with their name left in"
+        answer: a
+        feedback: Share your criteria, not your learners.
+
+      - type: match
+        question: Match each action to its step.
+        choice_word: step
+        choices: [Criteria, Draft, Judge]
+        lines:
+          - { text: "Paste in your marking guide.", answer: Criteria }
+          - { text: "Ask for kind wording for 'not enough evidence'.", answer: Draft }
+          - { text: "Read the report and decide the mark yourself.", answer: Judge }
+        feedback: Criteria, draft, judge.
+
+      - question: Ruben tests an AI tool on one essay. It gives a mark 20% higher than he would. What does this show?
+        options:
+          a: "He's been marking too hard"
+          b: AI marks can be unreliable, so the judgement stays with him
+          c: He should average the two marks
+        answer: b
+        feedback: "AI can be swayed by confident writing and doesn't know your standards. You decide the mark."
+
+      - question: Fiona used AI to help word her feedback. What should she tell learners?
+        options:
+          a: "Nothing, as it's her feedback"
+          b: That AI helped with the wording, and she read and marked their work herself
+          c: That the AI marked their work
+        answer: b
+        feedback: Be open about how AI helped. You still own every word.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your feedback checklist
+    menu_title: Take away
+    intro: You can now use AI to give faster feedback, and keep the marking fair. Download your feedback checklist.
+    table:
+      caption: "Feedback checklist: Criteria, Draft and Judge"
+      columns: [Step, Ask yourself, Example]
+      rows:
+        - part: criteria
+          cells: ["Have I shared only the marking guide, with no learner details?", "\"Four criteria, from my own marking guide.\""]
+        - part: draft
+          cells: ["Is the feedback kind, specific and something they can act on?", "\"Back up each main point with a figure or a source.\""]
+        - part: judge
+          cells: ["Have I read the work and decided the mark myself?", "\"Every mark mine. Feedback adapted for each learner.\""]
+    job_aid:
+      title: Feedback checklist
+      intro: Use these three steps whenever AI helps with feedback.
+      footer: "**AI never marks on its own.** Keep learner names, ID numbers and work out of AI tools your provider hasn't approved."
+    next: "**Next:** E4, Academic integrity and AI-aware assessment."

@@ -1,0 +1,166 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: Safe AI Use (yearly refresher), 2027 edition. Tool-neutral: no product names, logos or screenshots.
+# Reuses the W5 checks with a new story. No real recruitment product is named. All names are made up.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/JaorDUQK9MdFzXFVwFLrJB
+
+id: S3
+title: Checking what AI gives you
+level: Safe AI Use
+version: 1
+minutes: 14
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: facts, label: Facts }
+  - { id: sources, label: Sources }
+  - { id: fairness, label: Fairness }
+  - { id: fit, label: Fit }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Callum
+    story: |
+      Callum is a team leader. He has 30 applications for a customer service role and a busy week.
+
+      His organisation's recruitment system has a new AI feature, so he clicks "Rank applicants".
+    image:
+      file: assets/callum-ranking.svg
+      alt: A person looking at a ranked list where some entries have faded away
+    reply:
+      label: AI ranking (shortened)
+      text: |
+        1. Applicant 14: "Strong cultural fit. ==Degree from a top university.=="
+        2. Applicant 3: "Strong cultural fit. ==Degree from a top university.=="
+        3. Applicant 22: "Confident communicator."
+
+        … 28. Applicant 9: "==Two-year gap in employment.=="
+      note: "Callum invites the top five to interview. Later, a colleague notices that four of them went to the same two universities, and that everyone with a career break is near the bottom."
+    reflection:
+      question: What went wrong?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **The AI made the decision, and nobody checked it was fair.** The ranking favoured things the job doesn't need (a particular university) and punished things that shouldn't count (a career break, often for caring or illness). "Cultural fit" sounds like a reason but isn't one.
+
+        Decisions about people need a person to make them, and to check AI's help for fairness. In this module you'll review four quick checks, and learn which decisions stay with you.
+
+  # ---------- 2. Four checks ----------
+  - template: flip-cards
+    title: Four quick checks
+    menu_title: Four checks
+    intro: Run these checks on anything AI gives you before you use it. Select each card.
+    cards:
+      - { part: facts, back: "check every name, number, date and quote that matters." }
+      - { part: sources, back: "check that each source exists, and says what the tool claims." }
+      - { part: fairness, back: "look for stereotypes, one-sided views, and people who are left out or treated unfairly." }
+      - { part: fit, back: "check it does the job you asked for, with nothing added or missing." }
+    tip: "**Tip:** the more it matters, especially to someone's job, money or health, the more carefully you check."
+
+  # ---------- 3. Decisions ----------
+  - template: flip-cards
+    title: Some decisions stay with people
+    menu_title: Decisions that stay with people
+    intro: AI can help with these, but a person must decide. Select each card.
+    cards:
+      - { front: Decisions about people, back: "hiring, pay, performance, promotion and discipline." }
+      - { front: Advice people will act on, back: "anything legal, medical, financial or about safety." }
+      - { front: Anything you sign off, back: "reports, contracts and messages that go out under your name." }
+      - { front: Claims that something is done, back: "if AI says it booked, sent or changed something, check that it really happened." }
+    tip: "**Tip:** some places now have rules about using AI in hiring and other decisions about people. Check your organisation's policy."
+
+  # ---------- 4. Before and after ----------
+  - template: before-and-after
+    title: "Callum's fairer process"
+    menu_title: Before and after
+    intro: "For the next role, Callum changes how he uses AI. Here's what he did before, and what he does now."
+    before:
+      label: Before
+      text: |
+        Let the AI rank all 30 applicants.
+
+        Invited the top five without reading the rest. Didn't check why people were ranked low.
+    after:
+      label: After
+      text: |
+        Writes down the five things the job actually needs. Uses AI only to summarise each application against those five things.
+
+        Reads every application himself, and asks a colleague to check the shortlist for fairness before inviting anyone.
+    changes:
+      items:
+        - "**Fit:** the AI works from the job's real needs, not vague ideas like \"cultural fit\"."
+        - "**Fairness:** a second person checks the shortlist."
+        - "**People decide:** Callum makes the decision. AI only helps him read faster."
+        - "**Facts:** he checks every summary against the application."
+
+  # ---------- 5. Quick check ----------
+  - template: knowledge-check
+    title: Quick check
+    pass_message: Well done, you've passed. Select Next for a summary.
+    questions:
+      - question: "Niko's AI tool writes that \"a 2025 government survey\" supports his proposal, but gives no link. Which check is this?"
+        options:
+          a: Fit
+          b: Sources
+          c: Fairness
+        answer: b
+        feedback: "Find the survey yourself before you use the claim. If you can't, leave it out."
+
+      - question: Which of these decisions must a person make?
+        options:
+          a: Which of three subject lines sounds friendliest
+          b: Whether a staff member gets a pay rise
+          c: How to order the points in a summary
+        answer: b
+        feedback: "Decisions about people's jobs and pay stay with people."
+
+      - question: An AI-written roster always gives the weekend shifts to the youngest staff. Which check catches the problem?
+        options:
+          a: Facts
+          b: Sources
+          c: Fairness
+        answer: c
+        feedback: Look for patterns that treat a group of people unfairly.
+
+      - type: match
+        question: Match each problem to the check that catches it.
+        choice_word: check
+        choices: [Facts, Fairness, Fit]
+        lines:
+          - { text: "The summary says the meeting is on Tuesday, but it's on Thursday.", answer: Facts }
+          - { text: "The job advert says \"recent graduates only\".", answer: Fairness }
+          - { text: "You asked for one paragraph and got three pages.", answer: Fit }
+        feedback: Each check catches a different kind of problem.
+
+      - question: "Soraya's AI tool replies, \"Done, I've updated the customer's address in the system.\" What should she do?"
+        options:
+          a: Trust it and move on
+          b: Check the system to see whether the change really happened
+          c: "Ask the tool if it's sure"
+        answer: b
+        feedback: Only trust an action you can see happened.
+
+  # ---------- 6. Summary ----------
+  - template: take-away
+    title: Summary
+    intro: "You've finished S3. Here's what to remember."
+    table:
+      caption: "S3 summary: checking what AI gives you"
+      columns: [Check, Ask yourself]
+      rows:
+        - part: facts
+          cells: ["Are the names, numbers, dates and quotes right?"]
+        - part: sources
+          cells: ["Does each source exist, and say this?"]
+        - part: fairness
+          cells: ["Does it stereotype, exclude or treat anyone unfairly?"]
+        - part: fit
+          cells: ["Does it do the job, with nothing added or missing?"]
+    next: "**Remember:** decisions about people, and anything you sign off, stay with you.\n\n**Next module:** S4 Your responsibilities, then the final check and your certificate."

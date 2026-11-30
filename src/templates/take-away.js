@@ -23,7 +23,7 @@ module.exports = {
   schema: {
     title: 'text', 'menu_title?': 'text', 'intro?': 'md',
     'table?': { 'caption?': 'text', columns: list('text', { min: 2, max: 5 }), rows: list(row, { min: 1 }) },
-    'job_aid?': { title: 'text', 'intro?': 'md', 'all_together?': 'md', 'footer?': 'md' },
+    'job_aid?': { title: 'text', 'intro?': 'md', 'all_together?': 'md', 'all_together_label?': 'text', 'footer?': 'md' },
     'downloads?': list(download, { max: 4 }),
     'next?': 'md'
   },
@@ -73,7 +73,7 @@ module.exports = {
     }
     const todo = ctx.quizScreen ? 'To complete this module, go back and pass the questions on screen ' + ctx.quizScreen + '.' : '';
     html += '  <div class="finish" data-done="You\'ve completed this module." data-todo="' + esc(todo) + '"></div>';
-    if (s.next) html += '\n  <p class="next">' + inline(s.next) + '</p>';
+    if (s.next) String(s.next).split(/\n\s*\n/).forEach(function (para) { if (para.trim()) html += '\n  <p class="next">' + inline(para.trim()) + '</p>'; });
     return [{ title: s.menu_title || s.title, html }];
   }
 };

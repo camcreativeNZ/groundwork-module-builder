@@ -7,7 +7,8 @@ const list = [
   require('./before-and-after'),
   require('./try-it'),
   require('./knowledge-check'),
-  require('./take-away')
+  require('./take-away'),
+  require('./certificate')
 ];
 const byName = {};
 list.forEach(function (t) { byName[t.name] = t; });

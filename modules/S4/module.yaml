@@ -1,0 +1,185 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: Safe AI Use (yearly refresher), 2027 edition. Tool-neutral: no product names, logos or screenshots.
+# Reuses W8, W9 and W10 with a new story. The final check covers S1 to S4. All names are made up.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/MX91AUrJfv5GjbtDD527xL
+
+id: S4
+title: Your responsibilities and final check
+level: Safe AI Use
+version: 1
+minutes: 15
+language: en-NZ
+pass_mark: 8
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: open, label: Be open }
+  - { id: own, label: Own it }
+  - { id: rules, label: Follow the rules }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Talia
+    story: |
+      Talia is a sales coordinator. In one week she:
+
+      - turns on an AI note-taker in a client meeting, without mentioning it
+      - makes a realistic AI image of a smiling "customer" for a flyer, with the quote =="Best service I've ever had!"==, which no one said
+      - sends a proposal that an AI tool mostly wrote, with ==a delivery date she didn't check==
+
+      On Friday, the client asks: "Was that meeting recorded? And who is the customer on your flyer?"
+    image:
+      file: assets/talia-week.svg
+      alt: A person at a desk with a flyer, a video call and a report, each marked with a question mark
+    reflection:
+      question: "Which of Talia's choices would you change?"
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **All three.** People should be told before AI records a meeting. The flyer shows a person who doesn't exist saying something no one said, which misleads customers. And Talia's name is on the proposal, so she's responsible for the date.
+
+        Using AI wasn't the problem in any of these. Not being open, and not owning the result, was. In this module you'll review three habits, then take the final check.
+
+  # ---------- 2. Three habits ----------
+  - template: flip-cards
+    title: Three habits
+    intro: Select each card.
+    cards:
+      - { part: open, back: "say when AI helped, if someone would want to know or your rules ask. Always tell people before AI records a meeting." }
+      - { part: own, back: "if your name is on it, you're responsible for it. Check facts, figures and quotes before anything goes out." }
+      - { part: rules, back: "your organisation, clients and some industries have rules about AI. Find out what applies to your work." }
+    tip: "**Tip:** never say you didn't use AI when you did."
+
+  # ---------- 3. Meetings, images and people ----------
+  - template: flip-cards
+    title: Meetings, images and people
+    menu_title: Meetings and images
+    intro: Two places where AI can easily mislead or hurt people. Select each card.
+    cards:
+      - { front: Tell people before AI records, back: "say so in the invite, give people a real choice, and turn it off if anyone asks." }
+      - { front: Keep private talk out, back: "pause the note-taker for anything personal, and check the summary before anyone else sees it." }
+      - { front: Never fake people, back: "don't use AI to make fake customers, reviews, quotes or photos of real people." }
+      - { front: Label realistic images, back: "if an AI image could be mistaken for a real photo, say it was made with AI." }
+    tip: "**Tip:** in some places, recording people without telling them, or using fake reviews, is against the law."
+
+  # ---------- 4. Final check ----------
+  - template: knowledge-check
+    title: Final check
+    pass_message: "Well done, you've passed the Safe AI Use refresher. Select Next for your card and certificate."
+    questions:
+      - question: "Mateus wants to install a free AI add-on that \"reads any page\". What should he do first?"
+        options:
+          a: Install it and try it on a public website
+          b: "Check it's approved, or ask IT, before installing it"
+          c: Install it on his personal browser instead
+        answer: b
+        feedback: Add-ons can read everything you open. Check before you install.
+
+      - question: Why is a work account safer than a personal one for the same AI tool?
+        options:
+          a: It usually has data protections and settings your organisation controls
+          b: It gives better answers
+          c: "It's faster"
+        answer: a
+        feedback: Work accounts are usually covered by an agreement that protects your information.
+
+      - question: Which of these should stay out of any AI tool, even an approved one?
+        options:
+          a: A public product brochure
+          b: "A colleague's medical certificate"
+          c: A made-up example email
+        answer: b
+        feedback: Health information stays out, whatever the tool.
+
+      - question: "Hamish needs AI help with a customer complaint. What's the safest way?"
+        options:
+          a: "Paste the whole email chain, with the customer's details"
+          b: Forward it from his personal email
+          c: "Paste only the complaint, with the name swapped for [Customer]"
+        answer: c
+        feedback: "Share only what's needed, and use placeholders."
+
+      - question: "Anika accidentally pastes a client's contract into an unapproved tool. What should she do?"
+        options:
+          a: Delete the chat and move on
+          b: Tell her manager or privacy contact straight away
+          c: Ask the tool to forget it
+        answer: b
+        feedback: Report it quickly. Deleting a chat may not delete the data.
+
+      - question: "An AI summary quotes \"a 2024 industry report\" that Ilan can't find anywhere. What should he do?"
+        options:
+          a: Leave the claim out unless he can find the source
+          b: Use it, because it sounds official
+          c: Ask the tool to sound more confident
+        answer: a
+        feedback: "A source you can't find might not exist."
+
+      - question: Which decision must a person make, not AI?
+        options:
+          a: Which of two headings reads better
+          b: How to order a to-do list
+          c: Who gets shortlisted for a job
+        answer: c
+        feedback: Decisions about people stay with people.
+
+      - type: match
+        question: Match each problem to the check that catches it.
+        choice_word: check
+        choices: [Facts, Fairness, Fit]
+        lines:
+          - { text: "The date in the summary is wrong.", answer: Facts }
+          - { text: "The advert asks for \"young, energetic\" staff.", answer: Fairness }
+          - { text: "You asked for a summary and got advice too.", answer: Fit }
+        feedback: Each check catches a different kind of problem.
+
+      - question: Lukas wants to use an AI note-taker in a team meeting. What should he do?
+        options:
+          a: Turn it on quietly
+          b: Tell everyone first, and turn it off if anyone objects
+          c: Only tell people if they ask
+        answer: b
+        feedback: "People should know before they're recorded."
+
+      - question: "Ingrid's manager asks for a flyer with an AI \"photo\" of a happy customer and a made-up quote. What should she do?"
+        options:
+          a: Make it, because the manager asked
+          b: Make it, but make the quote less extreme
+          c: Explain the risk, and suggest a real customer quote (with permission) or a clear illustration
+        answer: c
+        feedback: A fake customer and quote mislead people. Never fake people, reviews or quotes.
+
+  # ---------- 5. Take away ----------
+  - template: take-away
+    title: Your Safe AI Use card
+    menu_title: Take away
+    intro: "Here's everything from the course on one page. Download the card and keep it beside you."
+    table:
+      caption: Safe AI Use card
+      columns: [Module, Remember]
+      rows:
+        - label: Unapproved tools
+          cells: ["Use approved tools and your work account. Check what a tool can see before you use it."]
+        - label: Protecting information
+          cells: ["Share only what's needed. Use placeholders. Never share passwords, health or other people's personal details. If you slip, tell someone straight away."]
+        - label: Checking what AI gives you
+          cells: ["Check facts, sources, fairness and fit. Decisions about people stay with people."]
+        - label: Your responsibilities
+          cells: ["Be open, own it, and follow the rules. Tell people before AI records. Never fake people, reviews or quotes."]
+    job_aid:
+      title: Safe AI Use card
+      intro: Keep this beside you whenever you use AI at work.
+      footer: "**Remember:** if you're not sure, stop and ask."
+
+  # ---------- 6. Certificate ----------
+  - template: certificate
+    title: Your certificate
+    intro: "You've completed the Safe AI Use refresher. Check your name, then print your certificate or save it as a PDF."
+    course: Safe AI Use (2027 edition)
+    note: "Your organisation's learning system keeps its own record of your completion."

@@ -1,0 +1,219 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==, `code`
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: Building with Claude (technical, Claude-specific).
+# Agent surfaces checked against Anthropic's docs on 1 December 2026 (Managed Agents was in beta). Recheck every 3 months.
+# Storyboard (approved by Cam, 1 December 2026): https://claude.ai/artifact/4FLcwVN4D4EzEKziL9NEtE
+
+id: D7
+title: Building agents
+level: Building with Claude
+version: 1
+minutes: 25
+language: en-NZ
+pass_mark: 4
+
+parts:
+  - { id: simple, label: Start simple }
+  - { id: test, label: Test }
+  - { id: guard, label: Guard }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Farida and Quentin
+    story: |
+      Farida and Quentin build an agent that reads each new bug report, labels it, checks for duplicates and assigns it to a team. The demo goes perfectly. In the first real week:
+
+      - it ==loops for 40 steps== on a report with a broken link
+      - ==one report in five== gets the wrong label
+      - it ==closes a real issue== as a duplicate
+
+      Nobody can say why, because nothing was logged.
+    image:
+      file: assets/farida-agent.svg
+      alt: Two developers watching an agent struggle with a pile of bug reports
+    reflection:
+      question: What was missing between the demo and real use?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **A simple design, tests and guardrails.** Start with the simplest thing that works, test it on real examples, and guard anything risky.
+
+        In this module you'll *start simple*, *test* and *guard*.
+
+  # ---------- 2. Three steps ----------
+  - template: flip-cards
+    title: Three steps to an agent you can trust
+    menu_title: The three steps
+    intro: Select each card to see what it means.
+    cards:
+      - { part: simple, back: "if the steps are always the same, write a fixed workflow in code. Use an agent only where Claude needs to choose its own steps." }
+      - { part: test, back: "collect real examples with the right answers. Run them after every change and track the score." }
+      - { part: guard, back: "cap steps and spend, ask a person before anything that can't be undone, and log every step." }
+    tip: "**Tip:** three ways to run an agent: your own loop on the Claude API with tools, the Claude Agent SDK (the loop that powers Claude Code, as a library), or Managed Agents, where Anthropic runs the loop and sandbox for you (in beta at the time of writing)."
+
+  # ---------- 3 to 5. Farida and Quentin rebuild it ----------
+  - template: step-builder
+    prompt_label: Their agent design so far
+    reply_label: What changes
+    steps:
+      - part: simple
+        menu_title: Start simple
+        title: "Start simple: split fixed steps from choices"
+        content:
+          - Farida lists every step and asks which ones really need judgement.
+          - tip: "**Tip:** every step you take out of the agent's hands is one less thing that can go wrong."
+        adds: "Labelling is one call with a fixed list of labels. Duplicate search is plain code. Only \"which team, and what to ask the reporter\" is left to the agent."
+        reply: |
+          Most reports now take three steps, not up to 40. The agent only decides what really needs judgement.
+        note: "They also add a rule: if a link fails twice, stop and flag it for a person."
+
+      - part: test
+        menu_title: Test
+        title: "Test: a set of real examples"
+        content:
+          - They take 60 past reports that a person has already triaged, and score the agent against them.
+          - code:
+              lang: python
+              text: |
+                passed = 0
+                for case in test_cases:
+                    result = triage(case["report"])
+                    passed += result["label"] == case["expected_label"]
+                print(f"{passed} of {len(test_cases)} correct")
+          - tip: "**Tip:** include the awkward cases: duplicates that aren't, vague reports, broken links."
+        adds: "Run all 60 test cases after every change. Don't ship a change that lowers the score."
+        reply: |
+          First run: 47 of 60. After clearer label descriptions and two examples in the prompt: 57 of 60.
+        note: The 3 left are genuinely unclear, so the agent now asks a person about reports like these.
+
+      - part: guard
+        menu_title: Guard
+        title: "Guard: limits, approvals and logs"
+        content:
+          - Quentin sets limits the agent can't go past.
+          - code:
+              lang: python
+              text: |
+                MAX_STEPS = 10
+                MAX_COST_USD = 0.50
+                NEEDS_APPROVAL = {"close_issue", "change_priority"}
+          - tip: "**Tip:** closing, deleting, sending and paying are hard to undo. Put a person in front of them."
+        adds: "Stop after 10 steps or US$0.50. Closing or reprioritising an issue needs a person. Log every step and tool call."
+        reply: |
+          The agent suggests closing a duplicate. Quentin sees the reason in the log and approves it. A week later, every decision can be traced.
+        success: "Start simple, test, guard: an agent that's useful on its worst day, not just in the demo."
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Design your agent
+    menu_title: Try it
+    intro: Design an agent for your own work, or use our example. Your answers become an agent spec you can build from.
+    task: "**Our example:** an agent that drafts replies to supplier emails."
+    fields:
+      - part: simple
+        label: "The goal: what is the agent for, in one sentence?"
+        placeholder: Draft replies to routine supplier emails for a person to send.
+        rows: 2
+      - part: simple
+        label: "Fixed or flexible: which steps are fixed, and which need Claude's judgement?"
+        placeholder: "Fixed: fetch the email and order details. Judgement: what the reply should say."
+        rows: 2
+      - part: test
+        label: "Test cases: which real examples will you test with?"
+        placeholder: 40 past emails, with the replies we actually sent.
+        rows: 2
+      - part: guard
+        label: "Limits: what step and spend limits will it have?"
+        placeholder: Five steps and US$0.20 per email.
+        rows: 2
+      - part: guard
+        label: "Approvals and logs: what needs a person, and what will you log?"
+        placeholder: Nothing is sent without a person. Log every draft and tool call.
+        rows: 2
+    result_label: Your agent spec
+    empty_text: Your agent spec will appear here as you type.
+    copy_label: Copy spec
+    copied_text: Copied. Keep it with your design notes.
+    checklist:
+      title: Before you launch
+      items:
+        - Fixed steps are plain code, not agent choices.
+        - The agent has only the tools it needs.
+        - You have real test cases with expected results.
+        - "You've measured a score and know the weak spots."
+        - Steps and spend are capped.
+        - Anything hard to undo needs a person.
+        - Every step is logged.
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your design canvas.
+    questions:
+      - question: "The steps are always the same: fetch a file, summarise it, email the summary. What should you build?"
+        options:
+          a: A fully autonomous agent
+          b: A fixed workflow in code, with one Claude call for the summary
+          c: Several agents that talk to each other
+        answer: b
+        feedback: "If the steps never change, you don't need an agent to choose them."
+
+      - question: How do you know whether a change made your agent better?
+        options:
+          a: Try it on one example
+          b: Run your full set of test cases and compare the score
+          c: Ask the agent
+        answer: b
+        feedback: A test set turns "seems better" into a number.
+
+      - type: match
+        question: Match each action to its step.
+        choice_word: step
+        choices: [Start simple, Test, Guard]
+        lines:
+          - { text: "Do duplicate search in plain code.", answer: Start simple }
+          - { text: "Run 60 past reports after every change.", answer: Test }
+          - { text: "Closing an issue needs a person.", answer: Guard }
+        feedback: Start simple, test, guard.
+
+      - question: "Which action should always need a person's approval?"
+        options:
+          a: Reading a bug report
+          b: Closing an issue or sending an email to a customer
+          c: Searching for duplicates
+        answer: b
+        feedback: Put a person in front of anything hard to undo.
+
+      - question: An agent loops for 40 steps on one report. What stops this happening again?
+        options:
+          a: A more powerful model
+          b: A step limit, and a rule to stop and flag after repeated failures
+          c: A longer prompt
+        answer: b
+        feedback: Limits turn a runaway loop into a flagged report.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your agent design canvas
+    menu_title: Take away
+    intro: You can now design an agent you can trust. Download your Agent design canvas.
+    table:
+      caption: "Agent design canvas: Start simple, Test and Guard"
+      columns: [Step, Ask yourself, Example]
+      rows:
+        - part: simple
+          cells: ["Which steps are fixed code, and which really need Claude's judgement?", "\"Labels and duplicates in code. The agent picks the team.\""]
+        - part: test
+          cells: ["Do I have real test cases, and a score I check after every change?", "\"57 of 60, and we know the 3 it misses.\""]
+        - part: guard
+          cells: ["Are steps and spend capped, risky actions approved and everything logged?", "\"10 steps, US$0.50, closing needs a person.\""]
+    job_aid:
+      title: Agent design canvas
+      intro: Use these three steps before any agent goes near real work.
+      all_together_label: "Where to run it:"
+      all_together: |
+        Your own loop on the Claude API with tools gives you the most control. The Claude Agent SDK gives you the loop that powers Claude Code, as a library. Managed Agents runs the loop and the sandbox for you.
+      footer: "**If it can't be undone**, a person approves it."
+    next: "**Next:** D8 Shipping responsibly."

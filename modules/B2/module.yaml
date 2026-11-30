@@ -1,0 +1,201 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI for Small Business Owners (tool-neutral). No product names, logos or screenshots.
+# New story. The shop is fictional. No social media brand names.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/7WbmEEJVmLJLMf8WxoHLB6
+
+id: B2
+title: Marketing and social posts without sounding like a robot
+level: AI for Small Business Owners
+version: 1
+minutes: 17
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: voice, label: Voice }
+  - { id: facts, label: Facts }
+  - { id: edit, label: Edit }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Keiko
+    story: |
+      Keiko makes ceramics and sells them from her own online shop. To save time, she's started asking AI to write her social posts. A month later:
+
+      - every post sounds the same: =="Elevate your morning ritual with our artisanal treasures!"==
+      - a regular customer messages: =="Did a robot write this?"==
+      - one post says her glaze is ==award-winning==. It isn't.
+    image:
+      file: assets/keiko-posts.svg
+      alt: A potter at her wheel, frowning at a social post on her phone
+    reflection:
+      question: "What went wrong with Keiko's posts?"
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **The AI didn't know Keiko's voice or her facts, and nobody edited the posts.** So it filled the gaps with hype and a claim that wasn't true.
+
+        In this module you'll give AI your *voice* and your *facts*, then *edit* every post before it goes out.
+
+  # ---------- 2. Three steps ----------
+  - template: flip-cards
+    title: Three steps to posts that sound like you
+    menu_title: The three steps
+    intro: Select each card to see what it means.
+    cards:
+      - { part: voice, back: "show AI two or three posts you've written yourself, and say who your customers are." }
+      - { part: facts, back: "give it the real details, such as materials, sizes, prices and dates, and tell it not to add any claims." }
+      - { part: edit, back: "cut the hype, check every claim, and read it aloud. Would you say this to a customer?" }
+    tip: "**Tip:** never let AI invent reviews, awards or results. False claims mislead customers, and in many countries they break consumer law."
+
+  # ---------- 3 to 5. Keiko starts again ----------
+  - template: step-builder
+    prompt_label: "Keiko's prompt"
+    steps:
+      - part: voice
+        menu_title: Voice
+        title: "Voice: show it how you write"
+        content:
+          - Keiko pastes in two posts she wrote herself, before she used AI.
+          - tip: "**Tip:** two or three examples are enough. Pick posts your customers liked."
+        adds: "Here are two posts I wrote: 'New mugs out of the kiln today. Speckled blue, a bit wonky, very much loved.' and 'Last few bowls from the autumn batch. Each one's different.' Write a post in the same voice about my new teapots."
+        reply: |
+          *Fresh out of the kiln: speckled blue teapots. Each one a little different, and every one pours beautifully.*
+        note: Sounds like Keiko. But where are the details?
+
+      - part: facts
+        menu_title: Facts
+        title: "Facts: give it the real details"
+        content:
+          - Keiko adds what customers need to know, and tells the AI not to add anything.
+          - tip: "**Tip:** if a detail isn't in your prompt, AI may make one up."
+        adds: "Details: six teapots, each holds four cups, stoneware, dishwasher safe, $95, in the shop from Friday at 10 am. Don't add any claims I haven't given you."
+        reply: |
+          *Fresh out of the kiln: six speckled blue teapots. Stoneware, four cups each, and happy in the dishwasher. Each one's a little different. In the shop Friday, 10 am, $95.*
+        note: Accurate, and nothing made up.
+
+      - part: edit
+        menu_title: Edit
+        title: "Edit: make it yours"
+        content:
+          - Keiko reads it aloud, checks every detail against her stock list, and makes it shorter.
+          - tip: "**Tip:** if you use an AI image, check it for odd details, and make sure it shows what customers will actually get."
+        adds: "Make it three short lines and add one hashtag: #handmadeceramics."
+        reply: |
+          *Six speckled blue teapots, fresh out of the kiln. Stoneware, four cups each, dishwasher safe. In the shop Friday, 10 am. #handmadeceramics*
+        note: Keiko adds her own photo and posts it. Her regular customer likes it.
+        success: "Voice, facts, edit: a post that sounds like Keiko and says only what's true."
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Write a post in your voice
+    menu_title: Try it
+    intro: Write a prompt for a post about your own business, or use our example. Your answers become a prompt you can copy into your AI tool.
+    task: "**Our example business:** a small florist."
+    fields:
+      - part: voice
+        label: "Your writing: paste one or two posts you've written yourself."
+        placeholder: Sunflowers are in! Big, bright and grown 20 minutes up the road.
+        rows: 3
+      - part: voice
+        label: "Your customers: who are they?"
+        placeholder: Locals buying gifts and flowers for the weekend.
+        rows: 2
+      - part: facts
+        label: "The details: what's the post about? Give the real details."
+        placeholder: Peony bunches, $45, this Saturday only. Order by Friday at noon.
+        rows: 2
+      - part: facts
+        label: "Don't add: what must AI not add?"
+        placeholder: "Don't add discounts, awards or claims I haven't given you."
+        rows: 2
+      - part: edit
+        label: "Length and tone: how long, and what tone?"
+        placeholder: Three short lines, warm and simple, one hashtag.
+        rows: 2
+    result_label: Your prompt
+    empty_text: Your prompt will appear here as you type.
+    copy_label: Copy prompt
+    copied_text: Copied. Paste it into your AI tool.
+    checklist:
+      title: Before you post
+      items:
+        - Every fact, price and date is right.
+        - "There are no claims, reviews or awards you can't back up."
+        - It sounds like you.
+        - "Any AI image shows what customers will really get, and you've checked it for odd details."
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your social post checklist.
+    questions:
+      - question: "An AI-written post says your shop is \"the city's favourite\". You have nothing to back that up. What do you do?"
+        options:
+          a: "Leave it in, because everyone says that"
+          b: Take it out
+          c: "Add \"probably\" in front of it"
+        answer: b
+        feedback: Only say what you can back up.
+
+      - question: "What's the best way to get AI to sound like you?"
+        options:
+          a: "Ask it to be \"more authentic\""
+          b: "Show it two or three posts you've written yourself"
+          c: Use more emojis
+        answer: b
+        feedback: Examples of your own writing work far better than describing a style.
+
+      - type: match
+        question: Match each action to its step.
+        choice_word: step
+        choices: [Voice, Facts, Edit]
+        lines:
+          - { text: "Paste in two posts you wrote last month.", answer: Voice }
+          - { text: "Give the price, size and date, and say 'don't add claims'.", answer: Facts }
+          - { text: "Read it aloud and cut the hype.", answer: Edit }
+        feedback: Voice, facts, edit, every time.
+
+      - question: Bianca runs a dog-grooming salon. AI suggests adding five glowing customer reviews to her website. What should she do?
+        options:
+          a: "Add them, because they sound real"
+          b: Use only real reviews from real customers, with their permission
+          c: Ask AI to make them shorter
+        answer: b
+        feedback: "Made-up reviews mislead customers, and in many countries they break the law."
+
+      - question: "Jun uses AI to make an image of his food truck's burger. It shows a side of fries he doesn't sell. What should he do?"
+        options:
+          a: "Post it, because it looks great"
+          b: Fix or replace it, so it shows what customers really get
+          c: Add fries to the menu for one day
+        answer: b
+        feedback: Images are claims too. Check them as carefully as the words.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your social post checklist
+    menu_title: Take away
+    intro: "You can now get AI to write posts that sound like you and say only what's true. Download your social post checklist."
+    table:
+      caption: "Social post checklist: Voice, Facts and Edit"
+      columns: [Step, Ask yourself, Example]
+      rows:
+        - part: voice
+          cells: ["Have I shown it how I write?", "\"Two of my own posts, pasted in.\""]
+        - part: facts
+          cells: ["Has it got the real details, and no made-up claims?", "\"Six teapots, $95, Friday 10 am. Don't add claims.\""]
+        - part: edit
+          cells: ["Would I say this to a customer?", "\"Three short lines, hype cut, details checked.\""]
+    job_aid:
+      title: Social post checklist
+      intro: Run every AI-assisted post through these three steps.
+      footer: "**Never post:** made-up reviews, awards or results, or images that show something customers won't get."
+    next: "**Next:** B3, Customer emails, quotes and complaints."

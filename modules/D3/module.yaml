@@ -1,0 +1,226 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==, `code`
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Fence code with ``` lines (```json, ```bash ...) to show a code box with a Copy button.
+# Course: Building with Claude (technical, Claude-specific).
+# Permission modes, rule syntax and rule order checked against the Claude Code docs on 1 December 2026. Recheck every 3 months.
+# Storyboard (approved by Cam, 1 December 2026): https://claude.ai/artifact/HwWH5YCfjebmBBBGDTHHud
+
+id: D3
+title: Working safely with Claude Code
+level: Building with Claude
+version: 1
+minutes: 25
+language: en-NZ
+pass_mark: 4
+
+parts:
+  - { id: limit, label: Limit }
+  - { id: review, label: Review }
+  - { id: save, label: Save points }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Adaeze
+    story: |
+      Adaeze is an IT administrator. She asks Claude Code to tidy up a deployment script. To save time, she approves every command without reading it. Then:
+
+      - a clean-up command ==runs in the wrong folder==
+      - ==a folder of config files is deleted==
+      - nothing was committed, so ==getting back takes most of the day==
+
+      Claude did what it was allowed to do.
+    image:
+      file: assets/adaeze-folder.svg
+      alt: An IT administrator looking at an empty folder with a warning sign
+    reflection:
+      question: Which habits would have stopped this?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **Limits, reviews and save points.** Limit what Claude can do without asking, review what it does, and save your work often so any step can be undone.
+
+        In this module you'll *limit*, *review* and *save*.
+
+  # ---------- 2. Three habits ----------
+  - template: flip-cards
+    title: Three habits that keep you safe
+    menu_title: The three habits
+    intro: Select each card to see what it means.
+    cards:
+      - { part: limit, back: "choose a permission mode and set rules, so risky actions always need your say-so and secrets stay out of reach." }
+      - { part: review, back: "read each command before you approve it, and each change before you commit. Ask Claude to explain anything unclear." }
+      - { part: save, back: "work on a branch and commit after each small step, so you can undo anything." }
+    tip: "**Tip:** \"bypass permissions\" mode skips all checks. Only use it inside an isolated container or virtual machine, never on your own computer or a live server."
+
+  # ---------- 3 to 5. Adaeze sets up safely ----------
+  - template: step-builder
+    prompt_label: "Adaeze's safety set-up"
+    reply_label: What it does
+    steps:
+      - part: limit
+        menu_title: Limit
+        title: "Limit: choose a mode and set rules"
+        content:
+          - "Adaeze learns the main permission modes. In the terminal, `Shift+Tab` switches between them."
+          - ticks:
+              - "**Manual:** asks before edits and commands. Best while you're learning, or on anything important."
+              - "**Accept edits:** edits files without asking, but still asks before other commands."
+              - "**Plan:** explores and plans, with no edits until you approve."
+              - "**Auto:** runs without routine prompts, with a safety check on each action. Use it once you trust your set-up."
+        adds: "Manual mode. Never read `.env` or the `secrets/` folder. Always ask before `git push` or `rm`."
+        reply: |
+          The project's `.claude/settings.json`:
+
+          ```json
+          {
+            "permissions": {
+              "ask": ["Bash(git push *)", "Bash(rm *)"],
+              "deny": ["Read(./.env)", "Read(./secrets/**)"]
+            }
+          }
+          ```
+        note: "Rules are checked in order: deny, then ask, then allow. Commit this file so the whole team gets the same limits."
+
+      - part: review
+        menu_title: Review
+        title: "Review: read before you approve"
+        content:
+          - Claude asks to run a clean-up command.
+          - tip: "**Tip:** a rule is a safety net, not a guarantee. A command can be written in ways a rule doesn't catch, so you still read what you approve."
+        adds: "Read each command before approving. If it's unclear, ask: \"What will this command do, and in which folder?\""
+        reply: |
+          Claude explains that `rm -r build/` runs from the project folder and only removes the build output. Adaeze approves.
+
+          A later command points at `/etc/`. She says no.
+        note: One question would have saved her day.
+
+      - part: save
+        menu_title: Save points
+        title: "Save points: branch and commit often"
+        content:
+          - Adaeze starts every task on its own branch.
+          - tip: "**Tip:** a commit is a save point. The smaller the steps, the less you lose if one goes wrong."
+        adds: Work on a new branch. Commit after each step that works, with a clear message.
+        reply: |
+          ```bash
+          git switch -c tidy-deploy-script
+          # after each step that works:
+          git add -A && git commit -m "Remove unused variables"
+          ```
+        note: If a step goes wrong, Adaeze goes back to the last commit in seconds.
+        success: "Limit, review, save: Claude works fast, and nothing is lost."
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Plan your safe set-up
+    menu_title: Try it
+    intro: Plan the limits for your own project, or use our example. Your answers become a set-up plan you can share with your team.
+    task: "**Our example:** a web app with a payments folder and a staging server."
+    fields:
+      - part: limit
+        label: "Mode: which permission mode will you start in, and why?"
+        placeholder: Manual, until the team trusts the rules.
+        rows: 2
+      - part: limit
+        label: "Never touch: what must Claude never read or change?"
+        placeholder: .env, secrets/ and payments/keys/
+        rows: 2
+      - part: limit
+        label: "Always ask: which commands must always ask first?"
+        placeholder: git push, rm, and anything that deploys.
+        rows: 2
+      - part: review
+        label: "How you'll check: how will you review changes?"
+        placeholder: Read every diff, and ask Claude to explain anything unclear.
+        rows: 2
+      - part: save
+        label: "Branches and commits: how will you keep save points?"
+        placeholder: A branch per task, a commit after each step that works.
+        rows: 2
+    result_label: Your safe set-up plan
+    empty_text: Your set-up plan will appear here as you type.
+    copy_label: Copy plan
+    copied_text: Copied. Share it with your team.
+    checklist:
+      title: Before Claude touches real work
+      items:
+        - "You've chosen a permission mode."
+        - Secrets are on the deny list.
+        - Risky commands are on the ask list.
+        - The settings file is committed for the team.
+        - You read commands before approving.
+        - You work on a branch and commit often.
+        - Bypass mode is only used in an isolated container.
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your checklist.
+    questions:
+      - question: When is "bypass permissions" mode appropriate?
+        options:
+          a: "When you're in a hurry"
+          b: Only inside an isolated container or virtual machine
+          c: On a server, so it runs overnight
+        answer: b
+        feedback: "It skips every check. Keep it away from anything you can't throw away."
+
+      - question: "How do you stop Claude reading your `.env` file?"
+        options:
+          a: Ask it nicely in your prompt
+          b: "Add `Read(./.env)` to the deny rules"
+          c: Rename the file
+        answer: b
+        feedback: "A deny rule is enforced by Claude Code, not left to Claude's judgement."
+
+      - type: match
+        question: Match each action to its step.
+        choice_word: step
+        choices: [Limit, Review, Save points]
+        lines:
+          - { text: "Put `git push` on the ask list.", answer: Limit }
+          - { text: "Ask what a command will do before approving it.", answer: Review }
+          - { text: "Commit after each step that works.", answer: Save points }
+        feedback: Limit, review, save.
+
+      - question: "Claude asks to run a command you don't understand. What should you do?"
+        options:
+          a: Approve it, as Claude knows best
+          b: Ask Claude to explain what it will do and where, then decide
+          c: Switch to bypass mode to stop the questions
+        answer: b
+        feedback: "If you can't explain it, don't approve it."
+
+      - question: "A change has broken the app, and you committed before it. What's the quickest fix?"
+        options:
+          a: Ask Claude to keep fixing until it works
+          b: Go back to the last good commit
+          c: Start the project again
+        answer: b
+        feedback: Small commits make undoing easy.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your safe set-up checklist
+    menu_title: Take away
+    intro: You can now let Claude Code work without putting your systems at risk. Download your Safe set-up checklist.
+    table:
+      caption: "Safe set-up checklist: Limit, Review and Save points"
+      columns: [Step, Ask yourself, Example]
+      rows:
+        - part: limit
+          cells: ["Is my mode chosen, with secrets denied and risky commands on the ask list?", "\"Manual mode. Deny `.env`. Ask before `git push`.\""]
+        - part: review
+          cells: ["Do I read every command and change before I approve or commit?", "\"What will this command do, and in which folder?\""]
+        - part: save
+          cells: ["Am I on a branch, committing after each step that works?", "\"A branch per task, a commit per step.\""]
+    job_aid:
+      title: Safe set-up checklist
+      intro: Use these three habits every time Claude Code works on something that matters.
+      all_together_label: "Starter settings file:"
+      all_together: |
+        Ask before `git push` and `rm`. Deny `Read(./.env)` and `Read(./secrets/**)`. Commit the file as `.claude/settings.json` so the team shares it.
+      footer: "**Never** use bypass permissions mode outside an isolated container or virtual machine."
+    next: "**Next:** D4 Teaching Claude your project."

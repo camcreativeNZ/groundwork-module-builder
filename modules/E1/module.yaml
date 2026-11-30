@@ -1,0 +1,208 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI for Educators (tool-neutral). No product names, logos or screenshots.
+# New story. The school and the novel are fictional. No curriculum or year levels from any one country.
+# Storyboard (approved by Cam, 1 December 2026): https://claude.ai/artifact/HVB3wgxjatiZbWcrWyx817
+
+id: E1
+title: "AI in education: risks and opportunities"
+level: AI for Educators
+version: 1
+minutes: 17
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: weigh, label: Weigh }
+  - { id: check, label: Check }
+  - { id: start, label: Start }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Hannah
+    story: |
+      Hannah teaches secondary English. This term:
+
+      - half her class's essays are ==suddenly polished, but say very little==
+      - one colleague wants to ==ban AI completely==
+      - another uses it ==for everything==, including writing reports about students
+
+      Hannah isn't sure where she stands, so she's done nothing.
+    image:
+      file: assets/hannah-essays.svg
+      alt: A teacher at her desk with a pile of essays, looking thoughtful
+    reflection:
+      question: Where would you start if you were Hannah?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **Neither a ban nor a free-for-all works.** A ban pushes AI use out of sight, and using it for everything risks learners' privacy and learning. Start by understanding where AI helps and where it gets in the way, check the rules, and try it yourself first.
+
+        In this module you'll *weigh*, *check* and *start*.
+
+  # ---------- 2. Three steps ----------
+  - template: flip-cards
+    title: Three steps to a calm start
+    menu_title: The three steps
+    intro: Select each card to see what it means.
+    cards:
+      - { part: weigh, back: "where could AI help learning, such as practice, examples and feedback? Where could it get in the way, such as doing the thinking for learners?" }
+      - { part: check, back: "what do your school or provider's rules say? Which tools are approved? What does the tool do with what you type?" }
+      - { part: start, back: "pick one low-risk job for yourself, such as drafting quiz questions. Learn how AI behaves before you change anything for learners." }
+    tip: "**Tip:** AI can sound sure and still be wrong. It can make up facts and sources, and repeat bias. Check everything before it reaches a learner."
+
+  # ---------- 3 to 5. Hannah makes a start ----------
+  - template: step-builder
+    prompt_label: "Hannah's prompt"
+    steps:
+      - part: weigh
+        menu_title: Weigh
+        title: "Weigh: where it helps, and where it gets in the way"
+        content:
+          - Hannah asks the AI to help her think it through for her own subject.
+          - tip: "**Tip:** ask about learning, not just about cheating."
+        adds: "I teach English to 14- and 15-year-olds. List three ways AI could help my students learn, and three ways it could get in the way of their learning. Keep each point to one line."
+        reply: |
+          *Could help: practice questions with instant feedback; model paragraphs to compare and critique; explaining a tricky text in simpler words.*
+
+          *Could get in the way: writing essays for them; giving answers before they've tried; confident but wrong facts about texts and authors.*
+        note: A useful start. Hannah adds her own ideas to the list.
+
+      - part: check
+        menu_title: Check
+        title: "Check: the rules and the tool"
+        content:
+          - "Hannah finds her school's AI guidelines. Only one tool is approved, signed in with a school account."
+          - tip: "**Tip:** no rules yet? Ask your leadership team, and don't put learner information in any AI tool until there are."
+        adds: "I'm using our school's approved AI tool with my school account. I won't put in any student names, work or grades."
+        reply: |
+          *Good plan. You can still get a lot of help with planning and resources without any student information.*
+        note: "The rules say no student work goes into AI tools without permission. Hannah's colleague who writes reports with AI hadn't checked."
+
+      - part: start
+        menu_title: Start
+        title: "Start: one low-risk job for you"
+        content:
+          - Hannah picks a job where a wrong first draft does no harm.
+          - tip: "**Tip:** start with something you'll check anyway, such as quiz questions or examples."
+        adds: "Write five multiple-choice questions to check understanding of the first two chapters of a novel about a family who moves to a new country. I'll check every question against the text."
+        reply: |
+          *1. Why does the family leave their home town? a) ... b) ... c) ...*
+
+          *(and four more questions)*
+        note: "Two questions are good, two need fixing, and one is about something that isn't in the book. Hannah now knows what to watch for."
+        success: "Weigh, check, start: Hannah knows where AI fits, what the rules are, and how it behaves."
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Plan your first step
+    menu_title: Try it
+    intro: Think about your own teaching, or use our example. Your answers become a short plan you can keep.
+    task: "**Our example:** a workplace trainer who runs health and safety courses."
+    fields:
+      - part: weigh
+        label: "Helps: where could AI help your learners learn?"
+        placeholder: Practice scenarios with instant feedback, and plain-language summaries of the safety rules.
+        rows: 2
+      - part: weigh
+        label: "Gets in the way: where could it get in the way?"
+        placeholder: Learners using it to answer the assessment questions without understanding them.
+        rows: 2
+      - part: check
+        label: "Rules: what do your rules say, and which tool is approved?"
+        placeholder: "Our company's approved AI tool only. No learner names or results in it."
+        rows: 2
+      - part: start
+        label: "First job: which low-risk job will you try first?"
+        placeholder: Drafting five practice scenarios for the manual handling module.
+        rows: 2
+      - part: start
+        label: "How you'll check: how will you check what it gives you?"
+        placeholder: Compare every scenario with our safety procedures before I use it.
+        rows: 2
+    result_label: Your first step
+    empty_text: Your plan will appear here as you type.
+    copy_label: Copy plan
+    copied_text: Copied. Keep it somewhere handy.
+    checklist:
+      title: Before you start
+      items:
+        - "You know your school or provider's rules."
+        - "You're using an approved tool and account."
+        - No learner names, work or grades go in.
+        - "You've picked a job you'll check anyway."
+        - "You'll check every fact before it reaches a learner."
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your AI starter check.
+    questions:
+      - question: Your school has no AI rules yet. A colleague suggests pasting student essays into a free AI tool to get feedback ideas. What should you do?
+        options:
+          a: "Go ahead, as it's only for ideas"
+          b: "Don't put student work in, and ask your leadership team about rules"
+          c: Remove the names and paste them all in
+        answer: b
+        feedback: Without rules or an approved tool, keep learner work out. Ask for guidance first.
+
+      - question: Which is the best first job to try AI on?
+        options:
+          a: Writing reports about individual students
+          b: "Drafting quiz questions you'll check against the text"
+          c: Marking end-of-year exams
+        answer: b
+        feedback: "Start with low-risk work you'd check anyway, with no learner information."
+
+      - type: match
+        question: Match each action to its step.
+        choice_word: step
+        choices: [Weigh, Check, Start]
+        lines:
+          - { text: "List where AI could help or get in the way of learning.", answer: Weigh }
+          - { text: "Find out which tool your school has approved.", answer: Check }
+          - { text: "Try it on five practice questions for your own class.", answer: Start }
+        feedback: Weigh, check, start.
+
+      - question: "Liam's school bans AI completely. What's the main risk of a total ban?"
+        options:
+          a: Students will stop using technology
+          b: "AI use goes out of sight, and students don't learn to use it well"
+          c: Teachers will have more marking
+        answer: b
+        feedback: Learners can still use AI at home. Clear rules and teaching work better than silence.
+
+      - question: Tess, a workplace trainer, gets an AI summary of a safety rule. It looks right. What should she do?
+        options:
+          a: "Use it, because it sounds confident"
+          b: Check it against the actual safety procedure before using it
+          c: "Ask the AI if it's sure"
+        answer: b
+        feedback: AI can sound sure and still be wrong. Check it against the source.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your AI starter check
+    menu_title: Take away
+    intro: You can now weigh up AI for your teaching, check the rules and start safely. Download your AI starter check.
+    table:
+      caption: "AI starter check: Weigh, Check and Start"
+      columns: [Step, Ask yourself, Example]
+      rows:
+        - part: weigh
+          cells: ["Where could AI help learning, and where could it get in the way?", "\"Helps: practice questions. Gets in the way: writing essays for them.\""]
+        - part: check
+          cells: ["What do the rules say? Which tool is approved?", "\"School tool, school account, no student work.\""]
+        - part: start
+          cells: ["Which low-risk job will I try first?", "\"Five quiz questions, checked against the text.\""]
+    job_aid:
+      title: AI starter check
+      intro: Use these three steps before you use AI in your teaching.
+      footer: "**Never put in:** learner names, work, grades or support needs, unless your school or provider has approved it."
+    next: "**Next:** E2, Planning lessons and resources with AI."

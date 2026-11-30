@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">
+  <rect x="10" y="160" width="300" height="12" rx="3" class="ill-desk"/>
+  <g class="ill-screen"><rect x="180" y="130" width="70" height="30" rx="2" transform="rotate(-4 215 145)"/><rect x="186" y="118" width="70" height="30" rx="2" transform="rotate(3 221 133)"/><rect x="182" y="106" width="70" height="30" rx="2" transform="rotate(-2 217 121)"/></g>
+  <g class="ill-lines"><rect x="192" y="114" width="44" height="4" rx="2"/><rect x="192" y="124" width="34" height="4" rx="2"/></g>
+  <rect x="262" y="120" width="10" height="40" rx="3" class="ill-p2"/>
+  <circle cx="110" cy="78" r="24" fill="#e0b48f"/>
+  <path d="M84 84 Q78 44 110 44 Q142 44 136 84 Q136 60 110 58 Q84 60 84 84 Z" class="ill-ink"/>
+  <circle cx="102" cy="80" r="2.5" class="ill-ink"/><circle cx="118" cy="80" r="2.5" class="ill-ink"/>
+  <path d="M103 94 L117 94" class="ill-stroke"/>
+  <path d="M70 160 Q76 112 110 108 Q144 112 150 160 Z" class="ill-shirt"/>
+  <circle cx="160" cy="40" r="5" class="ill-q"/><circle cx="172" cy="28" r="7" class="ill-q"/><circle cx="190" cy="20" r="10" class="ill-p1"/>
+</svg>

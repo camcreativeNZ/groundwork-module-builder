@@ -1,0 +1,237 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==, `code`
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: Building with Claude (technical, Claude-specific).
+# Every code sample was run with the official Python SDK (anthropic 2.15.0) on 1 December 2026. Recheck every 3 months.
+# Storyboard (approved by Cam, 1 December 2026): https://claude.ai/artifact/MtcoDFj6U6v3M2WjMNSW8z
+
+id: D5
+title: Your first API call
+level: Building with Claude
+version: 1
+minutes: 25
+language: en-NZ
+pass_mark: 4
+
+parts:
+  - { id: call, label: Call }
+  - { id: constrain, label: Constrain }
+  - { id: scale, label: Scale }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Selin
+    story: |
+      Selin is a data analyst who codes in Python. She has 20,000 customer comments to sort into five categories. She pastes them into a chat window, 50 at a time. After two days:
+
+      - the same kind of comment gets ==different labels== on different days
+      - some answers come back as ==a paragraph instead of a label==
+      - she's done ==3,000 of 20,000==
+
+      The AI is fine. The method isn't.
+    image:
+      file: assets/selin-comments.svg
+      alt: A data analyst beside a tall stack of customer comments
+    reflection:
+      question: How would you do this job instead?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **From code, with rules.** Call Claude from a script, constrain every answer to the same format, then scale it up cheaply.
+
+        In this module you'll *call*, *constrain* and *scale*.
+
+  # ---------- 2. Three steps ----------
+  - template: flip-cards
+    title: Three steps to your first API call
+    menu_title: The three steps
+    intro: Select each card to see what it means.
+    cards:
+      - { part: call, back: "install the official SDK, keep your API key in an environment variable, then send a model, a `max_tokens` limit and your messages." }
+      - { part: constrain, back: "a system prompt sets the rules. Structured outputs make every answer match a JSON schema you define." }
+      - { part: scale, back: "the Batches API runs large jobs at about half price. Prompt caching cuts the cost of repeated instructions." }
+    tip: "**Tip:** never paste an API key into your code or a prompt. If one leaks, disable or delete it straight away in the Claude Console."
+
+  # ---------- 3 to 5. Selin writes a script ----------
+  - template: step-builder
+    prompt_label: "Selin's script so far"
+    reply_label: What she gets
+    steps:
+      - part: call
+        menu_title: Call
+        title: "Call: one comment, from code"
+        content:
+          - "Selin installs the SDK (`pip install anthropic`) and sends one comment."
+          - code:
+              lang: python
+              text: |
+                import anthropic
+
+                client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY
+
+                response = client.messages.create(
+                    model="claude-haiku-5-5",
+                    max_tokens=1024,
+                    messages=[{"role": "user", "content": comment}],
+                )
+                text = next(b.text for b in response.content if b.type == "text")
+          - tip: "**Tip:** a response can hold several blocks, including the model's thinking. Pick out the text block rather than assuming it's first."
+        adds: The SDK, a key from the environment, Claude Haiku 5.5 and one comment.
+        reply: |
+          A helpful answer, but a different shape every time: "This sounds like a delivery issue", "Category: Delivery", "delivery".
+        note: It works. Now it needs rules.
+
+      - part: constrain
+        menu_title: Constrain
+        title: "Constrain: the same format every time"
+        content:
+          - Selin adds two things to the same call.
+          - code:
+              lang: python
+              text: |
+                    system="Sort one customer comment into a category.",
+                    output_config={"format": {"type": "json_schema", "schema": {
+                        "type": "object",
+                        "properties": {"category": {"type": "string",
+                            "enum": ["delivery", "price", "quality", "service", "other"]}},
+                        "required": ["category"],
+                        "additionalProperties": False,
+                    }}},
+          - tip: "**Tip:** add two or three example comments with the right label to the system prompt. Examples settle the edge cases."
+        adds: A system prompt with the rules and examples, and a JSON schema that allows only five categories.
+        reply: |
+          `{"category": "delivery"}`, every time. On 100 comments she'd already labelled by hand, 96 match.
+        note: "She checks the 4 that don't, and adds one more example to cover them."
+
+      - part: scale
+        menu_title: Scale
+        title: "Scale: 20,000 comments, overnight"
+        content:
+          - Selin sends every comment as one batch. `request_for` builds the same request as before for each comment.
+          - code:
+              lang: python
+              text: |
+                batch = client.messages.batches.create(requests=[
+                    {"custom_id": f"comment-{i}", "params": request_for(comment)}
+                    for i, comment in enumerate(comments)
+                ])
+          - tip: "**Tip:** the SDK retries some failures, such as rate limits, for you. Log any request that still fails, and run it again."
+        adds: Send all 20,000 as one batch, with the shared instructions cached.
+        reply: |
+          All 20,000 labelled by morning, at about half the normal price. Total cost: a few US dollars.
+        note: Two days of copying and pasting became one overnight run.
+        success: "Call, constrain, scale: 20,000 consistent labels, by morning."
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Plan your first API job
+    menu_title: Try it
+    intro: Plan an API job of your own, or use our example. Your answers become a plan you can build from.
+    task: "**Our example:** pulling the supplier, date and total out of 5,000 scanned invoices."
+    fields:
+      - part: call
+        label: "The job: what does each call do?"
+        placeholder: Read one invoice and return the supplier, date and total.
+        rows: 2
+      - part: call
+        label: "Model and key: which model, and where will the key live?"
+        placeholder: Claude Haiku 5.5. Key in an environment variable, never in code.
+        rows: 2
+      - part: constrain
+        label: "Rules and examples: what will your system prompt give?"
+        placeholder: Dates as YYYY-MM-DD. Totals with tax included. Three example invoices.
+        rows: 2
+      - part: constrain
+        label: "Output format: what fields will your JSON schema require?"
+        placeholder: supplier (text), date (text), total (number).
+        rows: 2
+      - part: scale
+        label: "Volume and checks: how will you run it at scale and check the results?"
+        placeholder: One overnight batch. Compare 100 results with invoices checked by hand.
+        rows: 2
+    result_label: Your API job plan
+    empty_text: Your plan will appear here as you type.
+    copy_label: Copy plan
+    copied_text: Copied. Keep it with your project notes.
+    checklist:
+      title: Before you run it
+      items:
+        - The key is in an environment variable.
+        - "You've chosen and tested a model."
+        - The system prompt has rules and examples.
+        - A schema fixes the output format.
+        - You compared a sample with hand-checked answers.
+        - Big jobs run as a batch.
+        - "You check `stop_reason` and log failures."
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your checklist.
+    questions:
+      - question: Where should your API key live?
+        options:
+          a: "In the script, so it's easy to find"
+          b: In an environment variable or a secrets manager
+          c: In the system prompt
+        answer: b
+        feedback: Keys in code end up in repositories. Keep them in the environment.
+
+      - question: Answers come back in different shapes. What fixes it most reliably?
+        options:
+          a: Asking politely for JSON
+          b: Structured outputs with a JSON schema
+          c: A bigger model
+        answer: b
+        feedback: A schema guarantees the format. A request only makes it likely.
+
+      - type: match
+        question: Match each action to its step.
+        choice_word: step
+        choices: [Call, Constrain, Scale]
+        lines:
+          - { text: "`client.messages.create(...)` with a model and `max_tokens`.", answer: Call }
+          - { text: "A JSON schema with five allowed categories.", answer: Constrain }
+          - { text: "Send 20,000 requests as one batch overnight.", answer: Scale }
+        feedback: Call, constrain, scale.
+
+      - question: How do you know the labels are good enough?
+        options:
+          a: They look sensible
+          b: Compare a sample with answers checked by a person
+          c: "Ask Claude whether it's confident"
+        answer: b
+        feedback: A hand-checked sample tells you the real accuracy.
+
+      - question: "Your code assumes the answer is always `response.content[0].text`. Why is that risky?"
+        options:
+          a: "It's slower"
+          b: The response can hold other blocks, such as thinking, before the text
+          c: "It isn't risky"
+        answer: b
+        feedback: Pick out the block you need by its type.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your API starter checklist
+    menu_title: Take away
+    intro: You can now call Claude from code and get answers you can rely on. Download your API starter checklist.
+    table:
+      caption: "API starter checklist: Call, Constrain and Scale"
+      columns: [Step, Ask yourself, Example]
+      rows:
+        - part: call
+          cells: ["Am I using the official SDK, with the key in the environment?", "\"`anthropic.Anthropic()` reads `ANTHROPIC_API_KEY`.\""]
+        - part: constrain
+          cells: ["Do a system prompt and a schema fix the rules and the format?", "\"Five allowed categories, three examples.\""]
+        - part: scale
+          cells: ["Will I batch big jobs, cache shared instructions and check a sample?", "\"One overnight batch, 100 hand-checked.\""]
+    job_aid:
+      title: API starter checklist
+      intro: Use these three steps for any job you run on the Claude API.
+      all_together_label: "Also in TypeScript:"
+      all_together: |
+        The TypeScript SDK (`@anthropic-ai/sdk`) follows the same steps with the same names: `client.messages.create`, `system`, `output_config` and `client.messages.batches.create`.
+      footer: "**Check the docs** for current model names and features before you build."
+    next: "**Next:** D6 Connecting Claude to your systems."

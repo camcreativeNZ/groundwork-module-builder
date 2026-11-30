@@ -1,0 +1,204 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: Leading AI at Work (tool-neutral). No product names, logos or screenshots.
+# Adapted from M2 and L1 with a new story. The team, tasks and hours are fictional.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/EvnzU3KtYvFbc76tX8bYEU
+
+id: G1
+title: Where AI helps your team, and where it doesn't
+level: Leading AI at Work
+version: 1
+minutes: 17
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: list, label: List }
+  - { id: score, label: Score }
+  - { id: pilot, label: Pilot }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Simone
+    story: |
+      Simone manages an operations team of ten. After an AI conference, she emails the team: "From today, please use our AI tool for everything you can."
+
+      A month later:
+
+      - two people use it all day, and the rest have barely tried it
+      - nobody knows how much time it has saved
+      - ==a customer received an AI-written refund letter with the wrong amount==
+    image:
+      file: assets/simone-whiteboard.svg
+      alt: A person at a whiteboard with a list of tasks, one of them circled
+    reflection:
+      question: What would you have done differently?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **"Use it for everything" isn't a plan.** AI helps most on some tasks and not at all on others, and some tasks need a person to stay in charge. The biggest gains usually come from picking one big, recurring task and doing it well.
+
+        In this module you'll learn to *list* your team's work, *score* each task, and *pilot* the best one.
+
+  # ---------- 2. Three parts ----------
+  - template: flip-cards
+    title: Three parts of finding the right start
+    menu_title: The three parts
+    intro: Select each card to see what it means.
+    cards:
+      - { part: list, back: "write down the team's recurring tasks, and roughly how many hours each takes a month." }
+      - { part: score, back: "rate each task on time, how repetitive it is, and the risk if something goes wrong." }
+      - { part: pilot, back: "try AI on the best task for a few weeks. Measure before and after, then decide." }
+    tip: "**Tip:** the best first task is big, repetitive and low risk. Keep decisions about people, and anything high-stakes, with a person."
+
+  # ---------- 3 to 5. Simone starts again ----------
+  - template: step-builder
+    prompt_label: "Simone's requests so far"
+    reply_label: The result
+    steps:
+      - part: list
+        menu_title: List
+        title: "List: what does the team do every month?"
+        content:
+          - In a team meeting, everyone lists their recurring tasks and rough hours. Simone pastes the list, with no customer details, into the approved AI tool.
+          - tip: "**Tip:** ask the team. They know where the time goes."
+        adds: Group these tasks, and total the hours for each a month.
+        reply: |
+          1. Answering delivery questions: 40 hours
+          2. Weekly stock report: 16 hours
+          3. Refund letters: 12 hours
+          4. Supplier onboarding forms: 8 hours
+        note: Four tasks take 76 hours a month between them.
+
+      - part: score
+        menu_title: Score
+        title: "Score: big, repetitive and low risk"
+        content:
+          - Simone asks the tool to score each task.
+          - tip: "**Tip:** risk means what it costs if something goes wrong, after a person has checked it."
+        adds: Score each task from 1 to 3 on time, repetition and risk if it goes wrong.
+        reply: |
+          - **Delivery questions:** time 3, repetition 3, risk 1
+          - **Stock report:** time 2, repetition 3, risk 1
+          - **Refund letters:** time 2, repetition 2, risk 3 (money)
+          - **Onboarding forms:** time 1, repetition 2, risk 2
+        note: Delivery questions are the best first pilot. Refund letters are too risky to start with, so a person writes them for now.
+
+      - part: pilot
+        menu_title: Pilot
+        title: "Pilot: try it, and measure it"
+        content:
+          - Simone runs a four-week pilot. The tool drafts replies to common delivery questions, and the team checks each one before it's sent.
+          - tip: "**Tip:** measure quality as well as time, such as complaints or corrections."
+        adds: "Pilot for four weeks. Measure hours spent and customer complaints, before and after."
+        reply: |
+          **Before:** 40 hours a month, 6 complaints.
+
+          **During the pilot:** 22 hours a month, 5 complaints.
+        note: Faster, with no drop in quality.
+        success: Simone has evidence, and the team agrees to keep the new way and pick the next task together.
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Find your best start
+    menu_title: Try it
+    intro: Use your own team's work, or ours.
+    task: "**Our team:** a customer support team of eight."
+    fields:
+      - part: list
+        label: "List: what are your team's recurring tasks, with rough hours?"
+        placeholder: "Answering common questions (60 hours a month), weekly reports (12), updating help articles (16), escalation summaries (10)."
+        rows: 3
+      - part: score
+        label: "Score: what should each task be scored on?"
+        placeholder: Score each task from 1 to 3 on time, repetition and risk if it goes wrong. Show the best first pilot.
+        rows: 2
+      - part: pilot
+        label: "Pilot: which task, for how long, and how will you measure it?"
+        placeholder: Help articles, for four weeks. Hours spent and corrections in review, before and after.
+        rows: 2
+    result_label: Your plan
+    empty_text: Your plan will appear here as you type.
+    copy_label: Copy plan
+    copied_text: Copied. Paste it into your notes or a team email.
+    checklist:
+      title: Check your plan
+      items:
+        - I listed recurring tasks with hours.
+        - I scored time, repetition and risk.
+        - My pilot has a before-and-after measure.
+        - A person still checks the work, and decisions about people stay with people.
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your Where to start card.
+    questions:
+      - question: Where do the biggest time savings usually come from?
+        options:
+          a: Everyone using AI for whatever they like
+          b: Redesigning one big, recurring task
+          c: Using AI for everything at once
+        answer: b
+        feedback: Recurring work multiplies the savings.
+
+      - question: Which task is the best first pilot?
+        options:
+          a: Deciding who gets a pay rise
+          b: Drafting answers to common customer questions, checked by a person
+          c: A one-off strategy paper
+        answer: b
+        feedback: Start big, repetitive and low risk. Decisions about people stay with people.
+
+      - type: match
+        question: Match each step to its part.
+        choice_word: part
+        choices: [List, Score, Pilot]
+        lines:
+          - { text: "Write down every recurring task and its hours.", answer: List }
+          - { text: "Rate each task on time, repetition and risk.", answer: Score }
+          - { text: "Try it for four weeks, and compare the hours.", answer: Pilot }
+        feedback: List the work, score it, then pilot the best task.
+
+      - question: Why measure before you start a pilot?
+        options:
+          a: "It's a legal requirement"
+          b: "Without a before, you can't show what changed"
+          c: To slow the pilot down
+        answer: b
+        feedback: "A baseline turns \"it feels faster\" into evidence. You'll learn more in G5."
+
+      - question: The pilot saves time, but complaints double. What next?
+        options:
+          a: Roll it out anyway
+          b: Fix the instructions or checks, and pilot again
+          c: Ban AI in the team
+        answer: b
+        feedback: "Time saved doesn't count if quality drops. Fix it first."
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your Where to start card
+    menu_title: Take away
+    intro: You can now find where AI helps your team most, and test it properly. Download the card and keep it beside you.
+    table:
+      caption: "Where to start card: List, Score and Pilot"
+      columns: [Part, Ask yourself, Example]
+      rows:
+        - part: list
+          cells: ["What does the team do every month, and how long does it take?", "Delivery questions: 40 hours a month."]
+        - part: score
+          cells: ["Is it big, repetitive and low risk?", "High on time and repetition, low risk with a check."]
+        - part: pilot
+          cells: ["What changed, before and after?", "40 hours down to 22, with no rise in complaints."]
+    job_aid:
+      title: Where to start card
+      intro: To find where AI helps your team most, use three parts.
+      footer: "**Start with one task.** Measure before and after, and keep a person checking."
+    next: "**Next module:** G2 Setting team rules for AI, where you'll agree how your team uses AI safely."

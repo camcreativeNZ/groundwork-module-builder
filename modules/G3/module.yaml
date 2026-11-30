@@ -1,0 +1,202 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: Leading AI at Work (tool-neutral). No product names, logos or screenshots.
+# New module. No real vendors, products or prices; the vendor's answers are typical, not quoted.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/8eL11R9dfAzgzCXV9N9FV1
+
+id: G3
+title: "Choosing AI tools: questions to ask any vendor"
+level: Leading AI at Work
+version: 1
+minutes: 17
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: data, label: Data }
+  - { id: fit, label: Fit }
+  - { id: exit, label: Exit }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Leila
+    story: |
+      Leila is the practice manager at an accounting firm of 25 people. A salesperson shows her an AI tool that "writes all your client letters in seconds". The demo is impressive.
+
+      The salesperson says: "==This price is only available if you sign by Friday.== It's a three-year contract, but everyone loves it."
+
+      Leila hasn't asked IT, read the terms, or tried it on any of the firm's own letters.
+    image:
+      file: assets/leila-demo.svg
+      alt: A person looking at a shiny product demo, with a deadline circled on a calendar
+    reflection:
+      question: What would you want to know before signing?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **A good demo isn't the same as a good fit.** Leila doesn't know where client information would go, whether the tool works on the firm's real letters, or what happens if it doesn't work out. And a deadline from a salesperson is a reason to slow down, not speed up.
+
+        In this module you'll learn three groups of questions to ask any vendor: *Data*, *Fit* and *Exit*.
+
+  # ---------- 2. Three groups ----------
+  - template: flip-cards
+    title: Three groups of questions
+    menu_title: The three groups
+    intro: Ask these before you buy any AI tool. Select each card.
+    cards:
+      - { part: data, back: "where is our information stored, who can see it, and is it used to train the AI?" }
+      - { part: fit, back: "does it do our real tasks well? Try it with our own examples, with private details removed." }
+      - { part: exit, back: "how long is the contract, what will it cost as we grow, and can we get our data back and deleted if we leave?" }
+    tip: "**Tip:** bring in your IT team and privacy contact early. They know which questions matter most for your organisation."
+
+  # ---------- 3 to 5. Leila asks the questions ----------
+  - template: step-builder
+    prompt_label: "Leila's questions so far"
+    reply_label: "The vendor's answers"
+    steps:
+      - part: data
+        menu_title: Data
+        title: "Data: where does it go?"
+        content:
+          - Leila emails the vendor her first questions.
+          - tip: "**Tip:** get the answers in writing, and check them against the contract and privacy terms."
+        adds: Where is client information stored? Who at your company can see it? Is it used to train your AI?
+        reply: |
+          Data is stored in our cloud, in the region you choose. Support staff can see it only if you give permission.
+
+          ==By default, content may be used to improve our models. You can switch this off on the business plan.==
+        note: "An important detail the demo didn't mention. Leila would need the business plan, with training switched off."
+
+      - part: fit
+        menu_title: Fit
+        title: "Fit: does it do our real work?"
+        content:
+          - "Leila asks for a trial with the firm's own letters."
+          - tip: "**Tip:** use real tasks with private details swapped for placeholders, and have an expert check the results."
+        adds: Can we trial it for two weeks, using ten of our own letters with client details removed?
+        reply: |
+          Yes, a free 14-day trial.
+
+          **Trial results:** 7 of 10 letters were good with light edits. 3 had ==wrong tax rules== that a senior accountant had to fix.
+        note: Useful for routine letters. Not safe for technical advice without an expert check.
+
+      - part: exit
+        menu_title: Exit
+        title: "Exit: what if it doesn't work out?"
+        content:
+          - Leila asks about the contract.
+          - tip: "**Tip:** a short first contract is cheaper than a long mistake."
+        adds: How long is the contract? What will it cost at 40 users? Can we export our data, and have it deleted, if we leave?
+        reply: |
+          Three years as standard, or one year at a higher monthly price. The price per user rises after year one.
+
+          You can export everything, and we delete it within 30 days of a written request.
+        note: Leila chooses one year, so the firm can review it.
+        success: "With IT and the privacy contact, Leila signs a one-year business plan, with training switched off, for routine letters only. Friday came and went."
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Write your vendor questions
+    menu_title: Try it
+    intro: "Think of an AI tool you're considering, or use ours."
+    task: "**Our tool:** an AI note-taker for a sales team of 50 that meets clients online."
+    fields:
+      - part: data
+        label: "Data: what do you need to know about where your information goes?"
+        placeholder: "Where are recordings and transcripts stored? Who can see them? Are they used to train the AI? Can clients' details be removed?"
+        rows: 3
+      - part: fit
+        label: "Fit: how will you test it on your real work?"
+        placeholder: Can we trial it for two weeks on internal meetings first, and check the summaries against our own notes?
+        rows: 2
+      - part: exit
+        label: "Exit: what do you need to know about the contract and leaving?"
+        placeholder: How long is the contract? What will it cost at 80 users? Can we export everything, and have it deleted, if we leave?
+        rows: 2
+    result_label: Your vendor questions
+    empty_text: Your questions will appear here as you type.
+    copy_label: Copy questions
+    copied_text: Copied. Paste it into an email to the vendor.
+    checklist:
+      title: Before you sign
+      items:
+        - I have the answers in writing.
+        - IT and our privacy contact have seen them.
+        - "Training on our data is switched off, or I'm comfortable with it."
+        - We tried it on our real work.
+        - The first contract is short enough to review.
+        - "I know how we'd get our data back."
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your vendor questions card.
+    questions:
+      - question: A salesperson offers a big discount if Noah signs today. What should he do?
+        options:
+          a: Sign, because the discount is good
+          b: Take the time to ask his questions and run a trial, even if he loses the discount
+          c: Sign, then ask questions later
+        answer: b
+        feedback: Pressure to sign quickly is a reason to slow down.
+
+      - question: Which question is about Data?
+        options:
+          a: "\"How long is the contract?\""
+          b: "\"Does it work with our letter templates?\""
+          c: "\"Is our information used to train your AI?\""
+        answer: c
+        feedback: Data questions are about where your information goes and who can see it.
+
+      - type: match
+        question: Match each question to its group.
+        choice_word: group
+        choices: [Data, Fit, Exit]
+        lines:
+          - { text: "\"Who at your company can see our files?\"", answer: Data }
+          - { text: "\"Can we try it on ten of our own reports?\"", answer: Fit }
+          - { text: "\"Can we get our data back if we leave?\"", answer: Exit }
+        feedback: Ask all three groups before you buy.
+
+      - question: During a trial, a tool writes great meeting summaries but gets numbers wrong. What's the best decision?
+        options:
+          a: Buy it and trust the numbers
+          b: Use it only where a person checks the numbers, or keep looking
+          c: Ignore the trial and go with the demo
+        answer: b
+        feedback: A trial shows where a tool fits, and where it needs a check.
+
+      - question: Who should Zoe involve before buying an AI tool for her team?
+        options:
+          a: Her IT team and privacy contact
+          b: "Nobody, it's her budget"
+          c: Only the salesperson
+        answer: a
+        feedback: "They know your organisation's rules and the risks to check."
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your vendor questions card
+    menu_title: Take away
+    intro: You can now ask the right questions before you buy any AI tool. Download the card and keep it beside you.
+    table:
+      caption: "Questions for vendors card: Data, Fit and Exit"
+      columns: [Group, Ask the vendor, Good sign]
+      rows:
+        - part: data
+          cells: ["Where is it stored? Who can see it? Is it used for training?", "Clear written answers, and training can be switched off."]
+        - part: fit
+          cells: ["Can we try it on our own (safe) examples?", "A free trial, and results an expert has checked."]
+        - part: exit
+          cells: ["How long is the contract? What will it cost as we grow? Can we leave with our data?", "A short first contract, clear pricing, export and deletion."]
+    job_aid:
+      title: Questions for vendors card
+      intro: Ask these three groups of questions before you buy any AI tool.
+      footer: "**Never sign under pressure.** Get answers in writing, and involve IT and your privacy contact."
+    next: "**Next module:** G4 Leading the change, where you'll help your team through the change."
