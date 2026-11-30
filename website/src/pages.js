@@ -422,19 +422,30 @@ function howItWorks() {
 
 // ---------- About ----------
 function about() {
+  const live = COURSES.filter(function (c) { return c.live; });
+  const list = live.map(function (c) {
+    const href = c.slug === 'claude' ? 'courses.html#claude' : 'courses/' + c.slug + '.html';
+    return '<li><strong><a href="' + href + '">' + esc(c.name) + '</a>:</strong> ' + esc(c.who) + '</li>';
+  }).join('');
   return pageHead('About', 'About Groundwork AI Training', '') + `
 <section class="band" style="padding-top:1rem"><div class="wrap narrow prose-block">
-  <p>Groundwork AI Training makes short, practical training that helps people at work use AI well. Our first course covers Claude, and courses for any AI tool are on the way. Our modules are designed by an experienced learning designer. Each one is built around a real workplace situation, with practice on the learner's own tasks and a job aid to keep.</p>
-  <p>We believe everyone at work, not just technical teams, should be able to use AI with confidence and good judgement. So we start with the basics, keep each module under 20 minutes, and write in plain English.</p>
+  <p>Groundwork AI Training makes short, practical training that helps people at work use AI well. We offer ${live.length} courses: one built around Claude, five that work with any AI tool, and one for technical teams who build with Claude. Our modules are designed by an experienced learning designer. Each one is built around a real workplace situation, with practice on the learner's own tasks and a job aid to keep.</p>
+  <p>We believe everyone at work, not just technical teams, should be able to use AI with confidence and good judgement. So we start with the basics, keep modules short, and write in plain English.</p>
+  <h2 class="h3">Our courses</h2>
+  <ul class="ticks">${list}</ul>
+  <p>Organisations can mix and match the courses each team needs, or choose the <a href="pricing.html">Workplace bundle</a>. There's also the <a href="courses/ai-rollout-toolkit.html">AI Rollout Toolkit</a>, a ready-made kit for introducing AI at work.</p>
+  <h2 class="h3">No LMS needed</h2>
+  <p>Your people take the courses in their web browser, and you manage your team on our website: invite learners, free up seats when someone leaves, and download progress reports. This makes it easy for small businesses to get started. Organisations that already have a learning management system (LMS) can use our SCORM licence instead.</p>
   <h2 class="h3">Our approach</h2>
   <ul class="ticks">
     <li><strong>Outcome first:</strong> every module teaches one skill learners can use the same day.</li>
     <li><strong>Learn by doing:</strong> stories, practice and feedback, not slides.</li>
-    <li><strong>Safe by design:</strong> checking AI output and protecting information are built into every pathway.</li>
+    <li><strong>Safe by design:</strong> checking AI output and protecting information are built into every course.</li>
+    <li><strong>Kept up to date:</strong> AI changes quickly, so we review and update our courses regularly.</li>
     <li><strong>Accessible to all:</strong> WCAG 2.2 AA, plain language and mobile friendly.</li>
   </ul>
   <h2 class="h3">Independence</h2>
-  <p>Groundwork AI Training is an independent training provider. We are not affiliated with, or endorsed by, Anthropic. Claude is a trademark of Anthropic.</p>
+  <p>Groundwork AI Training is an independent training provider. We are not affiliated with, or endorsed by, Anthropic, or any other AI company. Claude is a trademark of Anthropic.</p>
 </div></section>`;
 }
 
