@@ -1,6 +1,6 @@
 'use strict';
 // The Groundwork homepage. Pathway facts (module counts, minutes) come from the module files.
-const { courseGrid } = require('./catalogue');
+const { courseGrid, priceCards } = require('./catalogue');
 
 const PATHWAYS = [
   { level: 'Foundations', slug: 'foundations', who: 'Everyone. First steps: what Claude is, clear prompts, checking its work and using it safely.' },
@@ -160,29 +160,10 @@ ${ladder}
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Pricing</p>
-        <h2 id="price-h">Simple pricing, per learner, per year</h2>
-        <p>Prices are in US dollars. Buy as many seats as you need.</p>
+        <h2 id="price-h">Three ways to buy</h2>
+        <p>Prices are in US dollars. Choose just the courses you need, or get almost everything in the full suite.</p>
       </div>
-      <div class="prices">
-        <div class="price">
-          <h3>Foundations</h3>
-          <p class="amount">$25<small>per learner, per year</small></p>
-          <ul><li>The 8 Claude Foundations modules</li><li>Job aid cards</li><li>Progress for team admins</li></ul>
-          <a class="btn btn-secondary" href="pricing.html#foundations">Choose Foundations</a>
-        </div>
-        <div class="price featured">
-          <h3>Full suite</h3>
-          <p class="amount">$60<small>per learner, per year</small></p>
-          <ul><li>All ${total} Claude modules, five pathways</li><li>Every course for any AI tool</li><li>Building with Claude sold separately</li><li>Progress reports and certificates</li></ul>
-          <a class="btn btn-primary" href="pricing.html#full-suite">Choose the full suite</a>
-        </div>
-        <div class="price">
-          <h3>Your own LMS</h3>
-          <p class="amount">$20,000<small>per year, up to 1,000 staff</small></p>
-          <ul><li>Every full-suite module as SCORM 2004 files</li><li>Updates included</li><li>Larger organisations by quote</li></ul>
-          <a class="btn btn-secondary" href="contact.html">Ask about SCORM</a>
-        </div>
-      </div>
+      ${priceCards('', total)}
       <p class="price-note">Teams of 500 or more learners can <a href="contact.html">ask for a quote</a>.</p>
     </div>
   </section>

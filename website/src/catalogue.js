@@ -6,6 +6,7 @@
 // organisation "compliant" with any law.
 
 const { esc } = require('./layout');
+const { PLANS, MULTI_DISCOUNT } = require('../worker/plans.mjs');
 
 const COURSES = [
   {
@@ -91,4 +92,37 @@ function courseGrid(pre, only) {
   return '<ul class="course-grid">' + list.map(function (c) { return courseCard(c, pre); }).join('') + '</ul>';
 }
 
-module.exports = { COURSES, TOOLKIT, bySlug, courseCard, courseGrid };
+// ---------- Price cards ----------
+// The three ways to buy, shown on the homepage and the pricing page. Prices come from plans.mjs.
+function priceCards(pre, claudeCount, h) {
+  h = h || 'h3';
+  const money = function (n) { return '$' + Number(n).toLocaleString('en-NZ'); };
+  const yearly = Object.keys(PLANS).filter(function (k) { return k !== 'full'; });
+  const from = Math.min.apply(null, yearly.map(function (k) { return PLANS[k].price; }));
+  const inFull = PLANS.full.includes.filter(function (k) { return k !== 'foundations'; })
+    .map(function (k) { return '<li>' + esc(PLANS[k].name) + '</li>'; }).join('');
+  return `<div class="prices">
+        <div class="price">
+          <${h}>Pick your courses</${h}>
+          <p class="amount"><span class="from">from</span> ${money(from)}<small>per learner, per year, per course</small></p>
+          <ul><li>Buy any course on its own</li><li>Buy two or more and save ${MULTI_DISCOUNT.percent}% every year</li><li>Includes Building with Claude, for technical teams</li></ul>
+          <a class="btn btn-secondary" href="${pre}pricing.html#courses">Compare the courses</a>
+        </div>
+        <div class="price featured" id="full-suite">
+          <p class="price-badge">Best value</p>
+          <${h}>Full suite</${h}>
+          <p class="amount">${money(PLANS.full.price)}<small>per learner, per year</small></p>
+          <ul><li>Using Claude at work: all ${claudeCount} modules</li>${inFull}<li>Progress reports and certificates</li></ul>
+          <p class="small-note">Building with Claude is extra. Add it and save ${MULTI_DISCOUNT.percent}% on both.</p>
+          <a class="btn btn-primary" href="${pre}pricing.html?add=full#checkout">Choose the full suite</a>
+        </div>
+        <div class="price">
+          <${h}>Your own LMS</${h}>
+          <p class="amount">$20,000<small>per year, up to 1,000 staff</small></p>
+          <ul><li>Every full-suite module as SCORM 2004 files</li><li>Updates included</li><li>Larger organisations by quote</li></ul>
+          <a class="btn btn-secondary" href="${pre}contact.html">Ask about SCORM</a>
+        </div>
+      </div>`;
+}
+
+module.exports = { COURSES, TOOLKIT, bySlug, courseCard, courseGrid, priceCards };

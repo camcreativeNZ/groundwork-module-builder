@@ -3,7 +3,7 @@
 // Words come from the approved "Groundwork website copy" doc. Module facts come from the module files.
 const { esc, md } = require('./layout');
 const { pathwayStats, hours } = require('./home');
-const { COURSES, TOOLKIT, courseGrid } = require('./catalogue');
+const { COURSES, TOOLKIT, courseGrid, priceCards } = require('./catalogue');
 const { PLANS, PLAN_ORDER, ONE_OFF, MULTI_DISCOUNT } = require('../worker/plans.mjs');
 
 function usd(n) { return 'US$' + Number(n).toLocaleString('en-NZ'); }
@@ -31,8 +31,8 @@ function pageHead(eyebrow, title, intro) {
 
 function buyButton(level, pre) {
   return level === 'Foundations'
-    ? `<a class="btn btn-primary" href="${pre}pricing.html#foundations">Buy Foundations: US$25 per learner, per year</a>`
-    : `<a class="btn btn-primary" href="${pre}pricing.html#full-suite">Get ${esc(level)} in the full suite: US$60 per learner, per year</a>`;
+    ? `<a class="btn btn-primary" href="${pre}pricing.html?add=foundations#checkout">Buy Foundations: ${usd(PLANS.foundations.price)} per learner, per year</a>`
+    : `<a class="btn btn-primary" href="${pre}pricing.html?add=full#checkout">Get ${esc(level)} in the full suite: ${usd(PLANS.full.price)} per learner, per year</a>`;
 }
 
 // The "tell me when it's ready" form on coming-soon pages. site.js sends it to /api/interest.
@@ -312,26 +312,31 @@ function pricing(modules, all) {
         <span class="plan-note" data-note hidden>Already in the full suite you've ticked.</span>
       </label></li>`;
   }).join('');
+  const row = function (name, who, mods, price, full, key) {
+    return '<tr><th scope="row">' + esc(name) + (who ? '<span class="compare-who">' + esc(who) + '</span>' : '') + '</th><td data-label="Modules">' + mods + '</td><td data-label="Price">' + price + '</td><td data-label="In the full suite">' + full
+      + '</td><td class="compare-add"><a href="pricing.html?add=' + key + '#checkout">Add<span class="visually-hidden"> ' + esc(name) + '</span></a></td></tr>';
+  };
+  const claude = COURSES.find(function (c) { return c.slug === 'claude'; });
+  const rows = row(PLANS.full.name, 'Using Claude at work plus every course marked Yes below.', total, usd(PLANS.full.price), '', 'full')
+    + row('Using Claude at work: all five pathways', claude.who, modules.length, 'Full suite only', 'Yes', 'full')
+    + row(PLANS.foundations.name, 'The first Claude pathway, for everyone starting out.', count('Foundations') || 8, usd(PLANS.foundations.price), 'Yes', 'foundations')
+    + COURSES.filter(function (c) { return c.live && c.plan; }).map(function (c) {
+      const inF = PLANS.full.includes.includes(c.plan);
+      return row(c.name, c.who, count(c.level), usd(PLANS[c.plan].price), inF ? 'Yes' : 'No, sold separately', c.plan);
+    }).join('');
   return pageHead('Pricing', 'Simple pricing, per learner, per year',
     'Prices are in US dollars. Buy 1 seat or 499 with no minimum order. Seats renew each year. Buy two or more courses together and get ' + MULTI_DISCOUNT.percent + '% off.') + `
 <section class="band" style="padding-top:1rem"><div class="wrap">
-  <div class="prices">
-    <div class="price" id="foundations">
-      <h2 class="h3">Foundations</h2>
-      <p class="amount">$${PLANS.foundations.price}<small>per learner, per year</small></p>
-      <ul><li>The 8 Claude Foundations modules</li><li>Job aid cards</li><li>Progress for team admins</li></ul>
-    </div>
-    <div class="price featured" id="full-suite">
-      <h2 class="h3">Full suite</h2>
-      <p class="amount">$${PLANS.full.price}<small>per learner, per year</small></p>
-      <ul><li>All ${modules.length} Claude modules, five pathways</li>${inFull.map(function (c) { return '<li>' + esc(c.name) + ' (' + count(c.level) + ' modules)</li>'; }).join('')}<li>Updates, progress reports and certificates</li></ul>
-      <p class="small-note">Building with Claude is sold separately.</p>
-    </div>
-    <div class="price" id="scorm">
-      <h2 class="h3">Your own LMS (SCORM)</h2>
-      <p class="amount">$20,000<small>per year, up to 1,000 staff</small></p>
-      <ul><li>All ${total} full-suite modules as SCORM 2004 files</li><li>Updates included</li><li>Larger organisations by quote</li></ul>
-      <a class="btn btn-secondary" href="contact.html">Ask about SCORM</a>
+  ${priceCards('', modules.length, 'h2')}
+
+  <div class="course-compare" id="courses">
+    <h2 class="h3">Compare the courses</h2>
+    <p>Every price is per learner, per year. Tick more than one course at checkout to save ${MULTI_DISCOUNT.percent}%.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Course prices">
+    <table class="data compare">
+      <thead><tr><th scope="col">Course</th><th scope="col">Modules</th><th scope="col">Price</th><th scope="col">In the full suite</th><th scope="col"><span class="visually-hidden">Buy</span></th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
     </div>
   </div>
 

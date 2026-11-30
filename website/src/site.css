@@ -113,7 +113,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .pill.going { background: var(--accent-soft); color: var(--ink); }
 .pill.new { background: var(--surface-2); color: var(--ink-soft); border: 1px solid var(--line); }
 .example { font-size: .8rem; color: var(--ink-soft); }
-.table-scroll { overflow-x: auto; }
+.table-scroll { overflow-x: auto; position: relative; }
 @media (max-width: 860px) { .teams { grid-template-columns: 1fr; gap: 2rem; } }
 
 /* Pricing */
@@ -123,8 +123,25 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .price h3 { font-size: 1.15rem; }
 .amount { font: 700 2.2rem/1 var(--font-head); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .amount small { font: 500 .95rem/1.3 var(--font-body); color: var(--ink-soft); letter-spacing: 0; display: block; margin-top: .35rem; }
-.price ul { margin: 0; padding-left: 1.1rem; color: var(--ink-soft); flex: 1; display: grid; gap: .3rem; }
+.price ul { margin: 0; padding-left: 1.1rem; color: var(--ink-soft); flex: 1; display: grid; gap: .3rem; align-content: start; }
 .price-note { margin-top: 1.5rem; color: var(--ink-soft); font-size: .98rem; }
+.price-badge { align-self: flex-start; margin: 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-size: .8rem; font-weight: 600; }
+.amount .from { font: 500 1rem/1 var(--font-body); color: var(--ink-soft); letter-spacing: 0; }
+.course-compare { margin-top: 3rem; }
+.course-compare > p { color: var(--ink-soft); margin: .4rem 0 1rem; }
+table.compare th[scope="row"] { font-weight: 600; min-width: 14rem; }
+.compare-who { display: block; font-weight: 400; color: var(--ink-soft); font-size: .88rem; margin-top: .2rem; }
+table.compare td { white-space: nowrap; }
+.course-compare + .checkout { margin-top: 3rem; }
+@media (max-width: 640px) {
+  table.data.compare thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  table.data.compare, table.data.compare tbody, table.data.compare tr { display: block; }
+  table.data.compare tr { padding: .9rem 1rem; border-bottom: 1px solid var(--line); }
+  table.data.compare th[scope="row"], table.data.compare td { display: block; padding: .15rem 0; border: 0; min-width: 0; white-space: normal; }
+  table.data.compare td[data-label]::before { content: attr(data-label) ": "; color: var(--ink-soft); }
+  table.data.compare td.compare-add { padding-top: .4rem; }
+  table.data.compare td:empty { display: none; }
+}
 @media (max-width: 860px) { .prices { grid-template-columns: 1fr; } }
 
 /* Closing call to action */
