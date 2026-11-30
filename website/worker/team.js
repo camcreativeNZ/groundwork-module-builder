@@ -12,7 +12,7 @@
 //   GET  /api/team/scorm            the SCORM downloads list (teams with a SCORM licence only)
 //   GET  /api/team/scorm/file?f=    one SCORM package (each download is logged)
 
-import { json, planAllows, checkInvites, memberProgress, toCsv, EMAIL_RE, PLANS } from './lib.js';
+import { json, planAllows, checkInvites, memberProgress, toCsv, EMAIL_RE, PLANS, MULTI_DISCOUNT, volumePercent } from './lib.js';
 
 // Database ids (uuids). Kept to letters, numbers and dashes so they are safe inside a database query.
 const ID_RE = /^[A-Za-z0-9-]{1,64}$/;
@@ -285,12 +285,19 @@ async function addSeats(ctx, body) {
     }
   }
 
+  // Passing 100 or 250 learners moves the team up a volume step: the bigger discount applies from now on,
+  // to the extra seats too.
+  const step = {};
+  if (volumePercent(total) > volumePercent(items[0].quantity)) {
+    const multi = (ctx.licence.plans || []).length >= MULTI_DISCOUNT.minCourses ? MULTI_DISCOUNT.percent : 0;
+    step['discounts[0][coupon]'] = await t.discountCoupon(env, multi + volumePercent(total));
+  }
   let updated;
   try {
     updated = await t.stripe(env, 'POST', 'subscriptions/' + encodeURIComponent(subId), Object.assign({
       proration_behavior: 'always_invoice',
       payment_behavior: 'pending_if_incomplete'
-    }, each('items')));
+    }, each('items'), step));
   } catch (e) {
     console.error('Stripe seats: ' + e.message);
     return json({ error: 'The payment for the extra seats didn\'t go through. Please check the card on your account and try again.' }, 402);

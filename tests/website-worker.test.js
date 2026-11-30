@@ -98,4 +98,6 @@ test('cart: tidies the courses and gives 10% off two or more', async () => {
   assert.deepEqual(cart(['educators-school', 'safe']), { plans: ['safe'], discount: 0 });   // a school licence is bought on its own
   assert.equal(planAllows(['educators-school'], 'E6'), true);
   assert.deepEqual(cartTotal(['safe'], 7), { before: 175, discount: 0, total: 175 });
+  assert.equal(cartTotal(['full'], 100).discount, 15);                       // volume: 100 or more learners
+  assert.equal(cartTotal(['full', 'building'], 250).discount, 35);           // 10% multi-course + 25% volume
 });

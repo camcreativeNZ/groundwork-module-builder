@@ -44,14 +44,24 @@
     });
     var n = Math.max(0, Math.floor(Number(seats.value) || 0));
     var multi = count >= Number(buyForm.getAttribute('data-min')) ? Number(buyForm.getAttribute('data-discount')) : 0;
-    // The founding offer, while open, replaces the multi-course discount in the first year.
-    var founding = count ? Number(buyForm.getAttribute('data-founding')) || 0 : 0;
-    var pct = founding || multi;
+    // Volume steps, biggest first: [{seats, percent}].
+    var steps = []; try { steps = JSON.parse(buyForm.getAttribute('data-volume') || '[]'); } catch (e) { steps = []; }
+    var step = steps.find(function (v) { return n >= v.seats; });
+    var volume = step ? step.percent : 0;
+    var usual = count ? multi + volume : 0;
+    // The founding offer, while open, is used for the first year when it's bigger than the usual discount.
+    var offer = Number(buyForm.getAttribute('data-founding')) || 0;
+    var founding = count && offer > usual ? offer : 0;
+    var pct = founding || usual;
     var before = sum * n;
     var off = Math.round(before * pct) / 100;
-    document.getElementById('discount-label').textContent = founding ? 'Founding-customer offer (' + founding + '% off the first year)' : 'Multi-course discount (' + multi + '%)';
+    var parts = [];
+    if (multi) parts.push(multi + '% for two or more courses');
+    if (volume) parts.push(volume + '% for ' + step.seats + ' or more learners');
+    document.getElementById('discount-label').textContent = founding ? 'Founding-customer offer (' + founding + '% off the first year)' : 'Discount (' + parts.join(' + ') + ')';
     document.getElementById('total-label').textContent = founding ? 'Total for the first year' : 'Total per year';
-    document.getElementById('renew-note').hidden = !(founding && multi);
+    document.getElementById('renew-pct').textContent = usual + '%';
+    document.getElementById('renew-note').hidden = !(founding && usual);
     var full = buyForm.querySelector('input[name=plan][value=full]');
     document.getElementById('kit-bonus').hidden = !(full && full.checked && n >= Number(buyForm.getAttribute('data-kit')));
     document.getElementById('discount-line').hidden = !pct;

@@ -120,7 +120,8 @@ test('buy the Workplace bundle and Building with Claude together, then learn and
   assert.equal(c['discounts[0][coupon]'], 'gw-founding-20');
   assert.equal(S.state.coupons[0].duration, 'once');
   assert.equal(S.state.coupons[0].max_redemptions, '50');
-  assert.equal(c['metadata[multi]'], '1');
+  assert.equal(c['metadata[discount]'], '10');                          // the usual discount, for renewals
+  assert.equal(c['metadata[founding]'], '1');
   assert.equal(c['metadata[plans]'], 'full,building');
   assert.equal(c.customer_email, 'buyer@example.com');
 
@@ -128,12 +129,12 @@ test('buy the Workplace bundle and Building with Claude together, then learn and
   const buyer = S.state.users.find(function (u) { return u.email === 'buyer@example.com'; });
   const event = { type: 'checkout.session.completed', data: { object: {
     mode: 'subscription', subscription: 'sub_1', customer: 'cus_1', client_reference_id: buyer.id,
-    customer_email: 'buyer@example.com', metadata: { plans: 'full,building', seats: '3', multi: '1' }
+    customer_email: 'buyer@example.com', metadata: { plans: 'full,building', seats: '3', discount: '10', founding: '1' }
   } } };
   assert.equal((await signed(event)).status, 200);
   assert.equal((await signed(event)).status, 200);                    // sent twice: still one licence
   // The multi-course discount is put on the subscription for renewals.
-  assert.ok((S.state.stripeUpdates || []).some(function (f) { return f['discounts[0][coupon]'] === 'gw-multi-course-10'; }));
+  assert.ok((S.state.stripeUpdates || []).some(function (f) { return f['discounts[0][coupon]'] === 'gw-discount-10'; }));
   assert.equal(S.state.licences.length, 1);
   assert.equal(S.state.licences[0].seats, 3);
   assert.equal(S.state.members[0].role, 'admin');
@@ -622,6 +623,11 @@ test('a school licence covers 100 staff, and a big Workplace bundle comes with t
   await page.goto(SITE + '/pricing.html?add=full');
   await page.fill('#seats', '50');
   assert.equal(await page.isVisible('#kit-bonus'), true);
+  // Volume pricing: from 250 learners, 25% off, bigger than the founding offer, so it's used from the start.
+  await page.fill('#seats', '250');
+  assert.match(await page.textContent('#discount-label'), /25% for 250 or more learners/);
+  assert.equal(await page.textContent('#total'), 'US$18,562.50');            // 250 × US$99, less 25%
+  assert.equal(await page.isVisible('#renew-note'), false);
   await page.click('#school-buy');
   await page.waitForURL(/signup(\.html)?\?/);
   await signUp(page, 'head@school.example');

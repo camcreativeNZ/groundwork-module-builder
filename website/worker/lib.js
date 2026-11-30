@@ -1,7 +1,7 @@
 // Small pure helpers for the website server, kept separate so they can be tested.
 
-import { PLANS, PLAN_ORDER, MULTI_DISCOUNT } from './plans.mjs';
-export { PLANS, PLAN_ORDER, MULTI_DISCOUNT };
+import { PLANS, PLAN_ORDER, MULTI_DISCOUNT, volumePercent } from './plans.mjs';
+export { PLANS, PLAN_ORDER, MULTI_DISCOUNT, volumePercent };
 
 // Which modules a person's plans open. `plans` is one plan key or a list of them (someone can hold
 // several courses). Foundations opens F1 to F8; the full suite opens everything except Building with Claude.
@@ -25,10 +25,12 @@ export function cart(keys) {
 }
 
 // The yearly price in US dollars for some seats on a tidied list of plans, after any discount.
+// The discount (as a percentage) is the multi-course discount plus any volume discount for the seats.
 export function cartTotal(plans, seats) {
   const c = cart(plans);
+  const pct = c.discount + volumePercent(seats);
   const full = c.plans.reduce(function (t, k) { return t + PLANS[k].price; }, 0) * seats;
-  return { before: Math.round(full * 100) / 100, discount: c.discount, total: Math.round(full * (100 - c.discount)) / 100 };
+  return { before: Math.round(full * 100) / 100, discount: pct, total: Math.round(full * (100 - pct)) / 100 };
 }
 
 export function readCookie(header, name) {

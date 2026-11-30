@@ -4,7 +4,8 @@
 const { esc, md } = require('./layout');
 const { pathwayStats, hours } = require('./home');
 const { COURSES, TOOLKIT, courseGrid, priceCards } = require('./catalogue');
-const { PLANS, PLAN_ORDER, ONE_OFF, MULTI_DISCOUNT, FOUNDING, foundingOpen } = require('../worker/plans.mjs');
+const { PLANS, PLAN_ORDER, ONE_OFF, MULTI_DISCOUNT, FOUNDING, foundingOpen, VOLUME } = require('../worker/plans.mjs');
+const volumeWords = VOLUME.slice().reverse().map(function (v) { return v.percent + '% off from ' + v.seats + ' learners'; }).join(' and ');
 const schoolPlan = PLANS['educators-school'];
 function longDate(d) { return new Date(d + 'T00:00:00Z').toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); }
 
@@ -297,6 +298,7 @@ function pricing(modules, all) {
     ['Do I need a learning management system (LMS)?', 'No. Your people take the courses in their web browser, and you invite learners, manage seats and download progress reports from your team admin page. If your organisation already has an LMS, you can buy a SCORM licence and load the modules into it instead.'],
     ['Why pay when there are free AI courses?', 'Free courses, including those from AI companies, are a good start for individuals. Groundwork is built for organisations: you set up your whole team in minutes, see who has finished, download progress reports and give everyone a certificate. Our modules practise real workplace situations, and most of our courses work with any AI tool, so one programme covers your whole team.'],
     ['Is there a price for whole schools?', 'Yes. A school licence for AI for Educators costs ' + usd(schoolPlan.price) + ' a year and covers up to ' + schoolPlan.staff + ' staff. For larger schools or groups of schools, please contact us.'],
+    ['Do larger teams get a discount?', 'Yes. You get ' + volumeWords + '. This adds to the ' + MULTI_DISCOUNT.percent + '% multi-course discount, applies every year you renew, and goes up automatically if you add seats later. For 500 or more learners, ask us for a quote.'],
     ['Can I buy for just myself?', 'Yes. Buy one seat and you\'re both the buyer and the learner.'],
     ['Can I add more learners later?', 'Yes. Buy extra seats from your team admin page at any time. They renew on the same date as your other seats.'],
     ['What happens when someone leaves?', 'Remove them from your team and the seat is free for someone else.'],
@@ -334,7 +336,7 @@ function pricing(modules, all) {
         + (c.plan === 'educators' ? row(schoolPlan.name, 'A whole school, up to ' + schoolPlan.staff + ' staff.', count(c.level), usd(schoolPlan.price) + ' per school', 'No', '', '#school') : '');
     }).join('');
   return pageHead('Pricing', 'Simple pricing, per learner, per year',
-    'Prices are in US dollars. Buy 1 seat or 499 with no minimum order. Seats renew each year. Buy two or more courses together and get ' + MULTI_DISCOUNT.percent + '% off. Everything runs in your web browser, so you don\'t need a learning management system (LMS).') + `
+    'Prices are in US dollars. Buy 1 seat or 499 with no minimum order. Seats renew each year. Buy two or more courses together and get ' + MULTI_DISCOUNT.percent + '% off, and save more with 100 or more learners. Everything runs in your web browser, so you don\'t need a learning management system (LMS).') + `
 <section class="band" style="padding-top:1rem"><div class="wrap">
   ${foundingOpen() ? '<p class="notice founding" id="founding">Founding-customer offer: ' + FOUNDING.percent + '% off your first year, for our first ' + FOUNDING.customers + ' customers. Ends ' + longDate(FOUNDING.until) + '.</p>' : ''}
   ${priceCards('', modules.length, 'h2')}
@@ -350,7 +352,7 @@ function pricing(modules, all) {
     </div>
   </div>
 
-  <form class="checkout" id="checkout" aria-labelledby="checkout-h" data-discount="${MULTI_DISCOUNT.percent}" data-min="${MULTI_DISCOUNT.minCourses}" data-founding="${foundingOpen() ? FOUNDING.percent : 0}" data-kit="${ONE_OFF.toolkit.freeWithBundleSeats}" novalidate>
+  <form class="checkout" id="checkout" aria-labelledby="checkout-h" data-discount="${MULTI_DISCOUNT.percent}" data-min="${MULTI_DISCOUNT.minCourses}" data-founding="${foundingOpen() ? FOUNDING.percent : 0}" data-volume='${JSON.stringify(VOLUME)}' data-kit="${ONE_OFF.toolkit.freeWithBundleSeats}" novalidate>
     <h2 id="checkout-h" class="h3">Buy seats</h2>
     <fieldset class="plan-picks">
       <legend>Choose your courses <span class="opt">(prices per learner, per year)</span></legend>
@@ -365,9 +367,9 @@ function pricing(modules, all) {
         <p><span id="total-label">Total per year</span>: <strong id="total">${usd(PLANS.full.price * 10)}</strong></p>
       </div>
     </div>
-    <p class="small-note" id="renew-note" hidden>From your second year, the ${MULTI_DISCOUNT.percent}% multi-course discount applies instead.</p>
+    <p class="small-note" id="renew-note" hidden>From your second year, your usual discount of <span id="renew-pct">${MULTI_DISCOUNT.percent}%</span> applies instead.</p>
     <p class="notice" id="kit-bonus" hidden>With ${ONE_OFF.toolkit.freeWithBundleSeats} or more Workplace bundle seats, the ${esc(TOOLKIT.name)} (${usd(ONE_OFF.toolkit.price)}) is included free. You'll find it on your My learning page.</p>
-    <p class="small-note">Everyone on your team gets every course you buy, so choose the number of people who need them.</p>
+    <p class="small-note">Everyone on your team gets every course you buy, so choose the number of people who need them. Larger teams save more: ${volumeWords}, on top of the multi-course discount.</p>
     <p class="form-error" id="checkout-error" role="alert" hidden></p>
     <button class="btn btn-primary" type="submit">Continue to payment</button>
     <p class="small-note" id="checkout-note">You'll create an account (or log in), then pay securely by card. In this test version no real payment is taken.</p>

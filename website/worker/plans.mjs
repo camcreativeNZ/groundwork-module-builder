@@ -31,8 +31,14 @@ export const ONE_OFF = {
 // The full suite counts as one course. One-off purchases and SCORM licences are left out.
 export const MULTI_DISCOUNT = { percent: 10, minCourses: 2 };
 
+// Volume pricing on yearly courses: this much off from this many learners (biggest first). It adds to the
+// multi-course discount, applies at renewal too, and goes up when a team adds seats. Not for school licences.
+export const VOLUME = [{ seats: 250, percent: 25 }, { seats: 100, percent: 15 }];
+export function volumePercent(seats) { const v = VOLUME.find(function (x) { return seats >= x.seats; }); return v ? v.percent : 0; }
+
 // Founding-customer offer: this much off the first year, for the first `customers` buyers, until `until`
-// (a date, YYYY-MM-DD). In the first year it replaces the multi-course discount, which starts at renewal.
+// (a date, YYYY-MM-DD). In the first year a buyer gets the founding offer or their usual discount
+// (multi-course plus volume), whichever is bigger; the usual discount then carries on at renewal.
 // Set `until` to three months after launch; null turns the offer off. Stripe enforces both limits.
 export const FOUNDING = { percent: 20, customers: 50, until: '2027-03-01' };
 export function foundingOpen(now) { return !!FOUNDING.until && (now || Date.now()) < Date.parse(FOUNDING.until + 'T00:00:00Z'); }

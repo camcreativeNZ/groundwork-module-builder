@@ -106,7 +106,7 @@ function priceCards(pre, claudeCount, h) {
           <${h}>Mix and match</${h}>
           <p class="amount"><span class="from">from</span> ${money(from)}<small>per learner, per year, per course</small></p>
           <p class="price-lede">Choose the courses each team needs.</p>
-          <ul><li>Learn in the browser: no LMS needed</li><li>Buy any course on its own</li><li>Buy two or more and save ${MULTI_DISCOUNT.percent}% every year</li><li>Includes Building with Claude, for technical teams</li></ul>
+          <ul><li>Learn in the browser: no LMS needed</li><li>Buy any course on its own</li><li>Buy two or more and save ${MULTI_DISCOUNT.percent}% every year</li><li>100 or more learners: save up to a further 25%</li><li>Includes Building with Claude, for technical teams</li></ul>
           <a class="btn btn-secondary" href="${pre}pricing.html#courses">Compare the courses</a>
         </div>
         <div class="price featured" id="full-suite">

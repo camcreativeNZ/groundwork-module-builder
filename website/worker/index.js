@@ -6,7 +6,7 @@
 //   STRIPE_PRICE_FOUNDATIONS, EMAIL_FROM
 // Secrets (npx wrangler secret put ...): SUPABASE_SECRET_KEY, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY
 
-import { planAllows, verifyStripeSignature, readCookie, json, cart, PLANS, MULTI_DISCOUNT } from './lib.js';
+import { planAllows, verifyStripeSignature, readCookie, json, cart, PLANS, volumePercent } from './lib.js';
 import { ONE_OFF, FOUNDING, foundingOpen } from './plans.mjs';
 import { team } from './team.js';
 import { owner } from './owner.js';
@@ -139,13 +139,14 @@ async function checkout(request, env) {
     form['line_items[' + i + '][price]'] = await priceFor(env, c.plans[i]);
     form['line_items[' + i + '][quantity]'] = String(seats);
   }
-  // Stripe takes one coupon at checkout. The founding offer, while it's open, wins for the first year; the
-  // multi-course discount is then added to the subscription once it exists (see the webhook).
-  const founding = await foundingCoupon(env);
-  if (founding) {
-    form['discounts[0][coupon]'] = founding;
-    if (c.discount) form['metadata[multi]'] = '1';
-  } else if (c.discount) form['discounts[0][coupon]'] = await multiCoupon(env);
+  // The usual discount: multi-course plus volume, for the life of the subscription. Stripe takes one coupon at
+  // checkout, so when the founding offer is bigger it is used for the first year, and the usual discount is
+  // added to the subscription once it exists (see the webhook).
+  const usual = c.discount + volumePercent(seats);
+  form['metadata[discount]'] = String(usual);
+  const founding = (await foundingCoupon(env, usual));
+  if (founding) { form['discounts[0][coupon]'] = founding; form['metadata[founding]'] = '1'; }
+  else if (usual) form['discounts[0][coupon]'] = await discountCoupon(env, usual);
   try {
     const s = await stripe(env, 'POST', 'checkout/sessions', form);
     return json({ url: s.url });
@@ -174,7 +175,7 @@ async function schoolCheckout(request, env) {
     success_url: env.SITE_URL + '/my-learning.html?paid=1',
     cancel_url: env.SITE_URL + '/pricing.html?cancelled=1#school'
   };
-  const founding = await foundingCoupon(env);
+  const founding = await foundingCoupon(env, 0);
   if (founding) form['discounts[0][coupon]'] = founding;
   try {
     const s = await stripe(env, 'POST', 'checkout/sessions', form);
@@ -253,19 +254,21 @@ async function priceFor(env, key) {
   return id;
 }
 
-// The multi-course discount, as a Stripe coupon that lasts for the life of the subscription.
-async function multiCoupon(env) {
-  const id = 'gw-multi-course-' + MULTI_DISCOUNT.percent;
+// The usual discount (multi-course plus volume) as a Stripe coupon that lasts for the life of the
+// subscription: one coupon per percentage, made the first time it's needed.
+async function discountCoupon(env, percent) {
+  const id = 'gw-discount-' + percent;
   const r = await fetch(stripeApi(env) + 'coupons/' + id, { headers: { Authorization: 'Bearer ' + env.STRIPE_SECRET_KEY } });
   if (r.ok) return id;
-  await stripe(env, 'POST', 'coupons', { id, percent_off: String(MULTI_DISCOUNT.percent), duration: 'forever', name: 'Multi-course discount (' + MULTI_DISCOUNT.percent + '%)' });
+  await stripe(env, 'POST', 'coupons', { id, percent_off: String(percent), duration: 'forever', name: 'Groundwork discount (' + percent + '%)' });
   return id;
 }
 
 // The founding-customer offer as a Stripe coupon: off the first year only, limited to the first customers
-// and to the offer's end date. Returns null when the offer is closed or used up.
-async function foundingCoupon(env) {
-  if (!foundingOpen()) return null;
+// and to the offer's end date. Returns null when the offer is closed or used up, or isn't bigger than the
+// buyer's usual discount.
+async function foundingCoupon(env, usual) {
+  if (!foundingOpen() || FOUNDING.percent <= usual) return null;
   const id = 'gw-founding-' + FOUNDING.percent;
   const r = await fetch(stripeApi(env) + 'coupons/' + id, { headers: { Authorization: 'Bearer ' + env.STRIPE_SECRET_KEY } });
   if (r.ok) { const c = await r.json(); return c.valid === false ? null : id; }
@@ -313,10 +316,11 @@ async function stripeWebhook(request, env) {
     });
     // The buyer is the admin, and takes a seat (they can change this on the Team page).
     await db(env, 'members', 'POST', { team_id: team.id, email: email.toLowerCase(), user_id: o.client_reference_id, role: 'admin', learner: true });
-    // Bought with the founding offer and two or more courses: the multi-course discount starts at renewal.
-    if (o.metadata.multi === '1') {
-      try { await stripe(env, 'POST', 'subscriptions/' + encodeURIComponent(o.subscription), { 'discounts[0][coupon]': await multiCoupon(env) }); }
-      catch (e) { console.error('Multi-course discount after founding offer: ' + e.message); }
+    // Bought with the founding offer: the usual discount (if any) takes over from renewal.
+    const usual = Number(o.metadata.discount) || (o.metadata.multi === '1' ? 10 : 0);
+    if (usual && (o.metadata.founding === '1' || o.metadata.multi === '1')) {
+      try { await stripe(env, 'POST', 'subscriptions/' + encodeURIComponent(o.subscription), { 'discounts[0][coupon]': await discountCoupon(env, usual) }); }
+      catch (e) { console.error('Usual discount after founding offer: ' + e.message); }
     }
     // A big enough Workplace bundle comes with the Rollout Toolkit.
     if (plans.includes('full') && seats >= ONE_OFF.toolkit.freeWithBundleSeats) {
@@ -429,7 +433,7 @@ async function sendEmails(env, list) {
 }
 
 // What the Team and Owner pages' server side (team.js, owner.js) is allowed to use.
-const TOOLS = { db, getUser, stripe, sendEmails };
+const TOOLS = { db, getUser, stripe, sendEmails, discountCoupon };
 
 async function sendEmail(env, m) {
   const r = await fetch((env.RESEND_API || 'https://api.resend.com/') + 'emails', {
