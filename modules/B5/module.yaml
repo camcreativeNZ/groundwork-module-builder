@@ -1,0 +1,203 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI for Small Business Owners (tool-neutral). No product names, logos, screenshots or real prices.
+# New story. The consultant is fictional.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/Sqy3FXeDSRvD6UvGPCpy85
+
+id: B5
+title: Choosing and paying for AI tools
+level: AI for Small Business Owners
+version: 1
+minutes: 17
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: need, label: Need }
+  - { id: terms, label: Terms }
+  - { id: trial, label: Trial }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Tobias
+    story: |
+      Tobias is a business consultant who works on his own. Over the past year he has:
+
+      - signed up for ==three AI subscriptions==, and used one of them twice
+      - pasted ==client reports== into a free AI tool to summarise them
+
+      One evening he reads the free tool's terms. They say it ==can use what he types to train its AI==.
+    image:
+      file: assets/tobias-subscriptions.svg
+      alt: A consultant at his desk looking worried at a long list of monthly subscriptions
+    reflection:
+      question: What should Tobias have checked before signing up?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **What he needed it for, what the terms say about his information, and whether it was worth the money.**
+
+        In this module you'll choose tools by your *need*, read the *terms* that matter, and run a *trial* before you commit.
+
+  # ---------- 2. Three steps ----------
+  - template: flip-cards
+    title: Three steps to choosing a tool
+    menu_title: The three steps
+    intro: Select each card to see what it means.
+    cards:
+      - { part: need, back: "start with the jobs, not the tool. One good tool often covers most of a small business's needs." }
+      - { part: terms, back: "check where your information goes, whether it's used to train the AI, whether you can switch that off, and who can see it." }
+      - { part: trial, back: "try it on real work, with private details removed, for a few weeks. Then keep it or cancel it before it renews." }
+    tip: "**Tip:** some free tools use what you type to improve their AI. Paid business plans often give you more control. Either way, check the terms."
+
+  # ---------- 3 to 5. Tobias sorts out his tools ----------
+  - template: step-builder
+    prompt_label: "Tobias's prompt"
+    steps:
+      - part: need
+        menu_title: Need
+        title: "Need: start with the jobs"
+        content:
+          - Tobias uses the one tool he trusts most to help him decide. First, he lists what he actually does each week.
+          - tip: "**Tip:** if two tools do the same job, you probably only need one."
+        adds: "I'm a business consultant working on my own. My weekly tasks are: client reports, proposals, meeting notes, invoices, research and social posts. Which of these is an AI writing tool most likely to help with?"
+        reply: |
+          *Most likely: drafting proposals and reports, summarising meeting notes, and early research. Some help: social posts. Least useful: invoices, which your accounting software handles better.*
+        note: "Two of Tobias's subscriptions do the same job."
+
+      - part: terms
+        menu_title: Terms
+        title: "Terms: what happens to your information"
+        content:
+          - "Tobias pastes the free tool's privacy terms and asks plain questions."
+          - tip: "**Tip:** AI can help you read terms, but read the key section yourself before you rely on it."
+        adds: "Here are the tool's privacy terms. In plain English: is what I type used to train the AI? Can I switch that off? Where is it stored, and who can see it?"
+        reply: |
+          *Section 4 says what you type may be used to improve the service, unless you switch off "Improve the model" in Settings. Your information may be stored in other countries. Staff may review some chats for safety.*
+        note: Tobias reads section 4 himself. The summary is right. He switches training off and stops pasting in client reports.
+
+      - part: trial
+        menu_title: Trial
+        title: "Trial: test it, then decide"
+        content:
+          - Tobias asks for a simple plan to decide about the paid tool.
+          - tip: "**Tip:** put the renewal date in your calendar the day you sign up."
+        adds: "Give me a simple one-month plan to decide whether to keep my paid AI tool."
+        reply: |
+          *Weeks 1 to 3: use it for every proposal and report, with client names removed, and note the time saved. Week 4: compare the time saved with the cost. Decide before the renewal date.*
+        note: Tobias cancels two subscriptions and keeps one, with training switched off.
+        success: "Need, terms, trial: one tool that fits, and his clients' information protected."
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Check a tool before you pay
+    menu_title: Try it
+    intro: Check an AI tool you use or are thinking about, or use our example. Your answers become a tool check you can keep.
+    task: "**Our example:** a paid AI writing tool for a small accounting practice."
+    fields:
+      - part: need
+        label: "Jobs: what jobs do you need an AI tool for?"
+        placeholder: Drafting client letters and summarising long documents.
+        rows: 2
+      - part: need
+        label: "Already paying: do you already pay for anything that does this?"
+        placeholder: "Our office software has some AI features. We haven't tried them yet."
+        rows: 2
+      - part: terms
+        label: "Training: is what you type used to train the AI, and can you switch that off?"
+        placeholder: Yes, but it can be switched off in the settings for business plans.
+        rows: 2
+      - part: terms
+        label: "Storage: where is your information stored, and who can see it?"
+        placeholder: Stored overseas. Staff only see it if we ask for support.
+        rows: 2
+      - part: trial
+        label: "Plan: how will you test it, and when will you decide?"
+        placeholder: "One month on real letters, with client names removed. Decide before it renews on the 14th."
+        rows: 2
+    result_label: Your tool check
+    empty_text: Your tool check will appear here as you type.
+    copy_label: Copy tool check
+    copied_text: Copied. Keep it with your notes on the tool.
+    checklist:
+      title: Before you pay
+      items:
+        - "You know what jobs it's for."
+        - "You've read the terms on training and storage yourself."
+        - "Training on your information is off, or you're comfortable with it."
+        - "You've set a reminder before it renews."
+        - You can export or delete your information if you leave.
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your tool checklist.
+    questions:
+      - question: "A free tool's terms say what you type may be used to train its AI. You've been pasting in client reports. What should you do first?"
+        options:
+          a: "Nothing, as everyone does it"
+          b: Stop putting client information in, and switch off training if you can
+          c: "Paste in more, so the AI learns your style"
+        answer: b
+        feedback: Protect client information first. Then decide whether the tool is right for you.
+
+      - question: "What's the best first step when choosing an AI tool?"
+        options:
+          a: Pick the one with the best advert
+          b: List the jobs you need it for
+          c: Sign up for several and see
+        answer: b
+        feedback: Start with the jobs. Then find the tool.
+
+      - type: match
+        question: Match each action to its step.
+        choice_word: step
+        choices: [Need, Terms, Trial]
+        lines:
+          - { text: "List the weekly jobs you want help with.", answer: Need }
+          - { text: "Check whether what you type trains the AI.", answer: Terms }
+          - { text: "Use it for a month, then decide before it renews.", answer: Trial }
+        feedback: Need, terms, trial.
+
+      - question: "Bruce asks an AI tool to summarise another tool's terms. It says \"your information is never used for training.\" What next?"
+        options:
+          a: "Rely on it, as AI read the whole document"
+          b: Read that section of the terms himself before relying on it
+          c: Ask a different AI tool the same question
+        answer: b
+        feedback: AI can misread terms. Check the key section yourself.
+
+      - question: Callie pays for four AI subscriptions but only uses one. What should she do?
+        options:
+          a: "Keep them all, just in case"
+          b: "Cancel the ones she doesn't use, before they renew"
+          c: Use all four for the same job
+        answer: b
+        feedback: Small monthly costs add up. Keep what earns its place.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your tool checklist
+    menu_title: Take away
+    intro: You can now choose AI tools by what you need, check their terms and test them before you commit. Download your tool checklist.
+    table:
+      caption: "Tool checklist: Need, Terms and Trial"
+      columns: [Step, Ask yourself, Example]
+      rows:
+        - part: need
+          cells: ["Which jobs will I use it for? Do I already have something that does this?", "\"Proposals and meeting notes. One tool is enough.\""]
+        - part: terms
+          cells: ["Does what I type train the AI? Can I switch it off? Where is it stored?", "\"Training switched off. Stored overseas.\""]
+        - part: trial
+          cells: ["How will I test it, and when do I decide?", "\"One month, then decide before it renews.\""]
+    job_aid:
+      title: Tool checklist
+      intro: Run every AI tool through these three steps before you pay.
+      footer: "**This isn't legal advice.** For anything you're unsure about in a tool's terms, ask the provider in writing."
+    next: "**Next:** B6, Simple AI rules for you and your staff."

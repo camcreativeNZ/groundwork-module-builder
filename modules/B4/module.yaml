@@ -1,0 +1,210 @@
+# Groundwork AI Training module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: AI for Small Business Owners (tool-neutral). No product names, logos or screenshots.
+# New story. The cleaning company is fictional.
+# Storyboard (approved by Cam, 30 November 2026): https://claude.ai/artifact/9mUa1gcLv2T3FrKufCLAAD
+
+id: B4
+title: "Admin: invoices, rosters, notes and planning"
+level: AI for Small Business Owners
+version: 1
+minutes: 17
+language: en-NZ
+pass_mark: 4
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: template, label: Template }
+  - { id: tidy, label: Tidy }
+  - { id: tally, label: Tally }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Farah
+    story: |
+      Farah runs a cleaning company with eight staff. Every Sunday night, after the kids are in bed, she:
+
+      - ==rebuilds the roster== from a week of texts about who can work when
+      - ==chases three late payments==, writing each email from scratch
+      - ==types up scribbled notes== from client visits
+
+      She's tired of losing her Sunday nights.
+    image:
+      file: assets/farah-admin.svg
+      alt: A business owner at her kitchen table at night with a laptop, a calendar and a pile of notes
+    reflection:
+      question: "Which of Farah's jobs could AI help with, and which need care?"
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **AI can draft the reminders, tidy the notes and help lay out the week, but it isn't a calculator or a payroll system.** Numbers get checked in your own software, and bank details, phone numbers and home addresses stay out.
+
+        In this module you'll use a *template*, *tidy* your notes and *tally* the numbers yourself.
+
+  # ---------- 2. Three steps ----------
+  - template: flip-cards
+    title: Three steps to faster admin
+    menu_title: The three steps
+    intro: Select each card to see what it means.
+    cards:
+      - { part: template, back: "write a prompt once, with placeholders like [Customer] and [amount], and save it for jobs you do every week." }
+      - { part: tidy, back: "paste rough notes or lists, and ask for them in a clear order, a short email or a table." }
+      - { part: tally, back: "AI can get sums wrong. Check every total, date and hour in your own accounting or rostering software." }
+    tip: "**Tip:** keep bank details, staff phone numbers and home addresses out of the AI tool. First names or initials are enough."
+
+  # ---------- 3 to 5. Farah's Sunday night ----------
+  - template: step-builder
+    prompt_label: "Farah's prompt"
+    steps:
+      - part: template
+        menu_title: Template
+        title: "Template: write it once"
+        content:
+          - Farah writes a payment reminder prompt she can use every week, with placeholders instead of real details.
+          - tip: "**Tip:** save your template in a note on your phone or computer, ready to copy."
+        adds: "Write a polite payment reminder. Invoice [number] for [amount] is [days] days overdue. The customer is [Customer]. Keep it short and friendly, and say how to pay: by bank transfer, using the details on the invoice."
+        reply: |
+          *Hi [Customer], just a friendly reminder that invoice [number] for [amount] is now [days] days overdue. You can pay by bank transfer using the details on the invoice. If you've already paid, thank you, and please ignore this. Farah*
+        note: Three reminders done in five minutes. Farah fills in the details herself.
+
+      - part: tidy
+        menu_title: Tidy
+        title: "Tidy: rough notes in, clear notes out"
+        content:
+          - "Farah pastes her scribbled visit notes, with the client's name left out."
+          - tip: "**Tip:** ask for the format you need, such as a short email, a list or a table."
+        adds: "Now turn these visit notes into a short, friendly update for the client: 'kitchen done, oven extra 30 min, bathroom tap dripping tell owner, back Tues'."
+        reply: |
+          *Hi [Client], today we cleaned the kitchen, including a deep clean of the oven (an extra 30 minutes). We noticed the bathroom tap is dripping, so you may want to get it looked at. See you on Tuesday.*
+        note: Clear and polite, in seconds.
+
+      - part: tally
+        menu_title: Tally
+        title: "Tally: check the numbers yourself"
+        content:
+          - "Farah asks the AI to add up the week's hours from her roster."
+          - tip: "**Tip:** use AI to lay out the roster, but let your software do the maths."
+        adds: "Add up this week's hours: Mon 8, Tue 7.5, Wed 8, Thu 6.5, Fri 8, Sat 3."
+        reply: |
+          *Total: ==38 hours.==*
+        note: "Farah's rostering software says 41. The AI got it wrong, so Farah uses the software's total for pay."
+        success: "Template, tidy, tally: admin done in half the time, and every number checked."
+
+  # ---------- 6. Practice ----------
+  - template: try-it
+    title: Build a weekly admin prompt
+    menu_title: Try it
+    intro: Build a prompt for an admin job you do every week, or use our example. Your answers become a prompt you can save and reuse.
+    task: "**Our example business:** a garden maintenance business that sends each client a summary after every visit."
+    fields:
+      - part: template
+        label: "The job: which admin job do you do every week?"
+        placeholder: Sending each client a short summary after their visit.
+        rows: 2
+      - part: template
+        label: "Every time: what should every version include? Use placeholders for personal details."
+        placeholder: "[Client], the date, what we did, anything they should know, and the next visit."
+        rows: 2
+      - part: tidy
+        label: "Your notes: paste an example of your rough notes."
+        placeholder: hedges trimmed, lawn mowed, roses need spray, gate latch broken, back in 2 wks
+        rows: 3
+      - part: tidy
+        label: "Format: how should it look?"
+        placeholder: A short, friendly email with a bulleted list. Under 100 words.
+        rows: 2
+      - part: tally
+        label: "Leave for me: which numbers should AI leave for you?"
+        placeholder: "Don't add up times or charges. Leave [charges] for me to fill in."
+        rows: 2
+    result_label: Your prompt
+    empty_text: Your prompt will appear here as you type.
+    copy_label: Copy prompt
+    copied_text: Copied. Save it somewhere easy to find, then paste it into your AI tool.
+    checklist:
+      title: Before you use it
+      items:
+        - "You've saved the prompt somewhere easy to find."
+        - You add real names and details only after the AI step.
+        - Every total, date and hour is checked in your own software.
+        - No bank details, phone numbers or home addresses went in.
+
+  # ---------- 7. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your admin prompt pack.
+    questions:
+      - question: The AI adds up your staff hours as 38. Your rostering software says 41. What do you do?
+        options:
+          a: "Use 38, because AI is quicker"
+          b: Split the difference
+          c: "Use the software's total, and check the roster"
+        answer: c
+        feedback: AI can get sums wrong. Your own software does the maths.
+
+      - question: Which is safest to paste into an AI tool?
+        options:
+          a: Rough visit notes, with names and addresses removed
+          b: Your staff contact list with phone numbers
+          c: "Your online banking login, so it can check payments"
+        answer: a
+        feedback: Remove personal details first. Never share logins or bank details.
+
+      - type: match
+        question: Match each action to its step.
+        choice_word: step
+        choices: [Template, Tidy, Tally]
+        lines:
+          - { text: "Save a reminder prompt with [Customer] and [amount].", answer: Template }
+          - { text: "Turn scribbled notes into a short client update.", answer: Tidy }
+          - { text: "Check the week's hours in your rostering software.", answer: Tally }
+        feedback: Template, tidy, tally.
+
+      - question: "Anaya runs a dog-walking business and sends the same reminder email every week. What's the quickest safe way to use AI?"
+        options:
+          a: Write a new prompt each week
+          b: Save a template prompt with placeholders, and reuse it
+          c: "Give the AI her customers' email addresses so it can send them"
+        answer: b
+        feedback: Write it once, save it, and fill in the details yourself.
+
+      - question: Why use placeholders like [Customer] and [amount]?
+        options:
+          a: They make the AI work faster
+          b: So personal and money details stay out of the AI tool, and you add them yourself
+          c: "The AI can't read real names"
+        answer: b
+        feedback: The AI can write the email without knowing who it's for.
+
+  # ---------- 8. Take away ----------
+  - template: take-away
+    title: Your admin prompt pack
+    menu_title: Take away
+    intro: You can now hand routine admin writing to AI, and keep the numbers safe. Download your admin prompt pack.
+    table:
+      caption: "Admin prompt pack: Template, Tidy and Tally"
+      columns: [Step, Ask yourself, Example]
+      rows:
+        - part: template
+          cells: ["Could I reuse this prompt every week?", "\"Payment reminder with [Customer], [number] and [amount].\""]
+        - part: tidy
+          cells: ["Have I said what format I want?", "\"A short, friendly client update.\""]
+        - part: tally
+          cells: ["Have I checked every number in my own software?", "\"Hours and totals from the rostering software, not the AI.\""]
+    job_aid:
+      title: Admin prompt pack
+      intro: Three steps, plus starter prompts for a payment reminder, a visit summary and a weekly plan.
+      all_together_label: "Starter prompts:"
+      all_together: |
+        **Payment reminder:** "Write a polite payment reminder. Invoice [number] for [amount] is [days] days overdue. The customer is [Customer]. Keep it short and friendly."
+
+        **Visit summary:** "Turn these notes into a short, friendly update for [Client], with a bulleted list, under 100 words: [notes]."
+
+        **Weekly plan:** "Lay out this week's jobs as a table by day, using first names only. Don't add up any hours: [list]."
+      footer: "**Keep out:** bank details, logins, staff phone numbers and home addresses."
+    next: "**Next:** B5, Choosing and paying for AI tools."

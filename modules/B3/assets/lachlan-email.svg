@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220">
+  <rect x="10" y="176" width="300" height="10" rx="3" class="ill-desk"/>
+  <circle cx="268" cy="40" r="18" class="ill-p4"/>
+  <circle cx="276" cy="34" r="16" class="ill-screen"/>
+  <rect x="200" y="120" width="90" height="56" rx="3" class="ill-p1"/>
+  <g class="ill-lines"><rect x="208" y="132" width="74" height="5" rx="2"/><rect x="208" y="146" width="60" height="5" rx="2"/><rect x="208" y="160" width="68" height="5" rx="2"/></g>
+  <circle cx="110" cy="78" r="24" fill="#c99a72"/>
+  <path d="M84 72 Q84 50 110 50 Q136 50 136 72 L84 72 Z" class="ill-p2"/>
+  <rect x="80" y="68" width="60" height="7" rx="3" class="ill-p2"/>
+  <circle cx="102" cy="82" r="2.5" class="ill-ink"/><circle cx="118" cy="82" r="2.5" class="ill-ink"/>
+  <path d="M102 96 L118 96" class="ill-stroke"/>
+  <path d="M70 176 Q76 114 110 110 Q144 114 150 176 Z" class="ill-shirt"/>
+  <rect x="140" y="104" width="34" height="56" rx="5" class="ill-screen"/>
+  <g class="ill-lines"><rect x="146" y="116" width="22" height="4" rx="2"/><rect x="146" y="126" width="18" height="4" rx="2"/><rect x="146" y="136" width="22" height="4" rx="2"/></g>
+  <text x="178" y="98" class="ill-label">!</text>
+</svg>
