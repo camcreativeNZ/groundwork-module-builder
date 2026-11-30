@@ -89,41 +89,54 @@ test('modules are locked until you log in', async function () {
   assert.equal(r2.status, 302);
 });
 
-test('buy the full suite, then learn and save progress', async function () {
+test('buy the full suite and Building with Claude together, then learn and save progress', async function () {
   const page = await newPage();
   await page.goto(SITE + '/pricing.html');
-  await page.selectOption('#plan', 'full');
+  assert.equal(await page.isChecked('#pick-full'), true);
+  assert.equal(await page.isDisabled('#pick-essentials'), true);             // the full suite already has it
+  await page.check('#pick-building');
   await page.fill('#seats', '3');
+  assert.equal(await page.isVisible('#discount-line'), true);
+  assert.equal(await page.textContent('#total'), 'US$378');                  // (60 + 80) × 3, less 10%
+  await axe(page, 'pricing with two courses');
   await page.click('#checkout button[type=submit]');
   await page.waitForURL(/signup(\.html)?\?/);
   await axe(page, 'signup');
   await signUp(page, 'buyer@example.com');
   await page.waitForURL(/pricing(\.html)?\?buy=1/);
   assert.equal(await page.inputValue('#seats'), '3');
-  assert.equal(await page.inputValue('#plan'), 'full');
+  assert.equal(await page.isChecked('#pick-full'), true);
+  assert.equal(await page.isChecked('#pick-building'), true);
   await page.click('#checkout button[type=submit]');
   await page.waitForURL(FAKE + '/stripe/pay');
   const c = S.state.checkouts[0].form;
   assert.equal(c['line_items[0][price]'], 'price_full_test');
   assert.equal(c['line_items[0][quantity]'], '3');
+  assert.equal(c['line_items[1][price]'], 'price_gw_building_year_8000');   // made in Stripe the first time
+  assert.equal(c['line_items[1][quantity]'], '3');
+  assert.equal(c['discounts[0][coupon]'], 'gw-multi-course-10');
+  assert.equal(S.state.coupons[0].duration, 'forever');
+  assert.equal(c['metadata[plans]'], 'full,building');
   assert.equal(c.customer_email, 'buyer@example.com');
 
   // Stripe tells our server the payment went through.
   const buyer = S.state.users.find(function (u) { return u.email === 'buyer@example.com'; });
   const event = { type: 'checkout.session.completed', data: { object: {
     mode: 'subscription', subscription: 'sub_1', customer: 'cus_1', client_reference_id: buyer.id,
-    customer_email: 'buyer@example.com', metadata: { plan: 'full', seats: '3' }
+    customer_email: 'buyer@example.com', metadata: { plans: 'full,building', seats: '3' }
   } } };
   assert.equal((await signed(event)).status, 200);
   assert.equal((await signed(event)).status, 200);                    // sent twice: still one licence
   assert.equal(S.state.licences.length, 1);
   assert.equal(S.state.licences[0].seats, 3);
   assert.equal(S.state.members[0].role, 'admin');
-  assert.equal(S.planOf(buyer.id), 'full');
+  assert.deepEqual(S.planOf(buyer.id), ['building', 'full']);
 
   await page.goto(SITE + '/my-learning.html?paid=1');
   await page.waitForSelector('#ml[aria-busy=false]');
-  assert.match(await page.textContent('#ml-plan'), /Full suite/);
+  assert.match(await page.textContent('#ml-plan'), /Full suite and Building with Claude/);
+  assert.equal(await page.isVisible('.ml-item[data-id=D1] [data-open]'), true);
+  assert.equal(await page.isVisible('.ml-item[data-id=W1] [data-open]'), true);
   assert.match(await page.textContent('#ml-notice'), /Your modules are ready/);
   assert.equal(await page.isVisible('.ml-item[data-id=P1] [data-open]'), true);
   assert.equal(await page.isVisible('.ml-item[data-id=F1] .ml-aid'), true);
@@ -199,7 +212,7 @@ test('a cancelled subscription closes the modules', async function () {
   assert.equal((await signed(event)).status, 200);
   assert.equal(S.state.licences[0].status, 'cancelled');
   const buyer = S.state.users.find(function (u) { return u.email === 'buyer@example.com'; });
-  assert.equal(S.planOf(buyer.id), null);
+  assert.deepEqual(S.planOf(buyer.id), []);
 });
 
 test('payment messages without a good signature are refused', async function () {
@@ -228,7 +241,7 @@ test('reset password and contact pages work', async function () {
   await axe(page, 'contact sent');
 });
 
-test('course pages are accessible, links work, and "tell me when it\'s ready" emails Groundwork', async function () {
+test('course pages are accessible, links work, and Buy this course ticks the right box', async function () {
   const pages = ['/', '/courses.html', '/pricing.html', '/for-educators.html', '/for-small-business.html',
     '/courses/ai-at-work-essentials.html', '/courses/safe-ai-use.html', '/courses/leading-ai-at-work.html',
     '/courses/ai-for-small-business.html', '/courses/ai-for-educators.html', '/courses/building-with-claude.html',
@@ -249,24 +262,60 @@ test('course pages are accessible, links work, and "tell me when it\'s ready" em
     const r = await fetch(h);
     assert.equal(r.status, 200, 'broken link: ' + h);
   }
-  // Coming-soon courses show no price, and the full suite leaves out Building with Claude.
+  // Building with Claude is sold on its own, says what learners need first, and links to the checkout.
   await page.goto(SITE + '/courses/building-with-claude.html');
-  assert.doesNotMatch(await page.textContent('main'), /US\$|\$\d/);
-  assert.match(await page.textContent('main'), /separate from the full suite/);
-
-  const before = S.state.emails.length;
+  assert.match(await page.textContent('main'), /isn't part of the full suite/);
+  assert.match(await page.textContent('main'), /coding skills/);
+  await page.click('main a[href*="add=building"]');
+  await page.waitForURL(/pricing(\.html)?\?add=building/);
+  assert.equal(await page.isChecked('#pick-building'), true);
+  assert.equal(await page.isChecked('#pick-full'), true);
+  // A course the full suite includes, bought on its own.
   await page.goto(SITE + '/courses/ai-for-educators.html');
-  await page.click('#interest button[type=submit]');
-  await page.waitForSelector('#interest-error:not([hidden])');
-  await page.fill('#interest-email', 'teacher@example.com');
-  await page.click('#interest button[type=submit]');
-  await page.waitForSelector('#interest-ok:not([hidden])');
-  assert.equal(S.state.emails.length, before + 1);
-  const m = S.state.emails[before];
-  assert.equal(m.to, 'camcreative@icloud.com');
-  assert.equal(m.reply_to, 'teacher@example.com');
-  assert.match(m.subject, /AI for Educators/);
-  await axe(page, 'interest sent');
+  await page.click('main a[href*="add=educators"]');
+  await page.waitForURL(/pricing(\.html)?\?add=educators/);
+  assert.equal(await page.isChecked('#pick-educators'), true);
+  assert.equal(await page.isChecked('#pick-full'), false);
+  assert.equal(await page.textContent('#total'), 'US$300');
+});
+
+test('the AI Rollout Toolkit: pay once, then download it from My learning', async function () {
+  const blocked = await fetch(SITE + '/toolkit-files/Groundwork-AI-Rollout-Toolkit.zip');
+  assert.equal(blocked.status, 404);                                          // never straight from the site
+  const page = await newPage();
+  await page.goto(SITE + '/courses/ai-rollout-toolkit.html');
+  await axe(page, 'toolkit page');
+  await page.click('#toolkit-buy');
+  await page.waitForURL(/signup(\.html)?\?/);
+  await signUp(page, 'kit@example.com');
+  await page.waitForURL(/ai-rollout-toolkit(\.html)?\?buy=1/);
+  await page.click('#toolkit-buy');
+  await page.waitForURL(FAKE + '/stripe/pay');
+  const c = S.state.checkouts[S.state.checkouts.length - 1].form;
+  assert.equal(c.mode, 'payment');
+  assert.equal(c['line_items[0][price]'], 'price_gw_toolkit_once_50000');
+  assert.equal(c['discounts[0][coupon]'], undefined);
+
+  const kit = S.state.users.find(function (u) { return u.email === 'kit@example.com'; });
+  const token = { headers: { Authorization: 'Bearer tok-' + kit.id } };
+  assert.equal((await fetch(SITE + '/api/toolkit', token)).status, 403);     // not paid yet
+  const event = { type: 'checkout.session.completed', data: { object: {
+    id: 'cs_kit', mode: 'payment', client_reference_id: kit.id, customer_email: 'kit@example.com', metadata: { item: 'toolkit' }
+  } } };
+  assert.equal((await signed(event)).status, 200);
+  assert.equal((await signed(event)).status, 200);                           // sent twice: still one purchase
+  assert.equal(S.state.purchases.length, 1);
+  const file = await fetch(SITE + '/api/toolkit', token);
+  assert.equal(file.status, 200);
+  assert.equal(file.headers.get('content-type'), 'application/zip');
+  assert.ok((await file.arrayBuffer()).byteLength > 100000);
+
+  await page.goto(SITE + '/my-learning.html?paid=toolkit');
+  await page.waitForSelector('#ml-purchases:not([hidden])');
+  assert.match(await page.textContent('#ml-notice'), /Toolkit is ready to download/);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#ml-kit-download')]);
+  assert.equal(download.suggestedFilename(), 'Groundwork-AI-Rollout-Toolkit.zip');
+  await axe(page, 'my learning with the toolkit');
 });
 
 test('team admins invite people, upload a spreadsheet, add seats, remove people and download progress', async function () {
@@ -295,7 +344,7 @@ test('team admins invite people, upload a spreadsheet, add seats, remove people 
   await page.waitForURL(/team(\.html)?$/);
   await page.waitForSelector('#team[aria-busy=false]');
   assert.equal(await page.textContent('#t-seats'), '1 of 3 seats used (2 free)');
-  assert.match(await page.textContent('#team-plan'), /Full suite plan\. Renews on/);
+  assert.match(await page.textContent('#team-plan'), /Full suite\. Renews on/);
   for (const scheme of ['light', 'dark']) { await page.emulateMedia({ colorScheme: scheme }); await axe(page, 'team (' + scheme + ')'); }
   await page.emulateMedia({ colorScheme: 'light' });
 

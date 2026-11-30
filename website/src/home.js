@@ -51,7 +51,7 @@ function home(modules) {
       <div>
         <p class="eyebrow">AI training for the whole workplace</p>
         <h1 style="margin-top:.9rem">Help everyone at work use AI well.</h1>
-        <p class="lede">Short, scenario-based courses teach your people to use AI with confidence. Start today with ${total} modules on Claude, from first prompt to leading the change, or AI at Work Essentials for any AI tool. Each module takes about ${avg} minutes, and more courses are on the way.</p>
+        <p class="lede">Short, scenario-based courses teach your people to use AI with confidence. Start today with ${total} modules on Claude, from first prompt to leading the change, or with our courses that work with any AI tool. Each module takes about ${avg} minutes.</p>
         <div class="actions">
           <a class="btn btn-primary" href="try-f3.html">Try a module free</a>
           <a class="btn btn-secondary" href="pricing.html">See pricing</a>
@@ -88,7 +88,7 @@ function home(modules) {
       <div class="section-head">
         <p class="eyebrow">Courses</p>
         <h2 id="courses-h">A course for every kind of AI user</h2>
-        <p>Whatever AI tool your people use, and whatever their role. Full suite buyers get every new course as it opens, except Building with Claude.</p>
+        <p>Whatever AI tool your people use, and whatever their role. The full suite includes every course except Building with Claude, and buying two or more courses together saves 10%.</p>
       </div>
 ${courseGrid('')}
       <p class="price-note">Teachers and trainers: see <a href="for-educators.html">AI for educators</a>. Running a small business? See <a href="for-small-business.html">AI for small business</a>.</p>
@@ -173,7 +173,7 @@ ${ladder}
         <div class="price featured">
           <h3>Full suite</h3>
           <p class="amount">$60<small>per learner, per year</small></p>
-          <ul><li>All ${total} Claude modules, five pathways</li><li>AI at Work Essentials, for any AI tool</li><li>Every new course as it opens</li><li>Progress reports and certificates</li></ul>
+          <ul><li>All ${total} Claude modules, five pathways</li><li>Every course for any AI tool</li><li>Building with Claude sold separately</li><li>Progress reports and certificates</li></ul>
           <a class="btn btn-primary" href="pricing.html#full-suite">Choose the full suite</a>
         </div>
         <div class="price">

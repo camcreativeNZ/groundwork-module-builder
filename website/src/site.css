@@ -343,3 +343,20 @@ table.data th.pick, table.data td.pick { width: 2.75rem; padding-right: 0; }
 @media print {
   .site-head, .site-foot, .no-print, .skip { display: none !important; }
 }
+
+/* Pricing: choosing courses */
+.plan-picks { border: 0; padding: 0; margin: 0 0 1.25rem; min-width: 0; }
+.plan-picks legend { font-weight: 600; margin-bottom: .6rem; }
+.plan-picks ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+.plan-pick { display: grid; grid-template-columns: auto 1fr auto; gap: .2rem .7rem; align-items: baseline; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: .8rem .95rem; cursor: pointer; height: 100%; }
+.checkout .plan-pick input { min-width: 0; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); align-self: center; }
+.plan-pick:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.plan-pick:has(input:disabled) { cursor: default; opacity: .75; }
+.plan-name { font-weight: 600; }
+.plan-price { font-variant-numeric: tabular-nums; font-weight: 600; }
+.plan-what, .plan-note { grid-column: 2 / -1; font-size: .88rem; color: var(--ink-soft); }
+.plan-note { color: var(--accent); }
+.checkout .total p { margin: 0; }
+.ml-kit { margin-bottom: 1.5rem; }
+.two-col > div > * + h2 { margin-top: 1.5rem; }
+.two-col > div > .ticks + p { margin-top: 1rem; }

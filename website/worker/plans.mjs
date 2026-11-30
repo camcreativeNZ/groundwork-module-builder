@@ -1,0 +1,28 @@
+// What we sell on the website, and which modules each yearly plan opens. Prices are US dollars.
+// Used by the server (checkout, access), the build (pricing page) and, through the build, the browser.
+// Prices are as agreed with Cam (November 2026) and can change before launch: Stripe prices are made
+// automatically for each new amount (see priceFor in index.js), so changing a number here is enough.
+
+export const PLANS = {
+  foundations: { name: 'Claude Foundations', price: 25, modules: '^F\\d', course: 'claude' },
+  full: { name: 'Full suite', price: 60, modules: '^[FPAMLWSGBE]\\d',
+    includes: ['foundations', 'essentials', 'safe', 'leading', 'small-business', 'educators'] },
+  essentials: { name: 'AI at Work Essentials', price: 25, modules: '^W\\d', course: 'ai-at-work-essentials' },
+  safe: { name: 'Safe AI Use', price: 12, modules: '^S\\d', course: 'safe-ai-use' },
+  leading: { name: 'Leading AI at Work', price: 40, modules: '^G\\d', course: 'leading-ai-at-work' },
+  'small-business': { name: 'AI for Small Business Owners', price: 30, modules: '^B\\d', course: 'ai-for-small-business' },
+  educators: { name: 'AI for Educators', price: 30, modules: '^E\\d', course: 'ai-for-educators' },
+  building: { name: 'Building with Claude', price: 80, modules: '^D\\d', course: 'building-with-claude' }
+};
+
+// The order plans are shown in.
+export const PLAN_ORDER = ['full', 'foundations', 'essentials', 'safe', 'leading', 'small-business', 'educators', 'building'];
+
+// One-off purchases (not yearly, no seats, no multi-course discount).
+export const ONE_OFF = {
+  toolkit: { name: 'AI Rollout Toolkit', price: 500, file: 'Groundwork-AI-Rollout-Toolkit.zip', updatesDays: 365 }
+};
+
+// Hold two or more yearly courses and get this much off all of them, renewals included.
+// The full suite counts as one course. One-off purchases and SCORM licences are left out.
+export const MULTI_DISCOUNT = { percent: 10, minCourses: 2 };

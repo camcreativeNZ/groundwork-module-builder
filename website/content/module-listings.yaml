@@ -135,3 +135,103 @@ W9:
 W10:
   summary: Marta's AI note-taker emails a private comment to everyone at the meeting, including the client. Learn to use AI meeting tools safely and fairly, before, during and after a meeting.
   learn: [tell people and give them a choice before you record, pause the tool for personal or confidential topics, check a summary before you share it]
+
+# Safe AI Use (yearly refresher, any AI tool)
+S1:
+  summary: Femi installs a free browser add-on and uses it on the supplier payments page. Learn why unapproved AI tools are a risk, and what to do instead.
+  learn: [spot unapproved AI tools and add-ons, explain where your information can end up, find and use the tools your organisation approves]
+S2:
+  summary: Wren pastes a staff member's medical certificate into an AI tool to draft a reply. Learn what's safe to share, what to check first, and what never to share.
+  learn: ["sort information into OK to share, check your rules, and don't share", remove personal details before you ask, check your organisation's rules first]
+S3:
+  summary: Callum lets an AI feature rank 30 job applicants for him. Learn to check AI output for errors, made-up facts and unfairness before it causes harm.
+  learn: [check facts and sources, spot unfair or biased results, keep decisions about people with a person]
+S4:
+  summary: In one busy week, Talia makes four quick AI decisions that each cause a problem. Learn your own responsibilities when you use AI, then finish with a short scored check and a certificate.
+  learn: [be open about when you use AI, take responsibility for what you send, follow your organisation's rules]
+
+# Leading AI at Work (any AI tool)
+G1:
+  summary: Simone tells her team to use AI for everything, and a month later nobody can say what changed. Learn to find the tasks where AI really helps your team, and start with a small pilot.
+  learn: [list the tasks your team does, score where AI could help, run a small pilot before you scale up]
+G2:
+  summary: Jamal's team has an approved AI tool but no rules, and problems are starting to show. Learn to agree simple team rules that protect people and data.
+  learn: [agree with your team how AI will be used, protect customer and staff information, check the work AI helps produce]
+G3:
+  summary: Leila is told the price for an impressive AI tool ends on Friday. Learn the questions to ask any vendor before you sign.
+  learn: [ask where your data goes and who can see it, check the tool fits real work, plan how you would leave]
+G4:
+  summary: Rafael sends one email to announce a new AI tool, and six weeks later his staff are worried and stuck. Learn to lead people through the change.
+  learn: [explain why the change is happening, give people the skills and time to learn, listen to concerns and act on them]
+G5:
+  summary: Astrid's chief executive asks whether the team's AI tool is worth what it costs, and she has no numbers. Learn to measure whether AI is really helping.
+  learn: [set a baseline before you start, track a few simple measures, decide whether to keep, change or stop]
+G6:
+  summary: Victor copies a 20-page AI policy from the internet, and nobody reads it. Learn to write a short, specific AI use policy your people will follow, using a fill-in template.
+  learn: [keep a policy short and clear, make the rules specific to your work, review the policy on a regular schedule]
+
+# AI for Small Business Owners (any AI tool)
+B1:
+  summary: Dante runs a busy café and spends his evenings on emails, menus and job ads. Learn to find the tasks where AI saves you time this week.
+  learn: [spot the jobs that eat your time, try AI on one task, keep what works and drop what doesn't]
+B2:
+  summary: Keiko's AI-written posts all sound the same, and a regular customer notices. Learn to write marketing and social posts that still sound like you.
+  learn: [give AI your own voice and examples, check every fact and price, edit the draft so it sounds like you]
+B3:
+  summary: At 10 pm Lachlan opens an angry email about a late deck. Learn to use AI to write calm, clear replies to customers, quotes and complaints.
+  learn: [keep replies calm and professional, explain what happens next clearly, check every promise before you send]
+B4:
+  summary: Every Sunday night, Farah rebuilds her roster and chases late payments. Learn to cut admin time on invoices, rosters, notes and planning.
+  learn: [turn repeated emails into templates, tidy messy notes into clear lists, check totals and dates before you rely on them]
+B5:
+  summary: Tobias pays for three AI subscriptions and puts client reports into a free tool. Learn to choose and pay for AI tools wisely.
+  learn: [work out what you really need, read the terms on privacy and data, trial a tool before you commit]
+B6:
+  summary: Ruth finds out her stylists have been using AI with client details. Learn to set simple AI rules for you and your staff, and finish with a certificate.
+  learn: [decide what AI can and can't be used for, write a one-page policy, tell your staff and check in with them]
+
+# AI for Educators (any AI tool)
+E1:
+  summary: Hannah's class essays have suddenly become polished, and her colleagues disagree about what to do. Learn to weigh the risks and opportunities of AI in education.
+  learn: [weigh where AI helps and where it harms learning, check your school's or organisation's rules, start with one small, safe step]
+E2:
+  summary: Samuel asks AI for a unit plan on water, and gets 15 lessons written for teenagers. Learn to plan lessons and resources with AI that fit your learners.
+  learn: [start from the learning outcome, give AI your class context, verify every fact and activity]
+E3:
+  summary: Amira has 120 reports to give feedback on, and a colleague says to let AI mark them. Learn what AI should and shouldn't do in feedback and marking.
+  learn: [give AI your marking criteria, use AI drafts as a starting point, keep the final judgement yourself]
+E4:
+  summary: An AI detector says Maya's essay is "87% likely AI-written". Learn to handle academic integrity fairly and design assessment with AI in mind.
+  learn: [talk with the learner before you decide, make clear what AI use is allowed, redesign tasks so learning shows]
+E5:
+  summary: Ivy's class has reading levels five years apart, and two learners are new to English. Learn to use AI for accessibility and differentiation.
+  learn: [adapt texts to different reading levels, add support for different needs, check adapted materials for accuracy]
+E6:
+  summary: Helena's students hand in long, confident AI answers that are sometimes wrong. Learn to teach learners to use AI well, and finish with a certificate.
+  learn: [show learners how to use AI openly, teach them to question AI answers, set clear rules on giving credit for AI use]
+
+# Building with Claude (technical)
+D1:
+  summary: Rohan's support-ticket summaries are slow, cut off and costly. Learn how tokens, context and model choice affect speed, quality and cost.
+  learn: [measure tokens and cost, match the model to the task, estimate cost at scale before you ship]
+D2:
+  summary: Elodie asks Claude Code to "fix the login bug", and it changes 14 files. Learn to set up Claude Code and give it well-scoped first tasks.
+  learn: [let Claude Code explore before it changes code, ask for a plan first, work in small steps]
+D3:
+  summary: Adaeze approves every command without reading it, and a folder of config files is deleted. Learn to work safely with permissions, review and version control.
+  learn: [limit what Claude Code is allowed to do, review changes before you accept them, use version control as a safety net]
+D4:
+  summary: Oliver repeats the same instructions to Claude Code every day. Learn to teach Claude your project with instruction files, skills and automation.
+  learn: [write project rules down once, package repeated workflows as skills, automate checks so they always run]
+D5:
+  summary: Selin pastes 20,000 customer comments into a chat window, 50 at a time. Learn to make your first API call and run a task reliably at scale.
+  learn: [call the API from code, constrain the output so it's consistent, scale a task with batching and checks]
+D6:
+  summary: Matteo's assistant says an order has shipped when it hasn't. Learn to connect Claude to your systems with tools and MCP connectors.
+  learn: [describe tools clearly so Claude uses them well, connect Claude to real data, limit what each tool can do]
+D7:
+  summary: Farida and Quentin's bug-triage agent works in the demo, then loops and mislabels in real use. Learn to build, test and guard multi-step agents.
+  learn: [start with the simplest design that works, test agents on real cases, add guardrails and limits]
+D8:
+  summary: Within a month of launch, Linh and Pedro find a leaked key, a runaway bill and customer data in logs. Learn to ship responsibly, and finish with a certificate.
+  learn: [secure keys and data, monitor quality and errors, set budgets and alerts for cost]

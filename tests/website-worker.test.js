@@ -17,6 +17,11 @@ test('Foundations opens only F modules; the full suite opens all; no plan opens 
   assert.equal(planAllows('full', 'P10'), true);
   assert.equal(planAllows('full', 'W10'), true);
   assert.equal(planAllows('foundations', 'W1'), false);
+  assert.equal(planAllows('full', 'D1'), false);                         // Building with Claude is sold separately
+  assert.equal(planAllows(['full', 'building'], 'D1'), true);
+  assert.equal(planAllows(['safe'], 'S4'), true);
+  assert.equal(planAllows(['safe'], 'W1'), false);
+  assert.equal(planAllows([], 'F1'), false);
   assert.equal(planAllows(null, 'F1'), false);
   assert.equal(planAllows('full', '../etc'), false);
   assert.equal(planAllows('full', ''), false);
@@ -74,4 +79,15 @@ test('progress counts only modules in the plan, and spreadsheet cells are safe',
   ], ['F1', 'F2', 'F3', 'F4']);
   assert.deepEqual(p, { completed: 1, started: 2, total: 4, percent: 25, last: '2026-11-03' });
   assert.equal(toCsv([['a', 'b, c', 'say "hi"', '=SUM(A1)', null]]), 'a,"b, c","say ""hi""",\'=SUM(A1),\r\n');
+});
+
+test('cart: tidies the courses and gives 10% off two or more', async () => {
+  const { cart, cartTotal } = await lib();
+  assert.deepEqual(cart(['full']), { plans: ['full'], discount: 0 });
+  assert.deepEqual(cart(['building', 'full', 'essentials', 'full', 'nonsense']), { plans: ['full', 'building'], discount: 10 });
+  assert.deepEqual(cart(['foundations', 'essentials']), { plans: ['foundations', 'essentials'], discount: 10 });
+  assert.deepEqual(cart(['full', 'safe']), { plans: ['full'], discount: 0 });   // the full suite includes Safe AI Use
+  assert.deepEqual(cart('full'), { plans: [], discount: 0 });
+  assert.deepEqual(cartTotal(['full', 'building'], 3), { before: 420, discount: 10, total: 378 });
+  assert.deepEqual(cartTotal(['safe'], 7), { before: 84, discount: 0, total: 84 });
 });

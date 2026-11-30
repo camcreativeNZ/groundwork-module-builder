@@ -12,7 +12,7 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     // Our server checks these before anything is sent: modules need a login and a plan, SCORM files a licence.
-    "run_worker_first": ["/learn/*", "/api/*", "/scorm-files/*"]
+    "run_worker_first": ["/learn/*", "/api/*", "/scorm-files/*", "/toolkit-files/*"]
   },
   "observability": { "enabled": true },
   "vars": {
@@ -21,7 +21,9 @@
     "SUPABASE_URL": "https://esyosmfaficxhxfwpkfx.supabase.co",
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_AzxVjKeQcGVJv9eDK-Gcdg_yFpjz4cC",
     "CONTACT_TO": "camcreative@icloud.com",
-    // Stripe price ids (test mode first). Filled in once the Stripe products are made.
+    // Stripe price ids for the first two plans (test mode). Other courses, the toolkit and the multi-course
+    // discount are set up in Stripe automatically by the server (see priceFor in worker/index.js).
+    // Remove one of these if its price changes in worker/plans.mjs, so a new Stripe price is made.
     "STRIPE_PRICE_FOUNDATIONS": "price_1UgERzBDYmQDUXOFJvX0MPkA",
     "STRIPE_PRICE_FULL": "price_1UgESiBDYmQDUXOFmhlyKdMG",
     // Until the domain is set up in Resend, emails come from Resend's test address.

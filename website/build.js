@@ -117,7 +117,10 @@ async function build(preview, skipModules) {
     const body = c.live ? P.coursePage(c, modules.filter(function (m) { return m.level === c.level; })) : P.comingSoon(c);
     write('courses/' + c.slug + '.html', page({ pre: '../', title: c.name + ' · Groundwork AI Training', description: c.summary, body: body }));
   });
-  write('courses/' + TOOLKIT.slug + '.html', page({ pre: '../', title: TOOLKIT.name + ' · Groundwork AI Training', description: TOOLKIT.summary, body: P.toolkitPage() }));
+  write('courses/' + TOOLKIT.slug + '.html', page({ pre: '../', title: TOOLKIT.name + ' · Groundwork AI Training', description: TOOLKIT.summary, body: P.toolkitPage(), account: true }));
+  // The toolkit file, kept behind the login: our server only hands it to people who bought it.
+  fs.mkdirSync(path.join(OUT, 'toolkit-files'), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, 'kits', 'rollout-toolkit', 'dist', 'Groundwork-AI-Rollout-Toolkit.zip'), path.join(OUT, 'toolkit-files', 'Groundwork-AI-Rollout-Toolkit.zip'));
   top('try-f3.html', 'Try a module free · Groundwork AI Training', P.tryF3(), 'try-f3.html');
   top('pricing.html', 'Pricing · Groundwork AI Training', P.pricing(claude, modules), 'pricing.html', { account: true });
   top('how-it-works.html', 'How it works · Groundwork AI Training', P.howItWorks(), 'how-it-works.html');
@@ -128,6 +131,7 @@ async function build(preview, skipModules) {
   write('config.js', '// Public settings for the login service (safe to show).\nwindow.GW_CONFIG = ' + JSON.stringify({
     siteUrl: vars.SITE_URL, supabaseUrl: vars.SUPABASE_URL, supabaseKey: vars.SUPABASE_PUBLISHABLE_KEY
   }) + ';\n');
+  write('plans.js', '// What each plan is called, its price and which modules it opens (from worker/plans.mjs).\nwindow.GW_PLANS = ' + JSON.stringify(require('./worker/plans.mjs').PLANS) + ';\nwindow.GW_PLAN_ORDER = ' + JSON.stringify(require('./worker/plans.mjs').PLAN_ORDER) + ';\n');
   fs.mkdirSync(path.join(OUT, 'vendor'), { recursive: true });
   fs.copyFileSync(path.join(ROOT, 'node_modules', '@supabase', 'supabase-js', 'dist', 'umd', 'supabase.js'), path.join(OUT, 'vendor', 'supabase.js'));
   write('account.js', fs.readFileSync(path.join(__dirname, 'src', 'account.js'), 'utf8'));

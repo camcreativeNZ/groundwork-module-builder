@@ -22,20 +22,44 @@
     say(el.getAttribute('data-soon'));
   });
 
-  // Pricing: live total.
-  var plan = document.getElementById('plan');
+  // Pricing: tick courses, see the total. Courses in the full suite can't be ticked with it.
+  var buyForm = document.getElementById('checkout');
   var seats = document.getElementById('seats');
   var total = document.getElementById('total');
+  function money(n) { return 'US$' + n.toLocaleString('en-NZ', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
   function update() {
+    var boxes = buyForm.querySelectorAll('input[name=plan]');
+    var full = buyForm.querySelector('input[value=full]');
+    var sum = 0, count = 0;
+    boxes.forEach(function (b) {
+      var covered = full.checked && b.hasAttribute('data-in-full');
+      if (covered) b.checked = false;
+      b.disabled = covered;
+      b.closest('label').querySelector('[data-note]').hidden = !covered;
+      b.closest('label').querySelector('.plan-what').hidden = covered;
+      if (b.checked) { sum += Number(b.getAttribute('data-price')); count++; }
+    });
     var n = Math.max(0, Math.floor(Number(seats.value) || 0));
-    var price = Number(plan.options[plan.selectedIndex].getAttribute('data-price'));
-    total.textContent = 'US$' + (n * price).toLocaleString('en-NZ');
+    var pct = count >= Number(buyForm.getAttribute('data-min')) ? Number(buyForm.getAttribute('data-discount')) : 0;
+    var before = sum * n;
+    var off = Math.round(before * pct) / 100;
+    document.getElementById('discount-line').hidden = !pct;
+    document.getElementById('discount').textContent = '−' + money(off);
+    total.textContent = money(before - off);
   }
-  if (plan && seats && total) {
-    plan.addEventListener('change', update);
+  if (buyForm && seats && total) {
+    // A course page's "Buy this course" link ticks that course.
+    var add = new URLSearchParams(location.search).get('add');
+    var pick = add && buyForm.querySelector('input[name=plan][value="' + add.replace(/[^a-z-]/g, '') + '"]');
+    if (pick) {
+      // Ticking a course the full suite includes means they want it on its own.
+      if (pick.hasAttribute('data-in-full') || pick.value === 'foundations') buyForm.querySelector('input[value=full]').checked = false;
+      pick.checked = true;
+    }
+    buyForm.addEventListener('change', update);
     seats.addEventListener('input', update);
     update();
-    document.getElementById('checkout').addEventListener('submit', function (e) { e.preventDefault(); });
+    buyForm.addEventListener('submit', function (e) { e.preventDefault(); });
   }
 
   // Contact form: check the fields, then show the "sent" message.

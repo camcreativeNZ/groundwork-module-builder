@@ -1,12 +1,31 @@
 // Small pure helpers for the website server, kept separate so they can be tested.
 
-// Which modules a plan opens. Foundations opens F1 to F8; the full suite opens everything, including
-// AI at Work Essentials (W1 to W10).
-export function planAllows(plan, moduleId) {
-  if (!/^[FPAMLW]\d{1,2}$/.test(moduleId || '')) return false;
-  if (plan === 'full') return true;
-  if (plan === 'foundations') return moduleId.charAt(0) === 'F';
-  return false;
+import { PLANS, PLAN_ORDER, MULTI_DISCOUNT } from './plans.mjs';
+export { PLANS, PLAN_ORDER, MULTI_DISCOUNT };
+
+// Which modules a person's plans open. `plans` is one plan key or a list of them (someone can hold
+// several courses). Foundations opens F1 to F8; the full suite opens everything except Building with Claude.
+export function planAllows(plans, moduleId) {
+  if (!/^[A-Z]\d{1,2}$/.test(moduleId || '')) return false;
+  const list = Array.isArray(plans) ? plans : plans ? [plans] : [];
+  return list.some(function (k) { return PLANS[k] && new RegExp(PLANS[k].modules).test(moduleId); });
+}
+
+// Tidies a list of plan keys someone wants to buy: drops unknown and repeated keys, and anything the full
+// suite already includes when the full suite is in the list. Returns { plans, discount } where discount is
+// the percentage off (the multi-course discount) or 0.
+export function cart(keys) {
+  let list = (Array.isArray(keys) ? keys : []).map(String).filter(function (k, i, a) { return PLANS[k] && a.indexOf(k) === i; });
+  if (list.includes('full')) list = list.filter(function (k) { return !PLANS.full.includes.includes(k); });
+  list.sort(function (a, b) { return PLAN_ORDER.indexOf(a) - PLAN_ORDER.indexOf(b); });
+  return { plans: list, discount: list.length >= MULTI_DISCOUNT.minCourses ? MULTI_DISCOUNT.percent : 0 };
+}
+
+// The yearly price in US dollars for some seats on a tidied list of plans, after any discount.
+export function cartTotal(plans, seats) {
+  const c = cart(plans);
+  const full = c.plans.reduce(function (t, k) { return t + PLANS[k].price; }, 0) * seats;
+  return { before: full, discount: c.discount, total: Math.round(full * (100 - c.discount)) / 100 };
 }
 
 export function readCookie(header, name) {

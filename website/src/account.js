@@ -26,7 +26,7 @@
   // Where to go after logging in. Only our own pages, never another website.
   function nextPage() {
     var n = new URLSearchParams(location.search).get('next') || '';
-    return /^\/?[a-z0-9-]+\.html(\?[\w=&%.-]*)?$/i.test(n) ? n.replace(/^\//, '') : 'my-learning.html';
+    return /^\/?([a-z0-9-]+\/)?[a-z0-9-]+\.html(\?[\w=&%.-]*)?$/i.test(n) ? n.replace(/^\//, '') : 'my-learning.html';
   }
   document.querySelectorAll('[data-keep-next]').forEach(function (a) {
     var n = new URLSearchParams(location.search).get('next');
@@ -148,12 +148,15 @@
   }
 
   // ---------- Which modules a plan opens (the server checks this too) ----------
-  function allows(plan, id) {
-    if (plan === 'full') return true;
-    if (plan === 'foundations') return id.charAt(0) === 'F';
-    return false;
+  // `plans` is the list of plans the person holds, such as ['full', 'building'].
+  var PLANS = window.GW_PLANS || {};
+  function allows(plans, id) {
+    return (plans || []).some(function (k) { return PLANS[k] && new RegExp(PLANS[k].modules).test(id); });
   }
-  var PLAN_NAMES = { full: 'Full suite', foundations: 'Foundations' };
+  function planNames(list) {
+    var n = (list || []).slice().sort(function (a, b) { var o = window.GW_PLAN_ORDER || []; return o.indexOf(a) - o.indexOf(b); }).map(function (k) { return PLANS[k] ? PLANS[k].name : k; });
+    return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n.join('');
+  }
 
   // ---------- My learning ----------
   var ml = $('ml');
@@ -164,7 +167,7 @@
       var notice = $('ml-notice');
       function note(html, warn) { notice.innerHTML = html; notice.className = 'notice' + (warn ? ' warn' : ''); notice.hidden = false; }
       var locked = q.get('locked');
-      if (locked && /^[FPAMLW]\d{1,2}$/.test(locked)) note(locked + ' isn\'t in your plan. <a href="pricing.html#full-suite">See the full suite</a> to open every module.', true);
+      if (locked && /^[A-Z]\d{1,2}$/.test(locked)) note(locked + ' isn\'t in your plan. <a href="pricing.html">See the courses you can add</a>.', true);
 
       // Link any team invitations sent to this email before the account existed, and show admins their Team page.
       var linked = sb.rpc('link_my_invites').then(function () { return null; }, function () { return null; });
@@ -177,14 +180,16 @@
 
       function load(tries) {
         return linked.then(function () {
-          return Promise.all([sb.rpc('my_plan'), sb.from('progress').select('module_id,status,passed')]);
+          return Promise.all([sb.rpc('my_plans'), sb.from('progress').select('module_id,status,passed')]);
         }).then(function (r) {
-          var plan = r[0].data || null;
-          if (!plan && q.get('paid') && tries < 10) {
+          var plan = r[0].data && r[0].data.length ? r[0].data : null;
+          if (!plan && q.get('paid') === '1' && tries < 10) {
             note('Thanks for your payment. We\'re setting up your access now. This usually takes a few seconds.');
             return new Promise(function (res) { setTimeout(res, 3000); }).then(function () { return load(tries + 1); });
           }
-          if (plan && q.get('paid')) note('Thanks for your payment. Your modules are ready. We\'ve emailed you a receipt.');
+          if (plan && q.get('paid') === '1') note('Thanks for your payment. Your modules are ready. We\'ve emailed you a receipt.');
+          if (q.get('paid') === 'toolkit') note('Thanks for your payment. Your AI Rollout Toolkit is ready to download below. We\'ve emailed you a receipt.');
+          showPurchases(session);
           render(plan, r[1].data || []);
         });
       }
@@ -192,11 +197,40 @@
     }, 'my-learning.html');
   }
 
+  // One-off purchases (the AI Rollout Toolkit), with a download button.
+  function showPurchases(session) {
+    var box = $('ml-purchases');
+    if (!box) return;
+    fetch('/api/purchases', { headers: { Authorization: 'Bearer ' + session.access_token } })
+      .then(function (r) { return r.ok ? r.json() : { purchases: [] }; })
+      .then(function (out) {
+        var kit = (out.purchases || []).find(function (p) { return p.item === 'toolkit'; });
+        if (!kit) return;
+        box.hidden = false;
+        $('ml-kit-updates').textContent = 'Updates included until ' + new Date(kit.updates_until).toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric' }) + '.';
+        $('ml-kit-download').onclick = function () {
+          var b = this;
+          b.disabled = true;
+          fetch('/api/toolkit', { headers: { Authorization: 'Bearer ' + session.access_token } })
+            .then(function (r) { if (!r.ok) throw new Error('download'); return r.blob(); })
+            .then(function (blob) {
+              var a = document.createElement('a');
+              a.href = URL.createObjectURL(blob);
+              a.download = 'Groundwork-AI-Rollout-Toolkit.zip';
+              document.body.appendChild(a); a.click(); a.remove();
+              setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+            })
+            .catch(function () { $('ml-kit-updates').textContent = 'The download didn\'t work. Please try again in a minute.'; })
+            .then(function () { b.disabled = false; });
+        };
+      });
+  }
+
   function render(plan, rows) {
     var done = {};
     rows.forEach(function (p) { done[p.module_id] = p; });
     $('ml-plan').innerHTML = plan
-      ? 'Your plan: <strong>' + PLAN_NAMES[plan] + '</strong>. Pick up where you left off, or start a new module.'
+      ? 'Your plan: <strong>' + planNames(plan) + '</strong>. Pick up where you left off, or start a new module.'
       : 'You don\'t have a plan yet. <a href="pricing.html">Choose a plan</a> to open the modules, or <a href="try-f3.html">try F3 free</a>.';
     var counts = {};
     ml.querySelectorAll('.ml-item').forEach(function (li) {
@@ -249,11 +283,11 @@
       $('play-title').textContent = id + ' ' + mod.title;
       document.title = id + ' ' + mod.title + ' · Groundwork AI Training';
       return Promise.all([
-        sb.rpc('my_plan'),
+        sb.rpc('my_plans'),
         sb.from('progress').select('*').eq('user_id', session.user.id).eq('module_id', id).maybeSingle()
       ]).then(function (r) {
         if (!allows(r[0].data, id)) {
-          notice.innerHTML = r[0].data ? id + ' isn\'t in your plan. <a href="pricing.html#full-suite">See the full suite</a> to open every module.'
+          notice.innerHTML = r[0].data && r[0].data.length ? id + ' isn\'t in your plan. <a href="pricing.html">See the courses you can add</a>.'
             : 'You need a plan to open this module. <a href="pricing.html">Choose a plan</a>, or <a href="try-f3.html">try F3 free</a>.';
           notice.className = 'notice warn';
           notice.hidden = false;
@@ -346,19 +380,24 @@
     var saved = null;
     try { saved = JSON.parse(sessionStorage.getItem('gw_checkout') || 'null'); } catch (e) { saved = null; }
     if (saved && new URLSearchParams(location.search).get('buy')) {
-      checkout.elements.plan.value = saved.plan;
+      checkout.querySelectorAll('input[name=plan]').forEach(function (b) { b.checked = (saved.plans || []).indexOf(b.value) >= 0; });
       checkout.elements.seats.value = saved.seats;
-      checkout.elements.seats.dispatchEvent(new Event('input'));
-      $('checkout-note').textContent = 'You\'re logged in. Check your plan and number of learners, then continue to payment.';
+      checkout.dispatchEvent(new Event('change'));
+      $('checkout-note').textContent = 'You\'re logged in. Check your courses and number of learners, then continue to payment.';
       checkout.scrollIntoView();
       checkout.querySelector('button[type=submit]').focus();
     }
     checkout.addEventListener('submit', function (e) {
       e.preventDefault();
       var err = $('checkout-error');
-      var plan = checkout.elements.plan.value;
+      var plans = Array.prototype.filter.call(checkout.querySelectorAll('input[name=plan]'), function (b) { return b.checked; }).map(function (b) { return b.value; });
       var seats = Math.floor(Number(checkout.elements.seats.value));
       err.hidden = true;
+      if (!plans.length) {
+        err.textContent = 'Choose at least one course.';
+        err.hidden = false;
+        return;
+      }
       if (!(seats >= 1 && seats <= 499)) {
         err.textContent = 'Choose between 1 and 499 learners. For 500 or more, please ask us for a quote.';
         err.hidden = false;
@@ -367,7 +406,7 @@
       sb.auth.getSession().then(function (r) {
         var s = r.data && r.data.session;
         if (!s) {
-          try { sessionStorage.setItem('gw_checkout', JSON.stringify({ plan: plan, seats: seats })); } catch (x) { /* fine */ }
+          try { sessionStorage.setItem('gw_checkout', JSON.stringify({ plans: plans, seats: seats })); } catch (x) { /* fine */ }
           location.href = 'signup.html?next=' + encodeURIComponent('pricing.html?buy=1');
           return;
         }
@@ -375,7 +414,7 @@
         return fetch('/api/checkout', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + s.access_token },
-          body: JSON.stringify({ plan: plan, seats: seats })
+          body: JSON.stringify({ plans: plans, seats: seats })
         }).then(function (res) { return res.json(); }).then(function (out) {
           if (out.url) { location.href = out.url; return; }
           throw new Error(out.error || 'no url');
@@ -386,5 +425,29 @@
         });
       });
     });
+  }
+
+  // ---------- Buying the AI Rollout Toolkit (a one-off payment) ----------
+  var kitBuy = $('toolkit-buy');
+  if (kitBuy) {
+    var startKit = function () {
+      var err = $('toolkit-error');
+      err.hidden = true;
+      sb.auth.getSession().then(function (r) {
+        var s = r.data && r.data.session;
+        if (!s) { location.href = '../signup.html?next=' + encodeURIComponent('courses/ai-rollout-toolkit.html?buy=1'); return; }
+        kitBuy.disabled = true;
+        return fetch('/api/toolkit/checkout', { method: 'POST', headers: { Authorization: 'Bearer ' + s.access_token } })
+          .then(function (res) { return res.json(); })
+          .then(function (out) { if (out.url) { location.href = out.url; return; } throw new Error(out.error || 'no url'); })
+          .catch(function (x) {
+            kitBuy.disabled = false;
+            err.textContent = x && x.message && x.message !== 'no url' && !/fetch|JSON/i.test(x.message) ? x.message : 'We couldn\'t start the payment. Please try again in a minute.';
+            err.hidden = false;
+          });
+      });
+    };
+    kitBuy.addEventListener('click', startKit);
+    if (new URLSearchParams(location.search).get('buy')) kitBuy.focus();
   }
 })();

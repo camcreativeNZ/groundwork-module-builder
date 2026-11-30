@@ -59,7 +59,7 @@ ${o.body}
 </main>
 ${footer(o.pre)}
 <script src="${o.pre}site.js"></script>
-${o.account ? '<script src="' + o.pre + 'vendor/supabase.js"></script>\n<script src="' + o.pre + 'config.js"></script>\n<script src="' + o.pre + 'account.js"></script>\n' : ''}${(o.scripts || []).map(function (f) { return '<script src="' + o.pre + f + '"></script>\n'; }).join('')}`;
+${o.account ? '<script src="' + o.pre + 'vendor/supabase.js"></script>\n<script src="' + o.pre + 'config.js"></script>\n<script src="' + o.pre + 'plans.js"></script>\n<script src="' + o.pre + 'account.js"></script>\n' : ''}${(o.scripts || []).map(function (f) { return '<script src="' + o.pre + f + '"></script>\n'; }).join('')}`;
   if (o.fragment) return head + body;
   return '<!doctype html>\n<html lang="en-NZ">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' +
     head + '</head>\n<body>\n' + body + '</body>\n</html>\n';

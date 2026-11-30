@@ -14,7 +14,7 @@ const COURSES = [
     summary: 'Five pathways, from Foundations to Leader, all built around Claude.'
   },
   {
-    slug: 'ai-at-work-essentials', name: 'AI at Work Essentials', tool: 'Any AI tool', live: true, level: 'AI at Work Essentials',
+    slug: 'ai-at-work-essentials', name: 'AI at Work Essentials', tool: 'Any AI tool', live: true, level: 'AI at Work Essentials', plan: 'essentials',
     who: 'Every worker, whatever AI tool they use or have been given.',
     summary: 'The everyday skills to use any AI tool well: clear prompts, checking the output and keeping data safe.',
     why: 'One course for a mixed workplace, where some people use Copilot, some use ChatGPT and some use Gemini.',
@@ -22,7 +22,7 @@ const COURSES = [
     modules: ['What generative AI is, and what it is not', 'Picking the right tool for the job', 'Your first prompts: goal, context, format', 'Getting better answers: follow-ups and examples', 'Checking AI output: errors, made-up facts and bias', 'Keeping data safe: what never goes into an AI tool', 'AI for everyday tasks: email, notes, summaries and planning', 'Using AI openly: disclosure, honesty and your organisation\'s rules', 'AI images: making them and using them responsibly', 'AI meeting tools: notes, recordings and consent']
   },
   {
-    slug: 'safe-ai-use', name: 'Safe AI Use', tool: 'Any AI tool',
+    slug: 'safe-ai-use', name: 'Safe AI Use', tool: 'Any AI tool', live: true, level: 'Safe AI Use', plan: 'safe',
     who: 'All staff, every year, in organisations that want a record that people were trained.',
     summary: 'A short yearly refresher on using AI safely, with a scored check and a certificate.',
     why: 'Unapproved AI tools are now a common data risk. This fits beside the privacy and security training you already run each year.',
@@ -30,7 +30,7 @@ const COURSES = [
     modules: ['Shadow AI: why unapproved tools are a risk', 'Data, privacy and confidential information', 'Spotting wrong or biased output before it causes harm', 'Your responsibilities, with a short scored check and certificate']
   },
   {
-    slug: 'leading-ai-at-work', name: 'Leading AI at Work', tool: 'Any AI tool',
+    slug: 'leading-ai-at-work', name: 'Leading AI at Work', tool: 'Any AI tool', live: true, level: 'Leading AI at Work', plan: 'leading',
     who: 'Team leaders, managers and senior leaders.',
     summary: 'A practical plan for leading a team or organisation that uses AI, without a vendor pitch.',
     why: 'Leaders are asked to "do something about AI". This gives them a plan they can start on straight away.',
@@ -38,7 +38,7 @@ const COURSES = [
     modules: ['Where AI helps your team, and where it doesn\'t', 'Setting simple team rules for AI use', 'Choosing tools: questions to ask any vendor', 'Leading the change: worries, skills and workload', 'Measuring whether AI is actually helping', 'Writing an AI use policy (with a fill-in template)']
   },
   {
-    slug: 'ai-for-small-business', name: 'AI for Small Business Owners', tool: 'Any AI tool',
+    slug: 'ai-for-small-business', name: 'AI for Small Business Owners', tool: 'Any AI tool', live: true, level: 'AI for Small Business Owners', plan: 'small-business',
     who: 'Owners, sole traders and small teams with no IT or HR department.',
     summary: 'Save time on marketing, customer emails and admin, and choose tools you can trust.',
     why: 'When you do every job yourself, time saved is money. Every example comes from a real small business: a café, a builder, an online shop and a consultant.',
@@ -46,7 +46,7 @@ const COURSES = [
     modules: ['Where AI can save you time this week', 'Marketing and social posts without sounding like a robot', 'Customer emails, quotes and complaints', 'Admin: invoices, rosters, notes and planning', 'Choosing and paying for tools: free versus paid, privacy and terms', 'Simple rules for you and your staff (with a one-page policy)']
   },
   {
-    slug: 'ai-for-educators', name: 'AI for Educators', tool: 'Any AI tool',
+    slug: 'ai-for-educators', name: 'AI for Educators', tool: 'Any AI tool', live: true, level: 'AI for Educators', plan: 'educators',
     who: 'Teachers, tertiary tutors and workplace trainers.',
     summary: 'Use AI well in teaching, and help learners use it well too.',
     why: 'Schools and training providers are already using AI. Written by a teacher and learning designer, with examples from real classrooms and courses.',
@@ -54,7 +54,8 @@ const COURSES = [
     modules: ['AI in education: risks and opportunities', 'Planning lessons and resources with AI', 'Feedback and marking: what AI should and shouldn\'t do', 'Academic integrity and AI-aware assessment design', 'Accessibility and differentiation with AI', 'Teaching students to use AI well']
   },
   {
-    slug: 'building-with-claude', name: 'Building with Claude', tool: 'Claude (technical)', separate: true,
+    slug: 'building-with-claude', name: 'Building with Claude', tool: 'Claude (technical)', separate: true, live: true, level: 'Building with Claude', plan: 'building',
+    needs: 'Learners need basic coding skills, and should be comfortable using a terminal and Git.',
     who: 'Developers, IT staff and technical power users who build tools or automate work with Claude.',
     summary: 'Use Claude Code and the Claude API safely and well, from first task to shipping.',
     why: 'Teams adopting Claude Code or the API need people who review changes, protect data and control cost.',
