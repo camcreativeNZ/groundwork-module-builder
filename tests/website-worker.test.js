@@ -94,6 +94,6 @@ test('cart: tidies the courses and gives 10% off two or more', async () => {
   assert.equal(planAllows('claude', 'L6'), true);
   assert.equal(planAllows('claude', 'W1'), false);
   assert.deepEqual(cart('full'), { plans: [], discount: 0 });
-  assert.deepEqual(cartTotal(['full', 'building'], 3), { before: 420, discount: 10, total: 378 });
+  assert.deepEqual(cartTotal(['full', 'building'], 3), { before: 537, discount: 10, total: 483.3 });
   assert.deepEqual(cartTotal(['safe'], 7), { before: 84, discount: 0, total: 84 });
 });

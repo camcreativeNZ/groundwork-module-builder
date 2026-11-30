@@ -5,7 +5,7 @@
 
 export const PLANS = {
   foundations: { name: 'Claude Foundations', price: 25, modules: '^F\\d', course: 'claude' },
-  full: { name: 'Workplace bundle', price: 60, modules: '^[FPAMLWSGBE]\\d',
+  full: { name: 'Workplace bundle', price: 99, modules: '^[FPAMLWSGBE]\\d',
     includes: ['claude', 'foundations', 'essentials', 'safe', 'leading', 'small-business', 'educators'] },
   claude: { name: 'Using Claude at work', price: 39.99, modules: '^[FPAML]\\d', course: 'claude', includes: ['foundations'] },
   essentials: { name: 'AI at Work Essentials', price: 25, modules: '^W\\d', course: 'ai-at-work-essentials' },

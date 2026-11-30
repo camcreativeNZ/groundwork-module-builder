@@ -356,7 +356,7 @@ function pricing(modules, all) {
       </label>
       <div class="total" aria-live="polite">
         <p id="discount-line" hidden>Multi-course discount (${MULTI_DISCOUNT.percent}%): <strong id="discount">US$0</strong></p>
-        <p>Total per year: <strong id="total">US$600</strong></p>
+        <p>Total per year: <strong id="total">${usd(PLANS.full.price * 10)}</strong></p>
       </div>
     </div>
     <p class="small-note">Everyone on your team gets every course you buy, so choose the number of people who need them.</p>

@@ -32,7 +32,7 @@ test.before(async function () {
   const vars = {
     SITE_URL: SITE, SUPABASE_URL: FAKE, SUPABASE_SECRET_KEY: S.SECRET, STRIPE_SECRET_KEY: 'sk_test_stand_in',
     STRIPE_WEBHOOK_SECRET: WHSEC, RESEND_API_KEY: 're_stand_in', STRIPE_API: FAKE + '/stripe/', RESEND_API: FAKE + '/resend/',
-    STRIPE_PRICE_FULL: 'price_full_test', STRIPE_PRICE_FOUNDATIONS: 'price_foundations_test'
+    STRIPE_PRICE_FOUNDATIONS: 'price_foundations_test'
   };
   const args = ['wrangler', 'dev', '-c', 'website/wrangler.jsonc', '--port', '8787', '--ip', '127.0.0.1'];
   Object.keys(vars).forEach(function (k) { args.push('--var', k + ':' + vars[k]); });
@@ -97,7 +97,7 @@ test('buy the Workplace bundle and Building with Claude together, then learn and
   await page.check('#pick-building');
   await page.fill('#seats', '3');
   assert.equal(await page.isVisible('#discount-line'), true);
-  assert.equal(await page.textContent('#total'), 'US$378');                  // (60 + 80) × 3, less 10%
+  assert.equal(await page.textContent('#total'), 'US$483.30');               // (99 + 80) × 3, less 10%
   await axe(page, 'pricing with two courses');
   await page.click('#checkout button[type=submit]');
   await page.waitForURL(/signup(\.html)?\?/);
@@ -110,7 +110,7 @@ test('buy the Workplace bundle and Building with Claude together, then learn and
   await page.click('#checkout button[type=submit]');
   await page.waitForURL(FAKE + '/stripe/pay');
   const c = S.state.checkouts[0].form;
-  assert.equal(c['line_items[0][price]'], 'price_full_test');
+  assert.equal(c['line_items[0][price]'], 'price_gw_full_year_9900');
   assert.equal(c['line_items[0][quantity]'], '3');
   assert.equal(c['line_items[1][price]'], 'price_gw_building_year_8000');   // made in Stripe the first time
   assert.equal(c['line_items[1][quantity]'], '3');

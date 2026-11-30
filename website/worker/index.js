@@ -3,7 +3,7 @@
 // and sends contact-form emails. Secrets live in Cloudflare, never in this file.
 //
 // Settings (wrangler.jsonc "vars"): SITE_URL, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, CONTACT_TO,
-//   STRIPE_PRICE_FOUNDATIONS, STRIPE_PRICE_FULL, EMAIL_FROM
+//   STRIPE_PRICE_FOUNDATIONS, EMAIL_FROM
 // Secrets (npx wrangler secret put ...): SUPABASE_SECRET_KEY, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY
 
 import { planAllows, verifyStripeSignature, readCookie, json, cart, PLANS, MULTI_DISCOUNT } from './lib.js';
@@ -195,10 +195,10 @@ async function toolkitFile(request, env, url) {
 
 // The Stripe price for a plan (yearly, per learner) or a one-off item. Prices come from plans.mjs: each
 // amount gets its own Stripe price, found by a lookup key and made the first time it's needed, so a new
-// price in plans.mjs needs no work in Stripe. Foundations and Full suite can also be set in wrangler.jsonc.
+// price in plans.mjs needs no work in Stripe. Foundations can also be set in wrangler.jsonc.
 const priceCache = new Map();
 async function priceFor(env, key) {
-  const fixed = { foundations: env.STRIPE_PRICE_FOUNDATIONS, full: env.STRIPE_PRICE_FULL }[key];
+  const fixed = { foundations: env.STRIPE_PRICE_FOUNDATIONS }[key];
   if (fixed) return fixed;
   const item = PLANS[key] || ONE_OFF[key];
   const once = !PLANS[key];
