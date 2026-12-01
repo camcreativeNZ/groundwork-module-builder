@@ -6,7 +6,12 @@
   if (!GW || !root) return;
   var $ = function (id) { return document.getElementById(id); };
   var token = null;
-  var PLAN_NAMES = { full: 'Full suite', foundations: 'Foundations' };
+  // Plan names, from the site's settings (config.js). A licence can cover several plans.
+  function planNames(list) {
+    var P = window.GW_PLANS || {};
+    var n = (list || []).slice().sort(function (a, b) { var o = window.GW_PLAN_ORDER || []; return o.indexOf(a) - o.indexOf(b); }).map(function (k) { return P[k] ? P[k].name : k; });
+    return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n.join('');
+  }
   var teams = [];
 
   function el(tag, attrs, text) {
@@ -78,7 +83,7 @@
       var tr = el('tr');
       tr.appendChild(el('th', { scope: 'row' }, t.name));
       tr.appendChild(el('td', {}, t.admins.join(', ') || '–'));
-      tr.appendChild(el('td', {}, t.web ? PLAN_NAMES[t.web.plan] + ', ' + t.web.used + ' of ' + t.web.seats + ' seats used, ' + (t.web.status === 'cancelled' ? 'cancelled' : 'renews ' + day(t.web.renews_at)) : '–'));
+      tr.appendChild(el('td', {}, t.web ? planNames(t.web.plans || [t.web.plan]) + ', ' + t.web.used + ' of ' + t.web.seats + ' seats used, ' + (t.web.status === 'cancelled' ? 'cancelled' : 'renews ' + day(t.web.renews_at)) : '–'));
       tr.appendChild(el('td', {}, t.scorm ? (t.scorm.active ? 'Active' : 'Not active') + ', ' + day(t.scorm.starts_on) + ' to ' + day(t.scorm.ends_on) + ', ' + Number(t.scorm.staff_limit).toLocaleString('en-NZ') + ' staff' + (t.scorm.note ? ' (' + t.scorm.note + ')' : '') : '–'));
       lb.appendChild(tr);
     });

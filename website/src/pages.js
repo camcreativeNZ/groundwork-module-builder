@@ -3,7 +3,13 @@
 // Words come from the approved "Groundwork website copy" doc. Module facts come from the module files.
 const { esc, md } = require('./layout');
 const { pathwayStats, hours } = require('./home');
-const { COURSES, TOOLKIT, courseGrid } = require('./catalogue');
+const { COURSES, TOOLKIT, courseGrid, priceCards } = require('./catalogue');
+const { PLANS, PLAN_ORDER, ONE_OFF, MULTI_DISCOUNT, FOUNDING, foundingOpen, VOLUME } = require('../worker/plans.mjs');
+const volumeWords = VOLUME.slice().reverse().map(function (v) { return v.percent + '% off from ' + v.seats + ' learners'; }).join(' and ');
+const schoolPlan = PLANS['educators-school'];
+function longDate(d) { return new Date(d + 'T00:00:00Z').toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); }
+
+function usd(n) { return 'US$' + Number(n).toLocaleString('en-NZ'); }
 
 const OUTCOMES = {
   Foundations: { heading: 'Foundations: a confident start with Claude', who: 'Everyone in your organisation, including people who have never used an AI tool.',
@@ -28,8 +34,8 @@ function pageHead(eyebrow, title, intro) {
 
 function buyButton(level, pre) {
   return level === 'Foundations'
-    ? `<a class="btn btn-primary" href="${pre}pricing.html#foundations">Buy Foundations: US$25 per learner, per year</a>`
-    : `<a class="btn btn-primary" href="${pre}pricing.html#full-suite">Get ${esc(level)} in the full suite: US$60 per learner, per year</a>`;
+    ? `<a class="btn btn-primary" href="${pre}pricing.html?add=foundations#checkout">Buy Foundations: ${usd(PLANS.foundations.price)} per seat, per year</a>`
+    : `<a class="btn btn-primary" href="${pre}pricing.html?add=claude#checkout">Get ${esc(level)} with Using Claude at work: ${usd(PLANS.claude.price)} per seat, per year</a>`;
 }
 
 // The "tell me when it's ready" form on coming-soon pages. site.js sends it to /api/interest.
@@ -45,12 +51,38 @@ function interestForm(name, id) {
   </form>`;
 }
 
+// ---------- Live course pages (courses other than Claude) ----------
+function coursePage(c, mods) {
+  const minutes = mods.reduce(function (t, m) { return t + (m.minutes || 0); }, 0);
+  const list = mods.map(function (m) {
+    return `<li><a href="../modules/${m.id.toLowerCase()}.html"><span class="mid">${m.id}</span><span class="mtitle">${esc(m.title)}</span><span class="mmin">${m.minutes} min</span></a></li>`;
+  }).join('');
+  return pageHead(c.tool + ' · ' + mods.length + ' modules · ' + hours(minutes), c.name, esc(c.summary)) + `
+<section class="band" style="padding-top:1rem"><div class="wrap two-col">
+  <div>
+    <p class="prose"><strong>Who it's for:</strong> ${esc(c.who)}</p>
+    <p class="prose">${esc(c.why)}</p>
+    <h2 class="h3" style="margin-top:1.5rem">By the end, learners can</h2>
+    <ul class="ticks">${c.learn.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('')}</ul>
+    ${c.needs ? '<p class="notice" style="margin-top:1.5rem"><strong>Before you start:</strong> ' + esc(c.needs) + '</p>' : ''}
+    <p class="prose" style="margin-top:1.5rem">${PLANS.full.includes.includes(c.plan)
+      ? 'Buy it on its own, or get it in the <a href="../pricing.html#full-suite">Workplace bundle</a> with every other course except Building with Claude.'
+      : 'Sold separately. It isn\'t part of the Workplace bundle, but you get ' + MULTI_DISCOUNT.percent + '% off when you buy it with another course.'}</p>
+    <div class="actions"><a class="btn btn-primary" href="../pricing.html?add=${c.plan}#checkout">Buy this course: ${usd(PLANS[c.plan].price)} per seat, per year</a>${c.plan === 'educators' ? '<a class="btn btn-secondary" href="../pricing.html#school">School licence: ' + usd(schoolPlan.price) + ' a year, up to ' + schoolPlan.staff + ' staff</a>' : PLANS.full.includes.includes(c.plan) ? '<a class="btn btn-secondary" href="../pricing.html#full-suite">See the Workplace bundle</a>' : ''}</div>
+  </div>
+  <div>
+    <h2 class="h3">Modules in this course</h2>
+    <ol class="mod-list">${list}</ol>
+  </div>
+</div></section>`;
+}
+
 // ---------- Coming-soon course pages ----------
 function comingSoon(c) {
   const mods = c.modules.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('');
   const included = c.separate
-    ? 'Sold on its own, separate from the full suite.'
-    : 'Included in the <a href="../pricing.html#full-suite">full suite</a> at no extra cost once it opens.';
+    ? 'Sold on its own, separate from the Workplace bundle.'
+    : 'Included in the <a href="../pricing.html#full-suite">Workplace bundle</a> at no extra cost once it opens.';
   return pageHead(c.tool + ' · Coming soon', c.name, esc(c.summary)) + `
 <section class="band" style="padding-top:1rem"><div class="wrap two-col">
   <div>
@@ -70,15 +102,21 @@ function comingSoon(c) {
 }
 
 function toolkitPage() {
-  return pageHead('For organisations · Coming soon', TOOLKIT.name, esc(TOOLKIT.summary)) + `
+  return pageHead('For organisations · One-off purchase', TOOLKIT.name, esc(TOOLKIT.summary)) + `
 <section class="band" style="padding-top:1rem"><div class="wrap two-col">
   <div>
     <p class="prose"><strong>Who it's for:</strong> ${esc(TOOLKIT.who)}</p>
     <h2 class="h3">What's in the kit</h2>
-    <ul class="ticks"><li>An AI use policy template to adapt</li><li>A list of approved and unapproved uses</li><li>A briefing script for managers</li><li>A staff FAQ</li><li>A 30-day rollout checklist</li></ul>
-    <p class="prose">Each piece links to the matching course modules, so your people can learn the skills behind the rules.</p>
+    <ul class="ticks"><li>A 30-day AI rollout plan to start from</li><li>An AI use policy template</li><li>A list of approved and not-approved uses</li><li>Questions to ask AI tool vendors</li><li>A team agreement template</li><li>A manager briefing script and staff briefing slides</li><li>Staff questions and answers</li></ul>
+    <p class="prose">Every document comes as an editable Word or PowerPoint file and as a PDF, ready to add your organisation's name and rules. Each piece links to the matching course modules, so your people can learn the skills behind the rules.</p>
   </div>
-  <div class="note-card">${interestForm(TOOLKIT.name, 'interest')}</div>
+  <div class="note-card">
+    <h2 class="h3">${usd(ONE_OFF.toolkit.price)}, one-off</h2>
+    <p>Download straight away after you pay, and again whenever you need it. Includes a year of updates.</p>
+    <p class="form-error" id="toolkit-error" role="alert" hidden></p>
+    <button class="btn btn-primary" type="button" id="toolkit-buy">Buy the toolkit</button>
+    <p class="small-note">You'll create an account (or log in), then pay securely by card. In this test version no real payment is taken.</p>
+  </div>
 </div></section>`;
 }
 
@@ -106,10 +144,13 @@ function landing(key) {
   <div>
     <h2 class="h3">Why Groundwork</h2>
     <ul class="ticks">${L.points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('')}</ul>
-    <h2 class="h3">${esc(c.name)} <span class="tag-soon">Coming soon</span></h2>
-    <p class="prose">${esc(c.summary)} <a href="courses/${c.slug}.html">See the planned modules</a>.</p>
   </div>
-  <div class="note-card">${interestForm(c.name, 'interest')}</div>
+  <div class="note-card">
+    <h2 class="h3">${esc(c.name)} <span class="tag-live">Available now</span></h2>
+    <p>${esc(c.summary)}</p>
+    <p>${usd(PLANS[c.plan].price)} per seat, per year, or included in the Workplace bundle.${c.plan === 'educators' ? ' Whole schools can buy a <a href="pricing.html#school">school licence</a>: ' + usd(schoolPlan.price) + ' a year for up to ' + schoolPlan.staff + ' staff.' : ''}</p>
+    <div class="actions"><a class="btn btn-primary" href="courses/${c.slug}.html">See the course</a></div>
+  </div>
 </div></section>
 <section class="band alt" aria-labelledby="also-h"><div class="wrap">
   <div class="section-head"><h2 id="also-h">Also useful</h2></div>
@@ -118,7 +159,7 @@ function landing(key) {
 }
 
 // ---------- Courses ----------
-function courses(modules) {
+function courses(modules, all) {
   const paths = pathwayStats(modules);
   const map = paths.map(function (p) {
     const items = modules.filter(function (m) { return m.level === p.level; }).map(function (m) {
@@ -134,12 +175,12 @@ function courses(modules) {
     return `<tr><th scope="row"><a href="pathways/${p.slug}.html">${esc(p.level)}</a></th><td>${esc(OUTCOMES[p.level].who)}</td><td class="num">${p.count}</td><td class="num">${hours(p.minutes)}</td></tr>`;
   }).join('');
   return pageHead('Courses', 'Courses for everyone who uses AI at work',
-    'Start with our Claude course today. Courses that work with any AI tool are on the way: tell us which ones you want and we\'ll let you know when they open.') + `
+    'Courses for every kind of AI user: our Claude course, courses that work with any AI tool, and a technical course for people who build with Claude. Buy one, or buy two or more and get ' + MULTI_DISCOUNT.percent + '% off.') + `
 <section class="band" style="padding-top:1rem" aria-labelledby="all-h"><div class="wrap">
   <h2 id="all-h" class="visually-hidden">All courses</h2>
   ${courseGrid('')}
   <div class="toolkit-note">
-    <h3>${esc(TOOLKIT.name)} <span class="tag-soon">Coming soon</span></h3>
+    <h3>${esc(TOOLKIT.name)} <span class="tag-live">Available now</span></h3>
     <p>${esc(TOOLKIT.summary)}</p>
     <a href="courses/${TOOLKIT.slug}.html">Find out more<span class="visually-hidden"> about the ${esc(TOOLKIT.name)}</span></a>
   </div>
@@ -151,6 +192,7 @@ function courses(modules) {
     <p>Each module takes 12 to 18 minutes and teaches one practical skill through a workplace story. Start everyone on Foundations, then add the pathways that fit each role.</p>
   </div>
   <div class="course-map">${map}</div>
+  <div class="actions" style="margin-top:1.5rem"><a class="btn btn-primary" href="pricing.html?add=claude#checkout">Buy Using Claude at work: ${usd(PLANS.claude.price)} per seat, per year</a><a class="btn btn-secondary" href="pricing.html?add=foundations#checkout">Just Foundations: ${usd(PLANS.foundations.price)}</a></div>
 </div></section>
 <section class="band"><div class="wrap">
   <div class="section-head"><h2>Which Claude pathway fits?</h2></div>
@@ -159,6 +201,19 @@ function courses(modules) {
     <tbody>${rows}</tbody>
   </table></div>
 </div></section>
+${COURSES.filter(function (c) { return c.live && c.level; }).map(function (c) {
+    const mods = (all || []).filter(function (m) { return m.level === c.level; });
+    const minutes = mods.reduce(function (t, m) { return t + (m.minutes || 0); }, 0);
+    return `<section class="band alt" id="${c.slug}" aria-labelledby="${c.slug}-h"><div class="wrap">
+  <div class="section-head">
+    <p class="eyebrow">Available now · ${esc(c.tool)}</p>
+    <h2 id="${c.slug}-h">${esc(c.name)}: ${mods.length} modules</h2>
+    <p>${esc(c.summary)} About ${hours(minutes)} in all. ${PLANS.full.includes.includes(c.plan) ? 'Included in the Workplace bundle.' : 'Sold separately.'}</p>
+  </div>
+  <ol class="mod-list">${mods.map(function (m) { return `<li><a href="modules/${m.id.toLowerCase()}.html"><span class="mid">${m.id}</span><span class="mtitle">${esc(m.title)}</span><span class="mmin">${m.minutes} min</span></a></li>`; }).join('')}</ol>
+  <p><a href="courses/${c.slug}.html">More about ${esc(c.name)}</a></p>
+</div></section>`;
+  }).join('\n')}
 <section class="band"><div class="wrap"><div class="cta">
   <div><h2>Not sure where to start?</h2><p>Try F3, Your first prompts, free. No sign-up needed.</p></div>
   <a class="btn btn-primary" href="try-f3.html">Try a module free</a>
@@ -190,11 +245,14 @@ function modulePage(m, listing, next) {
   const free = m.id === 'F3';
   const btn = free
     ? '<a class="btn btn-primary" href="../try-f3.html">Try this module free</a>'
-    : '<a class="btn btn-primary" href="../pricing.html' + (m.level === 'Foundations' ? '#foundations' : '#full-suite') + '">Get this module</a>';
-  const slug = m.level.toLowerCase();
+    : '<a class="btn btn-primary" href="../pricing.html?add=' + (m.level === 'Foundations' ? 'foundations' : 'claude') + '#checkout">Get this module</a>';
+  const course = COURSES.find(function (c) { return c.level && c.level === m.level; });
+  const partOf = course
+    ? `Part of the <a href="../courses/${course.slug}.html">${esc(course.name)}</a> course.`
+    : `Part of the <a href="../pathways/${m.level.toLowerCase()}.html">${esc(m.level)} pathway</a>.`;
   const nextLine = next
     ? `Next module: <a href="${next.id.toLowerCase()}.html">${next.id}, ${esc(next.title)}</a>.`
-    : 'This is the last module in the pathway.';
+    : 'This is the last module in the ' + (course ? 'course.' : 'pathway.');
   return pageHead(m.level + ' · ' + m.id + ' · ' + m.minutes + ' minutes', m.title, esc(listing.summary)) + `
 <section class="band" style="padding-top:1rem"><div class="wrap two-col">
   <div>
@@ -205,7 +263,7 @@ function modulePage(m, listing, next) {
   <div class="note-card">
     <h2 class="h3">What's inside</h2>
     <p>A workplace story, interactive practice, a short quiz, and a one-page job aid card to keep.</p>
-    <p>Part of the <a href="../pathways/${slug}.html">${esc(m.level)} pathway</a>. ${nextLine}</p>
+    <p>${partOf} ${nextLine}</p>
   </div>
 </div></section>`;
 }
@@ -231,8 +289,16 @@ function tryF3() {
 }
 
 // ---------- Pricing ----------
-function pricing(modules) {
+function pricing(modules, all) {
+  const count = function (level) { return (all || []).filter(function (m) { return m.level === level; }).length; };
+  const inFull = COURSES.filter(function (c) { return c.live && c.level && PLANS.full.includes.includes(c.plan); });
+  const total = (all || modules).length - count('Building with Claude');
   const faq = [
+    ['Can I buy more than one course?', 'Yes. Tick every course you want, choose the number of learners, and pay once. If you buy two or more courses, you get ' + MULTI_DISCOUNT.percent + '% off all of them, every year you renew. The Workplace bundle counts as one course.'],
+    ['Do I need a learning management system (LMS)?', 'No. Your people take the courses in their web browser, and you invite learners, manage seats and download progress reports from your team admin page. If your organisation already has an LMS, you can buy a SCORM licence and load the modules into it instead.'],
+    ['Why pay when there are free AI courses?', 'Free courses, including those from AI companies, are a good start for individuals. Groundwork is built for organisations: you set up your whole team in minutes, see who has finished, download progress reports and give everyone a certificate. Our modules practise real workplace situations, and most of our courses work with any AI tool, so one programme covers your whole team.'],
+    ['Is there a price for whole schools?', 'Yes. A school licence for AI for Educators costs ' + usd(schoolPlan.price) + ' a year and covers up to ' + schoolPlan.staff + ' staff. For larger schools or groups of schools, please contact us.'],
+    ['Do larger teams get a discount?', 'Yes. You get ' + volumeWords + '. This adds to the ' + MULTI_DISCOUNT.percent + '% multi-course discount, applies every year you renew, and goes up automatically if you add seats later. For 500 or more learners, ask us for a quote.'],
     ['Can I buy for just myself?', 'Yes. Buy one seat and you\'re both the buyer and the learner.'],
     ['Can I add more learners later?', 'Yes. Buy extra seats from your team admin page at any time. They renew on the same date as your other seats.'],
     ['What happens when someone leaves?', 'Remove them from your team and the seat is free for someone else.'],
@@ -240,48 +306,88 @@ function pricing(modules) {
     ['Do you offer refunds?', 'No. Try F3 free first to make sure the modules suit your team.'],
     ['How do I pay?', 'By card, through our secure payment provider. We never see or store your card details. You\'ll get a receipt by email.']
   ].map(function (q) { return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('');
-  return pageHead('Pricing', 'Simple pricing, per learner, per year',
-    'Prices are in US dollars. Buy 1 seat or 1,000 with no minimum order. Seats renew each year.') + `
+  const boxes = PLAN_ORDER.map(function (k) {
+    const pl = PLANS[k];
+    const c = COURSES.find(function (x) { return x.plan === k; });
+    const inside = PLAN_ORDER.filter(function (o) { return (PLANS[o].includes || []).includes(k); });
+    const what = k === 'full' ? 'All ' + modules.length + ' Claude modules and every course for any AI tool. Not Building with Claude.'
+      : k === 'claude' ? 'All ' + modules.length + ' modules in five pathways. Included in the Workplace bundle.'
+      : k === 'foundations' ? 'The 8 Claude Foundations modules.'
+      : count(c.level) + ' modules. ' + (PLANS.full.includes.includes(k) ? 'Included in the Workplace bundle.' : 'Not in the Workplace bundle.');
+    return `<li><label class="plan-pick" for="pick-${k}">
+        <input type="checkbox" id="pick-${k}" name="plan" value="${k}" data-price="${pl.price}"${k === 'full' ? ' checked' : ''}${inside.length ? ' data-in="' + inside.join(' ') + '"' : ''}>
+        <span class="plan-name">${esc(pl.name)}</span>
+        <span class="plan-price">${usd(pl.price)}</span>
+        <span class="plan-what">${esc(what)}</span>
+        <span class="plan-note" data-note hidden>Already included in a course you've ticked.</span>
+      </label></li>`;
+  }).join('');
+  const row = function (name, who, mods, price, full, key, href) {
+    return '<tr><th scope="row">' + esc(name) + (who ? '<span class="compare-who">' + esc(who) + '</span>' : '') + '</th><td data-label="Modules">' + mods + '</td><td data-label="Price">' + price + '</td><td data-label="In the bundle">' + full
+      + '</td><td class="compare-add"><a href="' + (href || 'pricing.html?add=' + key + '#checkout') + '">' + (href ? 'See' : 'Add') + '<span class="visually-hidden"> ' + esc(name) + '</span></a></td></tr>';
+  };
+  const claude = COURSES.find(function (c) { return c.slug === 'claude'; });
+  const rows = row(PLANS.full.name, 'Every course for everyday work with AI: all the courses marked Yes below.', total, usd(PLANS.full.price), '', 'full')
+    + row('Using Claude at work: all five pathways', claude.who, modules.length, usd(PLANS.claude.price), 'Yes', 'claude')
+    + row(PLANS.foundations.name, 'The first Claude pathway, for everyone starting out. Part of Using Claude at work.', count('Foundations') || 8, usd(PLANS.foundations.price), 'Yes', 'foundations')
+    + COURSES.filter(function (c) { return c.live && c.plan; }).map(function (c) {
+      const inF = PLANS.full.includes.includes(c.plan);
+      return row(c.name, c.who, count(c.level), usd(PLANS[c.plan].price), inF ? 'Yes' : 'No, sold separately', c.plan)
+        + (c.plan === 'educators' ? row(schoolPlan.name, 'A whole school, up to ' + schoolPlan.staff + ' staff.', count(c.level), usd(schoolPlan.price) + ' per school', 'No', '', '#school') : '');
+    }).join('');
+  return pageHead('Pricing', 'Simple pricing, per seat, per year',
+    'Prices are in US dollars. Buy 1 seat or 499 with no minimum order. Seats renew each year. Buy two or more courses together and get ' + MULTI_DISCOUNT.percent + '% off, and save more with 100 or more learners. Everything runs in your web browser, so you don\'t need a learning management system (LMS).') + `
 <section class="band" style="padding-top:1rem"><div class="wrap">
-  <div class="prices">
-    <div class="price" id="foundations">
-      <h2 class="h3">Foundations</h2>
-      <p class="amount">$25<small>per learner, per year</small></p>
-      <ul><li>The 8 Claude Foundations modules</li><li>Job aid cards</li><li>Progress for team admins</li></ul>
-    </div>
-    <div class="price featured" id="full-suite">
-      <h2 class="h3">Full suite</h2>
-      <p class="amount">$60<small>per learner, per year</small></p>
-      <ul><li>All ${modules.length} Claude modules, five pathways</li><li>Every new course as it opens, at no extra cost</li><li>Updates, progress reports and certificates</li></ul>
-    </div>
-    <div class="price" id="scorm">
-      <h2 class="h3">Your own LMS (SCORM)</h2>
-      <p class="amount">$20,000<small>per year, up to 1,000 staff</small></p>
-      <ul><li>All ${modules.length} modules as SCORM 2004 files</li><li>Updates included</li><li>Larger organisations by quote</li></ul>
-      <a class="btn btn-secondary" href="contact.html">Ask about SCORM</a>
+  ${foundingOpen() ? '<p class="notice founding" id="founding">Founding-customer offer: ' + FOUNDING.percent + '% off your first year, for our first ' + FOUNDING.customers + ' customers. Ends ' + longDate(FOUNDING.until) + '.</p>' : ''}
+  ${priceCards('', modules.length, 'h2')}
+
+  <div class="course-compare" id="courses">
+    <h2 class="h3">Mix and match your courses</h2>
+    <p>Choose the courses each team needs. Every price is per seat, per year, and buying two or more saves ${MULTI_DISCOUNT.percent}%.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Course prices">
+    <table class="data compare">
+      <thead><tr><th scope="col">Course</th><th scope="col">Modules</th><th scope="col">Price</th><th scope="col">In the bundle</th><th scope="col"><span class="visually-hidden">Buy</span></th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
     </div>
   </div>
 
-  <form class="checkout" id="checkout" aria-labelledby="checkout-h" novalidate>
+  <form class="checkout" id="checkout" aria-labelledby="checkout-h" data-discount="${MULTI_DISCOUNT.percent}" data-min="${MULTI_DISCOUNT.minCourses}" data-founding="${foundingOpen() ? FOUNDING.percent : 0}" data-volume='${JSON.stringify(VOLUME)}' data-kit="${ONE_OFF.toolkit.freeWithBundleSeats}" novalidate>
     <h2 id="checkout-h" class="h3">Buy seats</h2>
+    <fieldset class="plan-picks">
+      <legend>Choose your courses <span class="opt">(prices per seat, per year)</span></legend>
+      <ul>${boxes}</ul>
+    </fieldset>
     <div class="fields">
-      <label for="plan">Plan
-        <select id="plan" name="plan"><option value="foundations" data-price="25">Foundations (US$25)</option><option value="full" data-price="60" selected>Full suite (US$60)</option></select>
-      </label>
       <label for="seats">How many learners?
         <input id="seats" name="seats" type="number" min="1" max="499" value="10" inputmode="numeric">
       </label>
-      <p class="total" aria-live="polite">Total per year: <strong id="total">US$600</strong></p>
+      <div class="total" aria-live="polite">
+        <p id="discount-line" hidden><span id="discount-label">Multi-course discount (${MULTI_DISCOUNT.percent}%)</span>: <strong id="discount">US$0</strong></p>
+        <p><span id="total-label">Total per year</span>: <strong id="total">${usd(PLANS.full.price * 10)}</strong></p>
+      </div>
     </div>
+    <p class="small-note" id="renew-note" hidden>From your second year, your usual discount of <span id="renew-pct">${MULTI_DISCOUNT.percent}%</span> applies instead.</p>
+    <p class="notice" id="kit-bonus" hidden>With ${ONE_OFF.toolkit.freeWithBundleSeats} or more Workplace bundle seats, the ${esc(TOOLKIT.name)} (${usd(ONE_OFF.toolkit.price)}) is included free. You'll find it on your My learning page.</p>
+    <p class="small-note">Everyone on your team gets every course you buy, so choose the number of people who need them. Larger teams save more: ${volumeWords}, on top of the multi-course discount.</p>
     <p class="form-error" id="checkout-error" role="alert" hidden></p>
     <button class="btn btn-primary" type="submit">Continue to payment</button>
     <p class="small-note" id="checkout-note">You'll create an account (or log in), then pay securely by card. In this test version no real payment is taken.</p>
     <p class="small-note">Buying for 500 or more learners? <a href="contact.html">Ask for a quote</a>.</p>
   </form>
 </div></section>
-<section class="band" style="padding-top:0" aria-labelledby="soon-h"><div class="wrap">
-  <div class="section-head"><h2 id="soon-h">Coming soon</h2><p>These courses work with any AI tool, apart from Building with Claude. Full suite buyers get them all as they open, except Building with Claude, which is sold separately. Prices will be confirmed when each course opens.</p></div>
-  <ul class="soon-list">${COURSES.filter(function (c) { return !c.live; }).map(function (c) { return '<li><a href="courses/' + c.slug + '.html">' + esc(c.name) + '</a>' + (c.separate ? ' <span class="course-sep">Sold separately</span>' : ' <span class="tag-live">In the full suite</span>') + '</li>'; }).join('')}<li><a href="courses/${TOOLKIT.slug}.html">${esc(TOOLKIT.name)}</a> <span class="course-sep">For organisations, one-off</span></li></ul>
+<section class="band" style="padding-top:0" aria-labelledby="kit-h"><div class="wrap">
+  <div class="toolkit-note" id="toolkit">
+    <h2 class="h3" id="kit-h">${esc(TOOLKIT.name)}: ${usd(ONE_OFF.toolkit.price)} one-off</h2>
+    <p>${esc(TOOLKIT.summary)} Includes a year of updates. Not part of the multi-course discount.</p>
+    <a href="courses/${TOOLKIT.slug}.html">See what's in the toolkit</a>. Included free with ${ONE_OFF.toolkit.freeWithBundleSeats} or more Workplace bundle seats.
+  </div>
+  <div class="toolkit-note" id="school" style="margin-top:1rem">
+    <h2 class="h3">${esc(schoolPlan.name)}: ${usd(schoolPlan.price)} a year</h2>
+    <p>Every module of AI for Educators for up to ${schoolPlan.staff} staff at one school, with the same team page, progress reports and certificates. For larger schools or groups of schools, <a href="contact.html">contact us</a>.</p>
+    <p class="form-error" id="school-error" role="alert" hidden></p>
+    <button class="btn btn-primary" type="button" id="school-buy">Buy a school licence</button>
+  </div>
 </div></section>
 <section class="band alt"><div class="wrap narrow">
   <div class="section-head"><h2>Questions and answers</h2></div>
@@ -314,7 +420,7 @@ function howItWorks() {
 <section class="band alt"><div class="wrap two-col">
   <div>
     <h2 class="h3">For organisations with their own LMS</h2>
-    <p class="prose">The SCORM licence gives you all 34 Claude modules as SCORM 2004 files to upload to your learning management system. Your LMS tracks completion and quiz scores.</p>
+    <p class="prose">The SCORM licence gives you every module in the Workplace bundle as SCORM 2004 files to upload to your learning management system. Your LMS tracks completion and quiz scores.</p>
     <p class="prose">When we update a module, you can download the new version from your admin page, with a note on what changed. We release bigger updates about twice a year and tell you in advance.</p>
     <div class="actions"><a class="btn btn-secondary" href="contact.html">Ask about SCORM</a></div>
   </div>
@@ -332,19 +438,30 @@ function howItWorks() {
 
 // ---------- About ----------
 function about() {
-  return pageHead('About', 'About Groundwork AI Training', '') + `
+  const live = COURSES.filter(function (c) { return c.live; });
+  const list = live.map(function (c) {
+    const href = c.slug === 'claude' ? 'courses.html#claude' : 'courses/' + c.slug + '.html';
+    return '<li><strong><a href="' + href + '">' + esc(c.name) + '</a>:</strong> ' + esc(c.who) + '</li>';
+  }).join('');
+  return pageHead('About', 'About Groundwork', '') + `
 <section class="band" style="padding-top:1rem"><div class="wrap narrow prose-block">
-  <p>Groundwork AI Training makes short, practical training that helps people at work use AI well. Our first course covers Claude, and courses for any AI tool are on the way. Our modules are designed by an experienced learning designer. Each one is built around a real workplace situation, with practice on the learner's own tasks and a job aid to keep.</p>
-  <p>We believe everyone at work, not just technical teams, should be able to use AI with confidence and good judgement. So we start with the basics, keep each module under 20 minutes, and write in plain English.</p>
+  <p>Groundwork makes short, practical training that helps people at work use AI well. We offer ${live.length} courses: one built around Claude, five that work with any AI tool, and one for technical teams who build with Claude. Our modules are designed by an experienced learning designer. Each one is built around a real workplace situation, with practice on the learner's own tasks and a job aid to keep.</p>
+  <p>We believe everyone at work, not just technical teams, should be able to use AI with confidence and good judgement. So we start with the basics, keep modules short, and write in plain English.</p>
+  <h2 class="h3">Our courses</h2>
+  <ul class="ticks">${list}</ul>
+  <p>Organisations can mix and match the courses each team needs, or choose the <a href="pricing.html">Workplace bundle</a>. There's also the <a href="courses/ai-rollout-toolkit.html">AI Rollout Toolkit</a>, a ready-made kit for introducing AI at work.</p>
+  <h2 class="h3">No LMS needed</h2>
+  <p>Your people take the courses in their web browser, and you manage your team on our website: invite learners, free up seats when someone leaves, and download progress reports. This makes it easy for small businesses to get started. Organisations that already have a learning management system (LMS) can use our SCORM licence instead.</p>
   <h2 class="h3">Our approach</h2>
   <ul class="ticks">
     <li><strong>Outcome first:</strong> every module teaches one skill learners can use the same day.</li>
     <li><strong>Learn by doing:</strong> stories, practice and feedback, not slides.</li>
-    <li><strong>Safe by design:</strong> checking AI output and protecting information are built into every pathway.</li>
+    <li><strong>Safe by design:</strong> checking AI output and protecting information are built into every course.</li>
+    <li><strong>Kept up to date:</strong> AI changes quickly, so we review and update our courses regularly.</li>
     <li><strong>Accessible to all:</strong> WCAG 2.2 AA, plain language and mobile friendly.</li>
   </ul>
   <h2 class="h3">Independence</h2>
-  <p>Groundwork AI Training is an independent training provider. We are not affiliated with, or endorsed by, Anthropic. Claude is a trademark of Anthropic.</p>
+  <p>Groundwork is an independent training provider. We are not affiliated with, or endorsed by, Anthropic, or any other AI company. Claude is a trademark of Anthropic.</p>
 </div></section>`;
 }
 
@@ -386,4 +503,4 @@ function legal(title) {
 </div></section>`;
 }
 
-module.exports = { comingSoon, toolkitPage, landing, courses, pathway, modulePage, tryF3, pricing, howItWorks, about, contact, legal, notFound, pageHead, OUTCOMES };
+module.exports = { coursePage, comingSoon, toolkitPage, landing, courses, pathway, modulePage, tryF3, pricing, howItWorks, about, contact, legal, notFound, pageHead, OUTCOMES };

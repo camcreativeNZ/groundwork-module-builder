@@ -113,7 +113,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .pill.going { background: var(--accent-soft); color: var(--ink); }
 .pill.new { background: var(--surface-2); color: var(--ink-soft); border: 1px solid var(--line); }
 .example { font-size: .8rem; color: var(--ink-soft); }
-.table-scroll { overflow-x: auto; }
+.table-scroll { overflow-x: auto; position: relative; }
 @media (max-width: 860px) { .teams { grid-template-columns: 1fr; gap: 2rem; } }
 
 /* Pricing */
@@ -123,8 +123,26 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .price h3 { font-size: 1.15rem; }
 .amount { font: 700 2.2rem/1 var(--font-head); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .amount small { font: 500 .95rem/1.3 var(--font-body); color: var(--ink-soft); letter-spacing: 0; display: block; margin-top: .35rem; }
-.price ul { margin: 0; padding-left: 1.1rem; color: var(--ink-soft); flex: 1; display: grid; gap: .3rem; }
+.price ul { margin: 0; padding-left: 1.1rem; color: var(--ink-soft); flex: 1; display: grid; gap: .3rem; align-content: start; }
 .price-note { margin-top: 1.5rem; color: var(--ink-soft); font-size: .98rem; }
+.price-lede { margin: 0; color: var(--ink); }
+.price-badge { align-self: flex-start; margin: 0; padding: .15rem .6rem; border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-size: .8rem; font-weight: 600; }
+.amount .from { font: 500 1rem/1 var(--font-body); color: var(--ink-soft); letter-spacing: 0; }
+.course-compare { margin-top: 3rem; }
+.course-compare > p { color: var(--ink-soft); margin: .4rem 0 1rem; }
+table.compare th[scope="row"] { font-weight: 600; min-width: 14rem; }
+.compare-who { display: block; font-weight: 400; color: var(--ink-soft); font-size: .88rem; margin-top: .2rem; }
+table.compare td { white-space: nowrap; }
+.course-compare + .checkout { margin-top: 3rem; }
+@media (max-width: 640px) {
+  table.data.compare thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  table.data.compare, table.data.compare tbody, table.data.compare tr { display: block; }
+  table.data.compare tr { padding: .9rem 1rem; border-bottom: 1px solid var(--line); }
+  table.data.compare th[scope="row"], table.data.compare td { display: block; padding: .15rem 0; border: 0; min-width: 0; white-space: normal; }
+  table.data.compare td[data-label]::before { content: attr(data-label) ": "; color: var(--ink-soft); }
+  table.data.compare td.compare-add { padding-top: .4rem; }
+  table.data.compare td:empty { display: none; }
+}
 @media (max-width: 860px) { .prices { grid-template-columns: 1fr; } }
 
 /* Closing call to action */
@@ -342,4 +360,105 @@ table.data th.pick, table.data td.pick { width: 2.75rem; padding-right: 0; }
 .pill.warn { background: var(--warn-soft); color: var(--ink); }
 @media print {
   .site-head, .site-foot, .no-print, .skip { display: none !important; }
+}
+
+/* Pricing: choosing courses */
+.plan-picks { border: 0; padding: 0; margin: 0 0 1.25rem; min-width: 0; }
+.plan-picks legend { font-weight: 600; margin-bottom: .6rem; }
+.plan-picks ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+.plan-pick { display: grid; grid-template-columns: auto 1fr auto; gap: .2rem .7rem; align-items: baseline; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: .8rem .95rem; cursor: pointer; height: 100%; }
+.checkout .plan-pick input { min-width: 0; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); align-self: center; }
+.plan-pick:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.plan-pick:has(input:disabled) { cursor: default; opacity: .75; }
+.plan-name { font-weight: 600; }
+.plan-price { font-variant-numeric: tabular-nums; font-weight: 600; }
+.plan-what, .plan-note { grid-column: 2 / -1; font-size: .88rem; color: var(--ink-soft); }
+.plan-note { color: var(--accent); }
+.checkout .total p { margin: 0; }
+.ml-kit { margin-bottom: 1.5rem; }
+.two-col > div > * + h2 { margin-top: 1.5rem; }
+.two-col > div > .ticks + p { margin-top: 1rem; }
+
+/* ---------- Website look: the "C and E mix" (chosen 2 December 2026) ----------
+   Figtree throughout, navy main buttons, warm orange highlights, a soft mint hero, a pale blue fact strip and
+   pastel course tiles. Colours are the --site-* settings in themes/groundwork-web/theme.yaml.
+   The previous look is kept on the "original-design" branch. */
+
+h1, h2, h3 { letter-spacing: var(--h-track); }
+.btn { border-width: 2px; padding: .75rem 1.35rem; }
+.btn-primary { background: var(--site-btn); border-color: var(--site-btn); color: var(--site-btn-ink); }
+.btn-secondary { background: var(--surface); border-color: var(--ink); color: var(--ink); }
+.btn-warm { background: var(--site-warm); border-color: var(--site-warm); color: var(--site-warm-ink); }
+.brand { font-weight: 800; font-size: 1.15rem; }
+.site-head { border-bottom-color: transparent; }
+
+/* Hero: a soft mint panel with the headline on the left and the "I'm a..." picker on the right */
+.hero { padding-block: 1.25rem 0; }
+.hero .wrap { display: block; }
+.hero-panel { background: var(--site-hero); color: var(--site-hero-ink); border-radius: 40px; padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 4vw, 3.25rem); display: grid; grid-template-columns: 1.1fr 1fr; gap: 2.5rem; align-items: center; }
+.hero-panel > * { min-width: 0; }
+.hero h1 { font-size: clamp(2.4rem, 5.4vw, 4.1rem); line-height: 1.02; letter-spacing: -0.03em; }
+.hero .lede, .hero .facts, .hero .eyebrow { color: var(--site-hero-ink-soft); }
+.hero .facts li::before { color: var(--site-hero-ink); }
+.role-picker { background: var(--site-card); color: var(--site-card-ink); border-radius: 28px; box-shadow: var(--card-shadow); padding: 1.5rem; display: grid; gap: 1rem; }
+.role-q { font-size: 1.45rem; }
+.roles { display: flex; flex-wrap: wrap; gap: .5rem; }
+.role { font: 700 .98rem/1.2 var(--font-body); min-height: 2.75rem; padding: .6rem 1rem; border-radius: 16px; border: 2px solid var(--site-card-ink); background: var(--site-card); color: var(--site-card-ink); cursor: pointer; }
+.role[aria-pressed="true"] { background: var(--site-card-ink); color: var(--site-card); }
+.role:hover { box-shadow: 0 0 0 2px var(--site-card-ink) inset; }
+.role-pick { background: var(--site-pick); color: var(--site-pick-ink); border-radius: 20px; padding: 1.1rem 1.25rem; display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+.role-pick > div { min-width: 0; }
+.role-label, .role-detail { color: var(--site-pick-ink-soft); font-size: .95rem; }
+.role-name { font: 800 1.4rem/1.15 var(--font-head); letter-spacing: -0.01em; }
+@media (max-width: 860px) { .hero-panel { grid-template-columns: 1fr; border-radius: 28px; } }
+
+/* Fact strip */
+.facts-band { padding-block: 1.75rem 0; }
+.fact-strip { list-style: none; margin: 0; padding: 1.25rem; background: var(--site-fact); color: var(--site-fact-ink); border-radius: 32px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; }
+.fact-strip li { background: var(--site-card); border-radius: 20px; padding: 1.1rem 1.2rem; display: grid; gap: .15rem; align-content: start; }
+.fact-strip b { font: 800 2.1rem/1.05 var(--font-head); letter-spacing: -0.02em; color: var(--site-card-ink-num); font-variant-numeric: tabular-nums; }
+.fact-strip span { color: var(--site-card-ink-soft); font-size: .95rem; }
+@media (max-width: 860px) { .fact-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 24px; } }
+@media (max-width: 420px) { .fact-strip { grid-template-columns: 1fr; } }
+
+/* Course tiles: each course has its own soft colour */
+.course-card, .course-card.live { border: 0; box-shadow: none; border-radius: 28px; padding: 1.5rem; color: var(--site-tile-ink); }
+.course-card p, .course-card .course-who { color: var(--site-tile-ink-soft); }
+.course-card h3, .course-card h3 a, .course-card strong, .course-card .course-tool { color: var(--site-tile-ink); }
+.course-card h3 { font-size: 1.35rem; line-height: 1.1; }
+.tile-1 { background: var(--site-tile-1); } .tile-2 { background: var(--site-tile-2); } .tile-3 { background: var(--site-tile-3); }
+.tile-4 { background: var(--site-tile-4); } .tile-5 { background: var(--site-tile-5); } .tile-6 { background: var(--site-tile-6); }
+.tile-7 { background: var(--site-tile-7); }
+.course-card .course-price { color: var(--site-tile-ink); font-size: .95rem; }
+.course-price b { font: 800 1.25rem/1 var(--font-head); }
+.course-card .tag-live, .course-card .tag-soon, .course-card .course-sep { background: var(--surface); color: var(--ink); border: 0; }
+
+/* Prices: the Workplace bundle is pale blue with a soft border and an orange badge */
+.price { border-radius: 28px; border-color: var(--line); }
+.price.featured { background: var(--site-bundle); color: var(--site-bundle-ink); border: 2px solid var(--site-bundle-line); box-shadow: none; }
+.price.featured ul, .price.featured .amount small, .price.featured .small-note { color: var(--site-bundle-ink-soft); }
+.price.featured .price-lede, .price.featured h3, .price.featured h2 { color: var(--site-bundle-ink); }
+.price-badge, .price.featured .price-badge { background: var(--site-warm); color: var(--site-warm-ink); }
+.amount { font-weight: 800; font-size: 2.5rem; }
+.notice.founding { background: var(--site-bundle); color: var(--site-bundle-ink); border: 2px solid var(--site-bundle-line); font-weight: 600; text-align: center; }
+
+/* Closing call to action: light peach */
+.cta { background: var(--site-cta); color: var(--site-cta-ink); border-radius: 36px; padding: clamp(2rem, 5vw, 3.25rem); }
+.cta p { color: var(--site-cta-ink-soft); }
+.cta h2 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); }
+
+/* Inside every module: the F3 before-and-after sits under the four steps */
+.inside li::before { background: var(--site-warm); color: var(--site-warm-ink); }
+.inside-demo { margin-top: 3rem; display: grid; grid-template-columns: 1fr 1.2fr; gap: 2.5rem; align-items: center; }
+.inside-demo > * { min-width: 0; }
+@media (max-width: 860px) { .inside-demo { grid-template-columns: 1fr; gap: 1.5rem; } }
+
+/* Softer, rounder cards everywhere */
+.rung, .admin, .note-card, .team-card, .checkout, .map-col, .demo { border-radius: 28px; }
+.flow li, .mod-list a, .ml-item, .faq details, .plan-pick, .stat, .dl-list li, .preview { border-radius: 18px; }
+.toolkit-note { border-radius: 28px; }
+.eyebrow { color: var(--ink-soft); letter-spacing: .1em; }
+@media (max-width: 560px) {
+  /* Phones: the menu wraps onto two lines instead of hiding the button off the edge */
+  .nav { flex-wrap: wrap; overflow: visible; gap: .5rem 1rem; }
 }

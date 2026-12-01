@@ -384,7 +384,7 @@
       '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>',
       null,
       '<< /Length ' + draw.length + ' >>\nstream\n' + draw + '\nendstream',
-      '<< /Title (' + safe + ') /Producer (Groundwork AI Training) >>'
+      '<< /Title (' + safe + ') /Producer (Groundwork) >>'
     ];
     objs.forEach(function (o, i) {
       offsets.push(length);

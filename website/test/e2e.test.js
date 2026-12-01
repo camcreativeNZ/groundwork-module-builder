@@ -32,7 +32,7 @@ test.before(async function () {
   const vars = {
     SITE_URL: SITE, SUPABASE_URL: FAKE, SUPABASE_SECRET_KEY: S.SECRET, STRIPE_SECRET_KEY: 'sk_test_stand_in',
     STRIPE_WEBHOOK_SECRET: WHSEC, RESEND_API_KEY: 're_stand_in', STRIPE_API: FAKE + '/stripe/', RESEND_API: FAKE + '/resend/',
-    STRIPE_PRICE_FULL: 'price_full_test', STRIPE_PRICE_FOUNDATIONS: 'price_foundations_test'
+    STRIPE_PRICE_FOUNDATIONS: 'price_foundations_test'
   };
   const args = ['wrangler', 'dev', '-c', 'website/wrangler.jsonc', '--port', '8787', '--ip', '127.0.0.1'];
   Object.keys(vars).forEach(function (k) { args.push('--var', k + ':' + vars[k]); });
@@ -89,41 +89,62 @@ test('modules are locked until you log in', async function () {
   assert.equal(r2.status, 302);
 });
 
-test('buy the full suite, then learn and save progress', async function () {
+test('buy the Workplace bundle and Building with Claude together, then learn and save progress', async function () {
   const page = await newPage();
   await page.goto(SITE + '/pricing.html');
-  await page.selectOption('#plan', 'full');
+  assert.equal(await page.isChecked('#pick-full'), true);
+  assert.equal(await page.isDisabled('#pick-essentials'), true);             // the Workplace bundle already has it
+  await page.check('#pick-building');
   await page.fill('#seats', '3');
+  assert.equal(await page.isVisible('#discount-line'), true);
+  assert.equal(await page.textContent('#total'), 'US$547.20');               // (99 + 129) × 3, less the 20% founding offer
+  assert.match(await page.textContent('#discount-label'), /Founding-customer offer/);
+  assert.equal(await page.isVisible('#renew-note'), true);                    // the 10% starts at renewal
+  assert.equal(await page.isVisible('#kit-bonus'), false);                    // only from 50 bundle seats
+  await axe(page, 'pricing with two courses');
   await page.click('#checkout button[type=submit]');
   await page.waitForURL(/signup(\.html)?\?/);
   await axe(page, 'signup');
   await signUp(page, 'buyer@example.com');
   await page.waitForURL(/pricing(\.html)?\?buy=1/);
   assert.equal(await page.inputValue('#seats'), '3');
-  assert.equal(await page.inputValue('#plan'), 'full');
+  assert.equal(await page.isChecked('#pick-full'), true);
+  assert.equal(await page.isChecked('#pick-building'), true);
   await page.click('#checkout button[type=submit]');
   await page.waitForURL(FAKE + '/stripe/pay');
   const c = S.state.checkouts[0].form;
-  assert.equal(c['line_items[0][price]'], 'price_full_test');
+  assert.equal(c['line_items[0][price]'], 'price_gw_full_year_9900');
   assert.equal(c['line_items[0][quantity]'], '3');
+  assert.equal(c['line_items[1][price]'], 'price_gw_building_year_12900');  // made in Stripe the first time
+  assert.equal(c['line_items[1][quantity]'], '3');
+  assert.equal(c['discounts[0][coupon]'], 'gw-founding-20');
+  assert.equal(S.state.coupons[0].duration, 'once');
+  assert.equal(S.state.coupons[0].max_redemptions, '50');
+  assert.equal(c['metadata[discount]'], '10');                          // the usual discount, for renewals
+  assert.equal(c['metadata[founding]'], '1');
+  assert.equal(c['metadata[plans]'], 'full,building');
   assert.equal(c.customer_email, 'buyer@example.com');
 
   // Stripe tells our server the payment went through.
   const buyer = S.state.users.find(function (u) { return u.email === 'buyer@example.com'; });
   const event = { type: 'checkout.session.completed', data: { object: {
     mode: 'subscription', subscription: 'sub_1', customer: 'cus_1', client_reference_id: buyer.id,
-    customer_email: 'buyer@example.com', metadata: { plan: 'full', seats: '3' }
+    customer_email: 'buyer@example.com', metadata: { plans: 'full,building', seats: '3', discount: '10', founding: '1' }
   } } };
   assert.equal((await signed(event)).status, 200);
   assert.equal((await signed(event)).status, 200);                    // sent twice: still one licence
+  // The multi-course discount is put on the subscription for renewals.
+  assert.ok((S.state.stripeUpdates || []).some(function (f) { return f['discounts[0][coupon]'] === 'gw-discount-10'; }));
   assert.equal(S.state.licences.length, 1);
   assert.equal(S.state.licences[0].seats, 3);
   assert.equal(S.state.members[0].role, 'admin');
-  assert.equal(S.planOf(buyer.id), 'full');
+  assert.deepEqual(S.planOf(buyer.id), ['building', 'full']);
 
   await page.goto(SITE + '/my-learning.html?paid=1');
   await page.waitForSelector('#ml[aria-busy=false]');
-  assert.match(await page.textContent('#ml-plan'), /Full suite/);
+  assert.match(await page.textContent('#ml-plan'), /Workplace bundle and Building with Claude/);
+  assert.equal(await page.isVisible('.ml-item[data-id=D1] [data-open]'), true);
+  assert.equal(await page.isVisible('.ml-item[data-id=W1] [data-open]'), true);
   assert.match(await page.textContent('#ml-notice'), /Your modules are ready/);
   assert.equal(await page.isVisible('.ml-item[data-id=P1] [data-open]'), true);
   assert.equal(await page.isVisible('.ml-item[data-id=F1] .ml-aid'), true);
@@ -199,7 +220,7 @@ test('a cancelled subscription closes the modules', async function () {
   assert.equal((await signed(event)).status, 200);
   assert.equal(S.state.licences[0].status, 'cancelled');
   const buyer = S.state.users.find(function (u) { return u.email === 'buyer@example.com'; });
-  assert.equal(S.planOf(buyer.id), null);
+  assert.deepEqual(S.planOf(buyer.id), []);
 });
 
 test('payment messages without a good signature are refused', async function () {
@@ -228,11 +249,11 @@ test('reset password and contact pages work', async function () {
   await axe(page, 'contact sent');
 });
 
-test('course pages are accessible, links work, and "tell me when it\'s ready" emails Groundwork', async function () {
+test('course pages are accessible, links work, and Buy this course ticks the right box', async function () {
   const pages = ['/', '/courses.html', '/pricing.html', '/for-educators.html', '/for-small-business.html',
     '/courses/ai-at-work-essentials.html', '/courses/safe-ai-use.html', '/courses/leading-ai-at-work.html',
     '/courses/ai-for-small-business.html', '/courses/ai-for-educators.html', '/courses/building-with-claude.html',
-    '/courses/ai-rollout-toolkit.html'];
+    '/courses/ai-rollout-toolkit.html', '/modules/w1.html'];
   const page = await newPage();
   const links = new Set();
   for (const p of pages) {
@@ -249,24 +270,60 @@ test('course pages are accessible, links work, and "tell me when it\'s ready" em
     const r = await fetch(h);
     assert.equal(r.status, 200, 'broken link: ' + h);
   }
-  // Coming-soon courses show no price, and the full suite leaves out Building with Claude.
+  // Building with Claude is sold on its own, says what learners need first, and links to the checkout.
   await page.goto(SITE + '/courses/building-with-claude.html');
-  assert.doesNotMatch(await page.textContent('main'), /US\$|\$\d/);
-  assert.match(await page.textContent('main'), /separate from the full suite/);
-
-  const before = S.state.emails.length;
+  assert.match(await page.textContent('main'), /isn't part of the Workplace bundle/);
+  assert.match(await page.textContent('main'), /coding skills/);
+  await page.click('main a[href*="add=building"]');
+  await page.waitForURL(/pricing(\.html)?\?add=building/);
+  assert.equal(await page.isChecked('#pick-building'), true);
+  assert.equal(await page.isChecked('#pick-full'), true);
+  // A course the Workplace bundle includes, bought on its own.
   await page.goto(SITE + '/courses/ai-for-educators.html');
-  await page.click('#interest button[type=submit]');
-  await page.waitForSelector('#interest-error:not([hidden])');
-  await page.fill('#interest-email', 'teacher@example.com');
-  await page.click('#interest button[type=submit]');
-  await page.waitForSelector('#interest-ok:not([hidden])');
-  assert.equal(S.state.emails.length, before + 1);
-  const m = S.state.emails[before];
-  assert.equal(m.to, 'camcreative@icloud.com');
-  assert.equal(m.reply_to, 'teacher@example.com');
-  assert.match(m.subject, /AI for Educators/);
-  await axe(page, 'interest sent');
+  await page.click('main a[href*="add=educators"]');
+  await page.waitForURL(/pricing(\.html)?\?add=educators/);
+  assert.equal(await page.isChecked('#pick-educators'), true);
+  assert.equal(await page.isChecked('#pick-full'), false);
+  assert.equal(await page.textContent('#total'), 'US$240');                         // 10 × US$30, less the 20% founding offer
+});
+
+test('the AI Rollout Toolkit: pay once, then download it from My learning', async function () {
+  const blocked = await fetch(SITE + '/toolkit-files/Groundwork-AI-Rollout-Toolkit.zip');
+  assert.equal(blocked.status, 404);                                          // never straight from the site
+  const page = await newPage();
+  await page.goto(SITE + '/courses/ai-rollout-toolkit.html');
+  await axe(page, 'toolkit page');
+  await page.click('#toolkit-buy');
+  await page.waitForURL(/signup(\.html)?\?/);
+  await signUp(page, 'kit@example.com');
+  await page.waitForURL(/ai-rollout-toolkit(\.html)?\?buy=1/);
+  await page.click('#toolkit-buy');
+  await page.waitForURL(FAKE + '/stripe/pay');
+  const c = S.state.checkouts[S.state.checkouts.length - 1].form;
+  assert.equal(c.mode, 'payment');
+  assert.equal(c['line_items[0][price]'], 'price_gw_toolkit_once_50000');
+  assert.equal(c['discounts[0][coupon]'], undefined);
+
+  const kit = S.state.users.find(function (u) { return u.email === 'kit@example.com'; });
+  const token = { headers: { Authorization: 'Bearer tok-' + kit.id } };
+  assert.equal((await fetch(SITE + '/api/toolkit', token)).status, 403);     // not paid yet
+  const event = { type: 'checkout.session.completed', data: { object: {
+    id: 'cs_kit', mode: 'payment', client_reference_id: kit.id, customer_email: 'kit@example.com', metadata: { item: 'toolkit' }
+  } } };
+  assert.equal((await signed(event)).status, 200);
+  assert.equal((await signed(event)).status, 200);                           // sent twice: still one purchase
+  assert.equal(S.state.purchases.length, 1);
+  const file = await fetch(SITE + '/api/toolkit', token);
+  assert.equal(file.status, 200);
+  assert.equal(file.headers.get('content-type'), 'application/zip');
+  assert.ok((await file.arrayBuffer()).byteLength > 100000);
+
+  await page.goto(SITE + '/my-learning.html?paid=toolkit');
+  await page.waitForSelector('#ml-purchases:not([hidden])');
+  assert.match(await page.textContent('#ml-notice'), /Toolkit is ready to download/);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#ml-kit-download')]);
+  assert.equal(download.suggestedFilename(), 'Groundwork-AI-Rollout-Toolkit.zip');
+  await axe(page, 'my learning with the toolkit');
 });
 
 test('team admins invite people, upload a spreadsheet, add seats, remove people and download progress', async function () {
@@ -295,7 +352,7 @@ test('team admins invite people, upload a spreadsheet, add seats, remove people 
   await page.waitForURL(/team(\.html)?$/);
   await page.waitForSelector('#team[aria-busy=false]');
   assert.equal(await page.textContent('#t-seats'), '1 of 3 seats used (2 free)');
-  assert.match(await page.textContent('#team-plan'), /Full suite plan\. Renews on/);
+  assert.match(await page.textContent('#team-plan'), /Workplace bundle\. Renews on/);
   for (const scheme of ['light', 'dark']) { await page.emulateMedia({ colorScheme: scheme }); await axe(page, 'team (' + scheme + ')'); }
   await page.emulateMedia({ colorScheme: 'light' });
 
@@ -315,7 +372,7 @@ test('team admins invite people, upload a spreadsheet, add seats, remove people 
   assert.equal(member('new.person@corp.example').name, 'New Person');
   const sent = S.state.emails.slice(before);
   assert.deepEqual(sent.map(function (m) { return m.to; }).sort(), ['existing@corp.example', 'new.person@corp.example']);
-  assert.match(sent[0].subject, /You have been given a place on Groundwork AI Training/);
+  assert.match(sent[0].subject, /You have been given a place on Groundwork/);
   assert.match(sent[0].text, /^Hello/);
   assert.doesNotMatch(sent[0].text, /Kia ora/);
   await page.waitForFunction(function () { return /3 of 3 seats used/.test(document.getElementById('t-seats').textContent); });
@@ -334,8 +391,8 @@ test('team admins invite people, upload a spreadsheet, add seats, remove people 
   await page.click('#s-pay');
   await page.waitForSelector('#sa-ok:not([hidden])');
   assert.equal(S.sub('sub_corp').quantity, 5);
-  assert.equal(S.state.stripeUpdates[0].proration_behavior, 'always_invoice');
-  assert.equal(S.state.stripeUpdates[0].payment_behavior, 'pending_if_incomplete');
+  assert.equal(S.state.stripeUpdates.at(-1).proration_behavior, 'always_invoice');
+  assert.equal(S.state.stripeUpdates.at(-1).payment_behavior, 'pending_if_incomplete');
   assert.equal(S.state.licences.find(function (l) { return l.id === 'lic-corp'; }).seats, 5);
 
   await page.click('#invite-form button[type=submit]');
@@ -412,7 +469,7 @@ test('team admins invite people, upload a spreadsheet, add seats, remove people 
   await p2.fill('#l-pass', existing.password);
   await p2.click('#login-form button[type=submit]');
   await p2.waitForSelector('#ml[aria-busy=false]');
-  assert.match(await p2.textContent('#ml-plan'), /Full suite/);
+  assert.match(await p2.textContent('#ml-plan'), /Workplace bundle/);
   assert.equal(await p2.isVisible('#ml-team'), false);
   await p2.goto(SITE + '/team.html');
   await p2.waitForSelector('#team-notice:not([hidden])');
@@ -559,4 +616,42 @@ test('team admins see reports by pathway, module and person, with dates and spre
 
   // A learner can't see the reports.
   assert.equal((await fetch(SITE + '/api/team/report', { headers: { Authorization: 'Bearer tok-' + a.id } })).status, 403);
+});
+
+test('a school licence covers 100 staff, and a big Workplace bundle comes with the toolkit', async function () {
+  const page = await newPage();
+  await page.goto(SITE + '/pricing.html?add=full');
+  await page.fill('#seats', '50');
+  assert.equal(await page.isVisible('#kit-bonus'), true);
+  // Volume pricing: from 250 learners, 25% off, bigger than the founding offer, so it's used from the start.
+  await page.fill('#seats', '250');
+  assert.match(await page.textContent('#discount-label'), /25% for 250 or more learners/);
+  assert.equal(await page.textContent('#total'), 'US$18,562.50');            // 250 × US$99, less 25%
+  assert.equal(await page.isVisible('#renew-note'), false);
+  await page.click('#school-buy');
+  await page.waitForURL(/signup(\.html)?\?/);
+  await signUp(page, 'head@school.example');
+  await page.waitForURL(/pricing(\.html)?\?school=1/);
+  await page.click('#school-buy');
+  await page.waitForURL(FAKE + '/stripe/pay');
+  const c = S.state.checkouts[S.state.checkouts.length - 1].form;
+  assert.equal(c['line_items[0][price]'], 'price_gw_educators_school_year_150000');
+  assert.equal(c['line_items[0][quantity]'], '1');
+  assert.equal(c['metadata[plans]'], 'educators-school');
+
+  const head = S.state.users.find(function (u) { return u.email === 'head@school.example'; });
+  assert.equal((await signed({ type: 'checkout.session.completed', data: { object: {
+    id: 'cs_school', mode: 'subscription', subscription: 'sub_school', customer: 'cus_school', client_reference_id: head.id,
+    customer_email: 'head@school.example', metadata: { plans: 'educators-school', seats: '100' }
+  } } })).status, 200);
+  const lic = S.state.licences.find(function (l) { return l.stripe_subscription === 'sub_school'; });
+  assert.equal(lic.seats, 100);
+  assert.deepEqual(S.planOf(head.id), ['educators-school']);
+
+  // 50 bundle seats: the toolkit is added to the buyer's purchases.
+  assert.equal((await signed({ type: 'checkout.session.completed', data: { object: {
+    id: 'cs_big', mode: 'subscription', subscription: 'sub_big', customer: 'cus_big', client_reference_id: head.id,
+    customer_email: 'head@school.example', metadata: { plans: 'full', seats: '50' }
+  } } })).status, 200);
+  assert.ok(S.state.purchases.some(function (p) { return p.user_id === head.id && p.item === 'toolkit'; }));
 });

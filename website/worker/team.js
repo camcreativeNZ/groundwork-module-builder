@@ -12,7 +12,7 @@
 //   GET  /api/team/scorm            the SCORM downloads list (teams with a SCORM licence only)
 //   GET  /api/team/scorm/file?f=    one SCORM package (each download is logged)
 
-import { json, planAllows, checkInvites, memberProgress, toCsv, EMAIL_RE } from './lib.js';
+import { json, planAllows, checkInvites, memberProgress, toCsv, EMAIL_RE, PLANS, MULTI_DISCOUNT, volumePercent } from './lib.js';
 
 // Database ids (uuids). Kept to letters, numbers and dashes so they are safe inside a database query.
 const ID_RE = /^[A-Za-z0-9-]{1,64}$/;
@@ -35,10 +35,12 @@ export async function team(request, env, url, t) {
 
   const [teams, licences, members] = await Promise.all([
     t.db(env, 'teams?id=in.(' + mine.map(function (m) { return m.team_id; }).filter(function (x) { return ID_RE.test(x); }).join(',') + ')&select=id,name', 'GET'),
-    t.db(env, 'licences?team_id=eq.' + q + '&select=plan,seats,status,renews_at,stripe_subscription&order=created_at.desc&limit=1', 'GET'),
+    t.db(env, 'licences?team_id=eq.' + q + '&select=plan,plans,seats,status,renews_at,stripe_subscription&order=created_at.desc&limit=1', 'GET'),
     t.db(env, 'members?team_id=eq.' + q + '&select=email,name,user_id,role,learner,invited_at,removed_at&order=invited_at.asc', 'GET')
   ]);
   const licence = licences[0] || null;
+  // A licence covers one or more plans (older licences have only `plan`).
+  if (licence) licence.plans = Array.isArray(licence.plans) && licence.plans.length ? licence.plans : [licence.plan];
   const active = members.filter(function (m) { return !m.removed_at; });
   const used = active.filter(function (m) { return m.learner; }).length;
   const seats = licence ? licence.seats : 0;
@@ -85,7 +87,7 @@ function progressByUser(ctx, ids) { return progressRows(ctx, ids, 'user_id,modul
 
 async function people(ctx) {
   const all = await moduleIds(ctx);
-  const plan = ctx.licence ? ctx.licence.plan : null;
+  const plan = ctx.licence ? ctx.licence.plans : null;
   const inPlan = all.filter(function (id) { return planAllows(plan, id); });
   const ids = ctx.active.map(function (m) { return m.user_id; }).filter(Boolean);
   const prog = await progressByUser(ctx, ids);
@@ -115,7 +117,7 @@ async function dashboard(ctx) {
     scorm: scorm ? { active: scorm.active, starts_on: scorm.starts_on, ends_on: scorm.ends_on, staff_limit: scorm.staff_limit } : null,
     team: { id: ctx.teamId, name: (ctx.teams.find(function (x) { return x.id === ctx.teamId; }) || {}).name || 'My team' },
     teams: ctx.teams.map(function (x) { return { id: x.id, name: x.name }; }),
-    licence: ctx.licence ? { plan: ctx.licence.plan, seats: ctx.licence.seats, status: ctx.licence.status, renews_at: ctx.licence.renews_at, open: ctx.open } : null,
+    licence: ctx.licence ? { plan: ctx.licence.plan, plans: ctx.licence.plans, seats: ctx.licence.seats, status: ctx.licence.status, renews_at: ctx.licence.renews_at, open: ctx.open } : null,
     summary, people: list
   };
 }
@@ -176,11 +178,11 @@ function inviteEmail(env, r, from, teamName) {
   const site = env.SITE_URL;
   return {
     to: r.email,
-    subject: 'You have been given a place on Groundwork AI Training',
+    subject: 'You have been given a place on Groundwork',
     text: [
       'Hello' + (r.name ? ' ' + r.name : '') + ',',
       '',
-      from + ' has given you a place on Groundwork AI Training for ' + teamName + '.',
+      from + ' has given you a place on Groundwork for ' + teamName + '.',
       '',
       'To start, create your account using this email address (' + r.email + '):',
       site + '/signup.html',
@@ -190,7 +192,7 @@ function inviteEmail(env, r, from, teamName) {
       '',
       'If you were not expecting this invitation, you can ignore this email.',
       '',
-      'Groundwork AI Training'
+      'Groundwork'
     ].join('\n')
   };
 }
@@ -255,22 +257,27 @@ async function addSeats(ctx, body) {
   const add = Math.floor(Number(body.add));
   if (!ctx.open || !ctx.licence.stripe_subscription) return json({ error: 'Your subscription isn\'t active, so seats can\'t be added right now.' }, 409);
   if (!(add >= 1)) return json({ error: 'Choose how many seats to add.' }, 400);
+  if ((ctx.licence.plans || []).some(function (k) { return PLANS[k] && PLANS[k].school; })) return json({ error: 'A school licence covers up to ' + PLANS['educators-school'].staff + ' staff. For more, please contact us.' }, 400);
   if (ctx.seats + add > 499) return json({ error: 'Teams of 500 or more are priced by quote. Please contact us.' }, 400);
   const subId = ctx.licence.stripe_subscription;
   const sub = await t.stripe(env, 'GET', 'subscriptions/' + encodeURIComponent(subId));
-  const item = sub.items && sub.items.data && sub.items.data[0];
-  if (!item) return json({ error: 'We couldn\'t find your subscription. Please contact us.' }, 502);
-  const total = item.quantity + add;
+  // One item per course, all with the same number of seats, so every item goes up together.
+  const items = (sub.items && sub.items.data) || [];
+  if (!items.length) return json({ error: 'We couldn\'t find your subscription. Please contact us.' }, 502);
+  const total = items[0].quantity + add;
+  const each = function (prefix) {
+    const f = {};
+    items.forEach(function (it, i) { f[prefix + '[' + i + '][id]'] = it.id; f[prefix + '[' + i + '][quantity]'] = String(total); });
+    return f;
+  };
 
   if (body.check) {
     // Ask Stripe what it would charge today. If it can't say, the page explains the charge in words.
     try {
-      const inv = await t.stripe(env, 'POST', 'invoices/create_preview', {
+      const inv = await t.stripe(env, 'POST', 'invoices/create_preview', Object.assign({
         subscription: subId,
-        'subscription_details[items][0][id]': item.id,
-        'subscription_details[items][0][quantity]': String(total),
         'subscription_details[proration_behavior]': 'always_invoice'
-      });
+      }, each('subscription_details[items]')));
       return json({ add, total, amount: inv.amount_due, currency: inv.currency });
     } catch (e) {
       console.error('Stripe preview: ' + e.message);
@@ -278,14 +285,19 @@ async function addSeats(ctx, body) {
     }
   }
 
+  // Passing 100 or 250 learners moves the team up a volume step: the bigger discount applies from now on,
+  // to the extra seats too.
+  const step = {};
+  if (volumePercent(total) > volumePercent(items[0].quantity)) {
+    const multi = (ctx.licence.plans || []).length >= MULTI_DISCOUNT.minCourses ? MULTI_DISCOUNT.percent : 0;
+    step['discounts[0][coupon]'] = await t.discountCoupon(env, multi + volumePercent(total));
+  }
   let updated;
   try {
-    updated = await t.stripe(env, 'POST', 'subscriptions/' + encodeURIComponent(subId), {
-      'items[0][id]': item.id,
-      'items[0][quantity]': String(total),
+    updated = await t.stripe(env, 'POST', 'subscriptions/' + encodeURIComponent(subId), Object.assign({
       proration_behavior: 'always_invoice',
       payment_behavior: 'pending_if_incomplete'
-    });
+    }, each('items'), step));
   } catch (e) {
     console.error('Stripe seats: ' + e.message);
     return json({ error: 'The payment for the extra seats didn\'t go through. Please check the card on your account and try again.' }, 402);
@@ -301,7 +313,7 @@ async function addSeats(ctx, body) {
 
 async function report(ctx) {
   const all = await moduleList(ctx);
-  const plan = ctx.licence ? ctx.licence.plan : null;
+  const plan = ctx.licence ? ctx.licence.plans : null;
   const modules = all.filter(function (m) { return planAllows(plan, m.id); });
   const inPlan = new Set(modules.map(function (m) { return m.id; }));
   const learners = ctx.active.filter(function (m) { return m.learner; });

@@ -34,7 +34,7 @@ module.exports = {
       '    <div class="field cert-name-field">\n      <label for="certName' + n + '">Your name, as it should appear on the certificate</label>\n' +
       '      <input type="text" id="certName' + n + '" class="cert-name-input" autocomplete="name">\n    </div>\n' +
       '    <div class="cert" role="group" aria-labelledby="certHead' + n + '">\n' +
-      '      <p class="cert-brand">Groundwork AI Training</p>\n' +
+      '      <p class="cert-brand">Groundwork</p>\n' +
       '      <p class="cert-heading" id="certHead' + n + '">' + esc(heading) + '</p>\n' +
       '      <p class="cert-small">This is to certify that</p>\n' +
       '      <p class="cert-name" data-empty="Your name">Your name</p>\n' +

@@ -19,8 +19,10 @@ const { makeZip } = require('../src/zip');
 
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'build', 'website');
-const THEME_DIR = path.join(ROOT, 'themes', 'groundwork');
+const THEME_DIR = path.join(ROOT, 'themes', 'groundwork-web');
 const LEVELS = ['Foundations', 'Practitioner', 'Advanced', 'Manager', 'Leader'];
+// Every level on the site: the Claude course's five pathways, then the other live courses (one level each).
+const ALL_LEVELS = LEVELS.concat(COURSES.filter(function (c) { return c.live && c.level; }).map(function (c) { return c.level; }));
 
 function loadModules() {
   const dir = path.join(ROOT, 'modules');
@@ -30,11 +32,10 @@ function loadModules() {
     const y = YAML.parse(fs.readFileSync(path.join(dir, d, 'module.yaml'), 'utf8'));
     return { id: y.id, title: y.title, level: y.level, minutes: y.minutes, version: y.version || 1 };
   }).filter(function (m) {
-    // Only the Claude course's levels go on the site for now. Modules for the newer courses (such as
-    // AI at Work Essentials, W1 onwards) are added to the site separately, once that course is ready to sell.
-    return LEVELS.includes(m.level);
+    // Only live courses go on the site. A course goes live when catalogue.js marks it live with its level.
+    return ALL_LEVELS.includes(m.level);
   }).sort(function (a, b) {
-    return LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level) || parseInt(a.id.slice(1), 10) - parseInt(b.id.slice(1), 10);
+    return ALL_LEVELS.indexOf(a.level) - ALL_LEVELS.indexOf(b.level) || parseInt(a.id.slice(1), 10) - parseInt(b.id.slice(1), 10);
   });
 }
 
@@ -66,12 +67,12 @@ function scormIndex(modules) {
     return { id: m.id, title: m.title, level: m.level, version: m.version, date: changed ? changed.date : null, file: m.scormFile,
       size: fs.statSync(path.join(dir, m.scormFile)).size };
   });
-  const pathways = LEVELS.map(function (level) {
+  const pathways = ALL_LEVELS.map(function (level) {
     const inLevel = list.filter(function (m) { return m.level === level; });
     if (!inLevel.length) return null;
-    const file = 'Groundwork-' + level + '-pathway-SCORM2004.zip';
+    const file = 'Groundwork-' + level.replace(/\s+/g, '-') + (LEVELS.includes(level) ? '-pathway' : '-course') + '-SCORM2004.zip';
     fs.writeFileSync(path.join(dir, file), makeZip(inLevel.map(function (m) { return { name: m.file, data: fs.readFileSync(path.join(dir, m.file)) }; })));
-    return { level, file, count: inLevel.length, size: fs.statSync(path.join(dir, file)).size };
+    return { level, course: !LEVELS.includes(level), file, count: inLevel.length, size: fs.statSync(path.join(dir, file)).size };
   }).filter(Boolean);
   fs.writeFileSync(path.join(dir, 'index.json'), JSON.stringify({ modules: list, pathways, releases }));
 }
@@ -87,6 +88,7 @@ async function build(preview, skipModules) {
   const errors = (theme.problems || []).filter(function (p) { return p.level === 'error'; });
   if (errors.length) { console.error(errors); process.exit(1); }
   const modules = loadModules();
+  const claude = modules.filter(function (m) { return LEVELS.includes(m.level); });
   const listings = YAML.parse(fs.readFileSync(path.join(__dirname, 'content', 'module-listings.yaml'), 'utf8'));
   const missing = modules.filter(function (m) { return !listings[m.id]; }).map(function (m) { return m.id; });
   if (missing.length) { console.error('No website summary for: ' + missing.join(', ')); process.exit(1); }
@@ -106,44 +108,49 @@ async function build(preview, skipModules) {
   const top = function (file, title, body, current, extra) {
     write(file, page(Object.assign({ pre: '', title: title, description: D, body: body, current: current }, extra)));
   };
-  top('index.html', 'Groundwork AI Training', home(modules));
-  if (preview) write('preview-home.html', page({ pre: '', title: 'Groundwork AI Training', description: D, body: home(modules), fragment: true }));
-  top('courses.html', 'Courses · Groundwork AI Training', P.courses(modules), 'courses.html');
-  top('for-educators.html', 'AI training for educators · Groundwork AI Training', P.landing('educators'), 'for-educators.html');
-  top('for-small-business.html', 'AI training for small business · Groundwork AI Training', P.landing('small-business'), 'for-small-business.html');
-  COURSES.filter(function (c) { return !c.live; }).forEach(function (c) {
-    write('courses/' + c.slug + '.html', page({ pre: '../', title: c.name + ' · Groundwork AI Training', description: c.summary, body: P.comingSoon(c) }));
+  top('index.html', 'Groundwork · Practical training for the modern workplace', home(claude));
+  if (preview) write('preview-home.html', page({ pre: '', title: 'Groundwork', description: D, body: home(claude), fragment: true }));
+  top('courses.html', 'Courses · Groundwork', P.courses(claude, modules), 'courses.html');
+  top('for-educators.html', 'AI training for educators · Groundwork', P.landing('educators'), 'for-educators.html');
+  top('for-small-business.html', 'AI training for small business · Groundwork', P.landing('small-business'), 'for-small-business.html');
+  COURSES.filter(function (c) { return c.slug !== 'claude'; }).forEach(function (c) {
+    const body = c.live ? P.coursePage(c, modules.filter(function (m) { return m.level === c.level; })) : P.comingSoon(c);
+    write('courses/' + c.slug + '.html', page({ pre: '../', title: c.name + ' · Groundwork', description: c.summary, body: body }));
   });
-  write('courses/' + TOOLKIT.slug + '.html', page({ pre: '../', title: TOOLKIT.name + ' · Groundwork AI Training', description: TOOLKIT.summary, body: P.toolkitPage() }));
-  top('try-f3.html', 'Try a module free · Groundwork AI Training', P.tryF3(), 'try-f3.html');
-  top('pricing.html', 'Pricing · Groundwork AI Training', P.pricing(modules), 'pricing.html', { account: true });
-  top('how-it-works.html', 'How it works · Groundwork AI Training', P.howItWorks(), 'how-it-works.html');
-  top('about.html', 'About · Groundwork AI Training', P.about(), 'about.html');
-  top('contact.html', 'Contact · Groundwork AI Training', P.contact(), 'contact.html');
+  write('courses/' + TOOLKIT.slug + '.html', page({ pre: '../', title: TOOLKIT.name + ' · Groundwork', description: TOOLKIT.summary, body: P.toolkitPage(), account: true }));
+  // The toolkit file, kept behind the login: our server only hands it to people who bought it.
+  fs.mkdirSync(path.join(OUT, 'toolkit-files'), { recursive: true });
+  fs.copyFileSync(path.join(ROOT, 'kits', 'rollout-toolkit', 'dist', 'Groundwork-AI-Rollout-Toolkit.zip'), path.join(OUT, 'toolkit-files', 'Groundwork-AI-Rollout-Toolkit.zip'));
+  top('try-f3.html', 'Try a module free · Groundwork', P.tryF3(), 'try-f3.html');
+  top('pricing.html', 'Pricing · Groundwork', P.pricing(claude, modules), 'pricing.html', { account: true });
+  top('how-it-works.html', 'How it works · Groundwork', P.howItWorks(), 'how-it-works.html');
+  top('about.html', 'About · Groundwork', P.about(), 'about.html');
+  top('contact.html', 'Contact · Groundwork', P.contact(), 'contact.html');
   // Account pages, and the browser settings they use
   const vars = siteSettings();
   write('config.js', '// Public settings for the login service (safe to show).\nwindow.GW_CONFIG = ' + JSON.stringify({
     siteUrl: vars.SITE_URL, supabaseUrl: vars.SUPABASE_URL, supabaseKey: vars.SUPABASE_PUBLISHABLE_KEY
   }) + ';\n');
+  write('plans.js', '// What each plan is called, its price and which modules it opens (from worker/plans.mjs).\nwindow.GW_PLANS = ' + JSON.stringify(require('./worker/plans.mjs').PLANS) + ';\nwindow.GW_PLAN_ORDER = ' + JSON.stringify(require('./worker/plans.mjs').PLAN_ORDER) + ';\n');
   fs.mkdirSync(path.join(OUT, 'vendor'), { recursive: true });
   fs.copyFileSync(path.join(ROOT, 'node_modules', '@supabase', 'supabase-js', 'dist', 'umd', 'supabase.js'), path.join(OUT, 'vendor', 'supabase.js'));
   write('account.js', fs.readFileSync(path.join(__dirname, 'src', 'account.js'), 'utf8'));
   const acct = { account: true };
   // Until the site is on its real domain, ask search engines not to list the test address.
-  if (!/groundworkaitraining\.com/.test(vars.SITE_URL)) write('_headers', '/*\n  X-Robots-Tag: noindex\n');
-  top('login.html', 'Log in · Groundwork AI Training', A.login(), 'login.html', acct);
-  top('signup.html', 'Create your account · Groundwork AI Training', A.signup(), 'login.html', acct);
-  top('reset.html', 'Reset your password · Groundwork AI Training', A.reset(), 'login.html', acct);
-  top('404.html', 'Page not found · Groundwork AI Training', P.notFound(), undefined, { pre: '/' });
-  top('privacy.html', 'Privacy · Groundwork AI Training', P.legal('Privacy policy'));
-  top('terms.html', 'Terms · Groundwork AI Training', P.legal('Terms of use'));
+  if (!/groundworkcourses\.com/.test(vars.SITE_URL)) write('_headers', '/*\n  X-Robots-Tag: noindex\n');
+  top('login.html', 'Log in · Groundwork', A.login(), 'login.html', acct);
+  top('signup.html', 'Create your account · Groundwork', A.signup(), 'login.html', acct);
+  top('reset.html', 'Reset your password · Groundwork', A.reset(), 'login.html', acct);
+  top('404.html', 'Page not found · Groundwork', P.notFound(), undefined, { pre: '/' });
+  top('privacy.html', 'Privacy · Groundwork', P.legal('Privacy policy'));
+  top('terms.html', 'Terms · Groundwork', P.legal('Terms of use'));
 
-  pathwayStats(modules).forEach(function (p) {
-    write('pathways/' + p.slug + '.html', page({ pre: '../', title: p.level + ' pathway · Groundwork AI Training', description: D, body: P.pathway(p, modules) }));
+  pathwayStats(claude).forEach(function (p) {
+    write('pathways/' + p.slug + '.html', page({ pre: '../', title: p.level + ' pathway · Groundwork', description: D, body: P.pathway(p, claude) }));
   });
   modules.forEach(function (m, i) {
     const next = modules[i + 1] && modules[i + 1].level === m.level ? modules[i + 1] : null;
-    write('modules/' + m.id.toLowerCase() + '.html', page({ pre: '../', title: m.id + ' ' + m.title + ' · Groundwork AI Training', description: listings[m.id].summary, body: P.modulePage(m, listings[m.id], next) }));
+    write('modules/' + m.id.toLowerCase() + '.html', page({ pre: '../', title: m.id + ' ' + m.title + ' · Groundwork', description: listings[m.id].summary, body: P.modulePage(m, listings[m.id], next) }));
   });
 
   // Every module's web version, kept behind the login at /learn/<ID>/. F3 is also the free demo at /try/f3/.
@@ -166,22 +173,22 @@ async function build(preview, skipModules) {
   fs.rmSync(tmp, { recursive: true, force: true });
   scormIndex(modules);
 
-  top('my-learning.html', 'My learning · Groundwork AI Training', A.myLearning(modules), 'my-learning.html', acct);
+  top('my-learning.html', 'My learning · Groundwork', A.myLearning(modules), 'my-learning.html', acct);
   const catalogue = {};
   modules.forEach(function (m) { catalogue[m.id] = { title: m.title, level: m.level }; });
   // The list of modules, for the Team page's progress figures (titles are public anyway).
   write('catalogue.json', JSON.stringify(modules.map(function (m) { return { id: m.id, title: m.title, level: m.level }; })));
   write('team.js', fs.readFileSync(path.join(__dirname, 'src', 'team.js'), 'utf8'));
   write('team-invite-template.csv', 'email,name\r\n');
-  top('team.html', 'Team · Groundwork AI Training', A.team(), 'my-learning.html', { account: true, scripts: ['team.js'] });
+  top('team.html', 'Team · Groundwork', A.team(), 'my-learning.html', { account: true, scripts: ['team.js'] });
   write('reports.js', fs.readFileSync(path.join(__dirname, 'src', 'reports.js'), 'utf8'));
   write('owner.js', fs.readFileSync(path.join(__dirname, 'src', 'owner.js'), 'utf8'));
-  top('reports.html', 'Reports · Groundwork AI Training', A.reports(), 'my-learning.html', { account: true, scripts: ['reports.js'] });
-  top('owner.html', 'Owner · Groundwork AI Training', A.owner(), 'my-learning.html', { account: true, scripts: ['owner.js'] });
-  top('scorm-guide.html', 'Setting up SCORM packages in your LMS · Groundwork AI Training', A.scormGuide(), 'my-learning.html');
-  top('play.html', 'Module · Groundwork AI Training', A.play() + '\n<script type="application/json" id="catalogue">' + JSON.stringify(catalogue).replace(/</g, '\\u003c') + '</script>', 'my-learning.html', acct);
+  top('reports.html', 'Reports · Groundwork', A.reports(), 'my-learning.html', { account: true, scripts: ['reports.js'] });
+  top('owner.html', 'Owner · Groundwork', A.owner(), 'my-learning.html', { account: true, scripts: ['owner.js'] });
+  top('scorm-guide.html', 'Setting up SCORM packages in your LMS · Groundwork', A.scormGuide(), 'my-learning.html');
+  top('play.html', 'Module · Groundwork', A.play() + '\n<script type="application/json" id="catalogue">' + JSON.stringify(catalogue).replace(/</g, '\\u003c') + '</script>', 'my-learning.html', acct);
 
-  console.log('Built ' + path.relative(ROOT, OUT) + ': ' + modules.length + ' module pages, 5 pathway pages, account pages, ' + (skipModules ? 'F3 only' : modules.length + ' modules') + ' behind the login, F3 demo.');
+  console.log('Built ' + path.relative(ROOT, OUT) + ': ' + modules.length + ' module pages, 5 pathway pages, ' + (ALL_LEVELS.length - LEVELS.length) + ' other course page(s), account pages, ' + (skipModules ? 'F3 only' : modules.length + ' modules') + ' behind the login, F3 demo.');
 }
 
 build(process.argv.includes('--preview'), process.argv.includes('--quick'));

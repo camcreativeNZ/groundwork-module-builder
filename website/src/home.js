@@ -1,6 +1,7 @@
 'use strict';
 // The Groundwork homepage. Pathway facts (module counts, minutes) come from the module files.
-const { courseGrid } = require('./catalogue');
+const { courseGrid, priceCards, moduleTotal, COURSES } = require('./catalogue');
+const { PLANS } = require('../worker/plans.mjs');
 
 const PATHWAYS = [
   { level: 'Foundations', slug: 'foundations', who: 'Everyone. First steps: what Claude is, clear prompts, checking its work and using it safely.' },
@@ -9,6 +10,26 @@ const PATHWAYS = [
   { level: 'Manager', slug: 'manager', who: 'Team leads. Redesigning team work, coaching and measuring the impact.' },
   { level: 'Leader', slug: 'leader', who: 'Senior leaders. Strategy, governance and risk, leading the change and return on investment.' }
 ];
+
+// The hero's "I'm a..." picker: one suggested course for each kind of person.
+const ROLES = [
+  { id: 'team', label: 'Team member', course: 'ai-at-work-essentials' },
+  { id: 'claude', label: 'Claude user', course: 'claude' },
+  { id: 'lead', label: 'Manager or leader', course: 'leading-ai-at-work' },
+  { id: 'owner', label: 'Business owner', course: 'ai-for-small-business' },
+  { id: 'teach', label: 'Teacher or trainer', course: 'ai-for-educators' },
+  { id: 'dev', label: 'Developer', course: 'building-with-claude' }
+];
+
+function roleSuggestions(claudeCount) {
+  return ROLES.map(function (r) {
+    const c = COURSES.find(function (x) { return x.slug === r.course; });
+    const plan = PLANS[c.plan || c.slug];
+    const count = c.slug === 'claude' ? claudeCount : c.modules.length;
+    const href = c.slug === 'claude' ? 'courses.html#claude' : 'courses/' + c.slug + '.html';
+    return { id: r.id, label: r.label, name: c.name, detail: count + ' modules · US$' + plan.price + ' per seat, per year', href };
+  });
+}
 
 function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -46,40 +67,55 @@ function home(modules) {
       '</li>';
   }).join('\n');
 
+  const roles = roleSuggestions(total);
+  const first = roles[0];
+  const roleButtons = roles.map(function (r, i) {
+    return '<button type="button" class="role" data-role="' + r.id + '" aria-pressed="' + (i === 0) + '">' + esc(r.label) + '</button>';
+  }).join('');
+  const allModules = moduleTotal(total);
+  const courseCount = COURSES.filter(function (c) { return c.live; }).length;
+
   return `  <section class="hero">
     <div class="wrap">
-      <div>
-        <p class="eyebrow">AI training for the whole workplace</p>
-        <h1 style="margin-top:.9rem">Help everyone at work use AI well.</h1>
-        <p class="lede">Short, scenario-based courses teach your people to use AI with confidence. Start today with ${total} modules on Claude, from first prompt to leading the change, each about ${avg} minutes. Courses for any AI tool are coming soon.</p>
-        <div class="actions">
-          <a class="btn btn-primary" href="try-f3.html">Try a module free</a>
-          <a class="btn btn-secondary" href="pricing.html">See pricing</a>
+      <div class="hero-panel">
+        <div>
+          <p class="eyebrow">Workplace training</p>
+          <h1 style="margin-top:.9rem">Friendly training for real people at work</h1>
+          <p class="lede">Short, practical courses for every role, starting with using AI well. Each module takes about ${avg} minutes and runs in any web browser. No jargon, and no LMS needed.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="try-f3.html">Try a module free</a>
+            <a class="btn btn-secondary" href="pricing.html">See pricing</a>
+          </div>
+          <ul class="facts">
+            <li>No sign-up for the free module</li>
+            <li>Buy 1 seat or 1,000</li>
+          </ul>
         </div>
-        <ul class="facts">
-          <li>No sign-up for the free module</li>
-          <li>Buy 1 seat or 1,000</li>
-          <li>Accessible (WCAG 2.2 AA)</li>
-        </ul>
-      </div>
 
-      <figure class="demo" aria-labelledby="demo-cap" style="margin:0">
-        <figcaption id="demo-cap" class="demo-label">From module F3, Your first prompts</figcaption>
-        <div>
-          <p class="demo-label" style="margin-bottom:.5rem">Sam's first try</p>
-          <p class="prompt weak">Write an email about the office move.</p>
+        <div class="role-picker" data-roles='${esc(JSON.stringify(roles))}'>
+          <h2 class="role-q" id="role-q">Find your course. I'm a…</h2>
+          <div class="roles" role="group" aria-labelledby="role-q">${roleButtons}</div>
+          <div class="role-pick" aria-live="polite">
+            <div>
+              <p class="role-label">We suggest</p>
+              <p class="role-name" id="role-name">${esc(first.name)}</p>
+              <p class="role-detail" id="role-detail">${esc(first.detail)}</p>
+            </div>
+            <a class="btn btn-warm" id="role-link" href="${first.href}">See the course</a>
+          </div>
         </div>
-        <p class="arrow" aria-hidden="true">↓ three short additions</p>
-        <div>
-          <p class="demo-label" style="margin-bottom:.5rem">Sam's prompt after the module</p>
-          <p class="prompt">
-            <span class="line p1"><span class="tag">Goal</span>Tell staff about our office move, so they know what to do before moving day.</span>
-            <span class="line p2"><span class="tag">Context</span>We move on Friday 12 March to 10 Harbour St. Pack desks by Thursday. Questions go to Jo in Facilities.</span>
-            <span class="line p3"><span class="tag">Format</span>Under 150 words, friendly, a checklist of three actions.</span>
-          </p>
-        </div>
-        <p class="demo-foot"><span>Result: an email ready to send</span><span>18 minutes</span></p>
-      </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="facts-band" aria-label="Groundwork at a glance">
+    <div class="wrap">
+      <ul class="fact-strip">
+        <li><b>${allModules}</b><span>modules across ${courseCount} courses</span></li>
+        <li><b>~${avg} min</b><span>for a typical module</span></li>
+        <li><b>No LMS</b><span>learn and manage your team on our site</span></li>
+        <li><b>WCAG 2.2</b><span>AA accessible and keyboard friendly</span></li>
+      </ul>
     </div>
   </section>
 
@@ -87,8 +123,8 @@ function home(modules) {
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Courses</p>
-        <h2 id="courses-h">A course for every kind of AI user</h2>
-        <p>Whatever AI tool your people use, and whatever their role. Full suite buyers get every new course as it opens, except Building with Claude.</p>
+        <h2 id="courses-h">A course for every role</h2>
+        <p>Whatever AI tool your people use, and whatever their role. The Workplace bundle includes every course except Building with Claude, and buying two or more courses together saves 10%. All prices are per seat (one person), per year.</p>
       </div>
 ${courseGrid('')}
       <p class="price-note">Teachers and trainers: see <a href="for-educators.html">AI for educators</a>. Running a small business? See <a href="for-small-business.html">AI for small business</a>.</p>
@@ -121,6 +157,30 @@ ${ladder}
         <li><h3>Try it on your own work</h3><p>Practise with a task from your week, guided by a checklist.</p></li>
         <li><h3>Check and keep</h3><p>A short quiz confirms the learning, and a one-page job aid card is kept for later.</p></li>
       </ol>
+      <div class="inside-demo">
+        <div class="section-head" style="margin:0">
+          <h3 class="h3" style="margin:0">See the difference one module makes</h3>
+          <p>In F3, Your first prompts, Sam learns to add a goal, some context and a format. Here is Sam's request before and after.</p>
+          <p><a href="try-f3.html">Try F3 free, no sign-up</a></p>
+        </div>
+        <figure class="demo" aria-labelledby="demo-cap" style="margin:0">
+          <figcaption id="demo-cap" class="demo-label">From module F3, Your first prompts</figcaption>
+          <div>
+            <p class="demo-label" style="margin-bottom:.5rem">Sam's first try</p>
+            <p class="prompt weak">Write an email about the office move.</p>
+          </div>
+          <p class="arrow" aria-hidden="true">↓ three short additions</p>
+          <div>
+            <p class="demo-label" style="margin-bottom:.5rem">Sam's prompt after the module</p>
+            <p class="prompt">
+              <span class="line p1"><span class="tag">Goal</span>Tell staff about our office move, so they know what to do before moving day.</span>
+              <span class="line p2"><span class="tag">Context</span>We move on Friday 12 March to 10 Harbour St. Pack desks by Thursday. Questions go to Jo in Facilities.</span>
+              <span class="line p3"><span class="tag">Format</span>Under 150 words, friendly, a checklist of three actions.</span>
+            </p>
+          </div>
+          <p class="demo-foot"><span>Result: an email ready to send</span><span>18 minutes</span></p>
+        </figure>
+      </div>
     </div>
   </section>
 
@@ -128,15 +188,16 @@ ${ladder}
     <div class="wrap teams">
       <div>
         <div class="section-head" style="margin-bottom:1.75rem">
-          <p class="eyebrow">For teams</p>
-          <h2 id="teams-h">Set up your team in minutes</h2>
-          <p>No minimum order and no sales call. You stay in charge of who has access.</p>
+          <p class="eyebrow">No LMS needed</p>
+          <h2 id="teams-h">Train your team straight from our website</h2>
+          <p>You don't need a learning management system (LMS). Your people take the courses in their web browser, and you manage your team here. It's ideal for small businesses, and it works just as well for large teams.</p>
         </div>
         <ol class="flow">
-          <li><b>1</b><span><strong>Buy seats</strong>Choose a pathway or the full suite and how many learners. Pay by card.</span></li>
+          <li><b>1</b><span><strong>Buy seats</strong>Mix and match the courses you need, or choose the Workplace bundle, then say how many learners. Pay by card.</span></li>
           <li><b>2</b><span><strong>Invite your people</strong>Add learners by email. Remove a leaver and the seat is free for someone new.</span></li>
           <li><b>3</b><span><strong>See progress</strong>Check who has started and finished, and download a report.</span></li>
         </ol>
+        <p class="small-note">Already have an LMS? You can <a href="pricing.html#scorm">load the modules into it</a> instead.</p>
       </div>
       <div class="admin" role="img" aria-label="An example team admin page: 15 of 20 seats used, with three learners and their progress">
         <div class="admin-top"><h3>Team admin</h3><span class="seats">15 of 20 seats used</span></div>
@@ -160,29 +221,10 @@ ${ladder}
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Pricing</p>
-        <h2 id="price-h">Simple pricing, per learner, per year</h2>
-        <p>Prices are in US dollars. Buy as many seats as you need.</p>
+        <h2 id="price-h">Three ways to buy</h2>
+        <p>Prices are in US dollars. Mix and match the courses your staff need, or get every everyday course in the Workplace bundle.</p>
       </div>
-      <div class="prices">
-        <div class="price">
-          <h3>Foundations</h3>
-          <p class="amount">$25<small>per learner, per year</small></p>
-          <ul><li>The 8 Claude Foundations modules</li><li>Job aid cards</li><li>Progress for team admins</li></ul>
-          <a class="btn btn-secondary" href="pricing.html#foundations">Choose Foundations</a>
-        </div>
-        <div class="price featured">
-          <h3>Full suite</h3>
-          <p class="amount">$60<small>per learner, per year</small></p>
-          <ul><li>All ${total} Claude modules, five pathways</li><li>Every new course as it opens</li><li>Progress reports and certificates</li></ul>
-          <a class="btn btn-primary" href="pricing.html#full-suite">Choose the full suite</a>
-        </div>
-        <div class="price">
-          <h3>Your own LMS</h3>
-          <p class="amount">$20,000<small>per year, up to 1,000 staff</small></p>
-          <ul><li>All ${total} Claude modules as SCORM 2004 files</li><li>Updates included</li><li>Larger organisations by quote</li></ul>
-          <a class="btn btn-secondary" href="contact.html">Ask about SCORM</a>
-        </div>
-      </div>
+      ${priceCards('', total)}
       <p class="price-note">Teams of 500 or more learners can <a href="contact.html">ask for a quote</a>.</p>
     </div>
   </section>
@@ -198,4 +240,4 @@ ${ladder}
 `;
 }
 
-module.exports = { home, pathwayStats, PATHWAYS, hours };
+module.exports = { home, pathwayStats, PATHWAYS, hours, ROLES };

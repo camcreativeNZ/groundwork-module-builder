@@ -5,7 +5,7 @@
 const http = require('http');
 
 function standIns() {
-  const state = { users: [], teams: [], licences: [], members: [], progress: [], emails: [], checkouts: [], scorm_licences: [], downloads: [], owners: [], notices: [] };
+  const state = { users: [], teams: [], licences: [], members: [], progress: [], emails: [], checkouts: [], scorm_licences: [], downloads: [], owners: [], notices: [], purchases: [], prices: [], coupons: [] };
   const SECRET = 'sb_secret_stand_in';
   let n = 0;
   const id = function (p) { n++; return p + '-' + n; };
@@ -26,7 +26,9 @@ function standIns() {
   function planOf(uid) {
     const teams = state.members.filter(function (m) { return m.user_id === uid && m.learner && !m.removed_at; }).map(function (m) { return m.team_id; });
     const live = state.licences.filter(function (l) { return teams.includes(l.team_id) && l.status !== 'cancelled' && new Date(l.renews_at) > new Date(); });
-    return live.some(function (l) { return l.plan === 'full'; }) ? 'full' : live.some(function (l) { return l.plan === 'foundations'; }) ? 'foundations' : null;
+    const out = [];
+    live.forEach(function (l) { (l.plans && l.plans.length ? l.plans : [l.plan]).forEach(function (p) { if (!out.includes(p)) out.push(p); }); });
+    return out.sort();
   }
   // PostgREST-style filters: ?col=eq.value, ?col=is.null, ?col=in.(a,b)
   function filters(url) {
@@ -39,8 +41,9 @@ function standIns() {
     });
     return function (row) { return f.every(function (fn) { return fn(row); }); };
   }
-  const subs = {};   // Stripe subscriptions: id -> { item, quantity }
-  function sub(id) { subs[id] = subs[id] || { item: 'si_' + id, quantity: 1 }; return subs[id]; }
+  const subs = {};   // Stripe subscriptions: id -> { item, quantity, extra: [more item ids with the same quantity] }
+  function sub(id) { subs[id] = subs[id] || { item: 'si_' + id, quantity: 1, extra: [] }; return subs[id]; }
+  function subItems(sb) { return [sb.item].concat(sb.extra).map(function (i) { return { id: i, quantity: sb.quantity, current_period_end: Math.floor(Date.now() / 1000) + 365 * 86400 }; }); }
 
   const server = http.createServer(function (req, res) {
     let body = '';
@@ -87,7 +90,7 @@ function standIns() {
         if (me && me !== 'admin') state.members.filter(function (m) { return m.email === me.email && !m.user_id && !m.removed_at; }).forEach(function (m) { m.user_id = me.id; });
         return send(204);
       }
-      if (p === '/rest/v1/rpc/my_plan') return send(200, me && me !== 'admin' ? planOf(me.id) : null);
+      if (p === '/rest/v1/rpc/my_plans') return send(200, me && me !== 'admin' ? planOf(me.id) : []);
       const table = p.startsWith('/rest/v1/') ? p.slice(9) : null;
       if (table && state[table]) {
         const rows = state[table];
@@ -106,7 +109,7 @@ function standIns() {
         if (req.method === 'POST') {
           let b = json();
           b = Array.isArray(b) ? b : [b];
-          if (me !== 'admin' && (table !== 'progress' || !me || b.some(function (r) { return r.user_id !== me.id; }) || !planOf(me.id))) return send(403, { message: 'row rules say no' });
+          if (me !== 'admin' && (table !== 'progress' || !me || b.some(function (r) { return r.user_id !== me.id; }) || !planOf(me.id).length)) return send(403, { message: 'row rules say no' });
           const made = b.map(function (r) {
             if (table === 'progress') {
               const old = rows.find(function (x) { return x.user_id === r.user_id && x.module_id === r.module_id; });
@@ -143,16 +146,46 @@ function standIns() {
         if (req.method === 'POST') {
           const form = Object.fromEntries(new URLSearchParams(body));
           state.stripeUpdates = (state.stripeUpdates || []).concat([form]);
-          if (form['items[0][id]'] !== sb.item) return send(400, { error: { message: 'No such item' } });
-          sb.quantity = Number(form['items[0][quantity]']);
+          const ids = [sb.item].concat(sb.extra);
+          // Like Stripe: every item listed must belong to the subscription. Our server lists them all.
+          for (let i = 0; form['items[' + i + '][id]'] !== undefined; i++) {
+            if (!ids.includes(form['items[' + i + '][id]'])) return send(400, { error: { message: 'No such item' } });
+            if (form['items[' + i + '][quantity]'] !== form['items[0][quantity]']) return send(400, { error: { message: 'stand-in expects the same quantity on every item' } });
+          }
+          if (form['items[0][id]'] !== undefined) {
+            if (form['items[' + ids.length + '][id]'] !== undefined || form['items[' + (ids.length - 1) + '][id]'] === undefined) return send(400, { error: { message: 'stand-in expects every item' } });
+            sb.quantity = Number(form['items[0][quantity]']);
+          }
         }
-        return send(200, { id: sid, status: 'active', items: { data: [{ id: sb.item, quantity: sb.quantity, current_period_end: Math.floor(Date.now() / 1000) + 365 * 86400 }] } });
+        return send(200, { id: sid, status: 'active', items: { data: subItems(sb) } });
       }
       if (p === '/stripe/invoices/create_preview' && req.method === 'POST') {
         const form = Object.fromEntries(new URLSearchParams(body));
         const sb = sub(form.subscription);
         const extra = Number(form['subscription_details[items][0][quantity]']) - sb.quantity;
-        return send(200, { amount_due: extra * 3000, currency: 'usd' });   // pretend part-year price: US$30 a seat
+        const count = [sb.item].concat(sb.extra).length;
+        return send(200, { amount_due: extra * 3000 * count, currency: 'usd' });   // pretend part-year price: US$30 a seat per course
+      }
+      // Prices found by lookup key, or made; coupons fetched by id, or made.
+      if (p === '/stripe/prices' && req.method === 'GET') {
+        const key = url.searchParams.get('lookup_keys[]');
+        return send(200, { data: state.prices.filter(function (x) { return x.lookup_key === key; }) });
+      }
+      if (p === '/stripe/prices' && req.method === 'POST') {
+        const form = Object.fromEntries(new URLSearchParams(body));
+        const pr = Object.assign({ id: 'price_' + form.lookup_key }, form);
+        state.prices.push(pr);
+        return send(200, pr);
+      }
+      if (p.startsWith('/stripe/coupons/') && req.method === 'GET') {
+        const c = state.coupons.find(function (x) { return x.id === p.split('/').pop(); });
+        return c ? send(200, c) : send(404, { error: { message: 'No such coupon' } });
+      }
+      if (p === '/stripe/coupons' && req.method === 'POST') {
+        const form = Object.fromEntries(new URLSearchParams(body));
+        form.valid = true;
+        state.coupons.push(form);
+        return send(200, form);
       }
       if (p === '/stripe/pay') return send(200, '<!doctype html><title>Stand-in payment page</title><h1>Stand-in payment page</h1>', 'text/html');
 

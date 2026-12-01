@@ -11,7 +11,12 @@
   var picked = new Set();   // emails ticked in the team list
   var BIN = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
 
-  var PLAN_NAMES = { full: 'Full suite', foundations: 'Foundations' };
+  // Plan names, from the site's settings (config.js). A licence can cover several plans.
+  function planNames(list) {
+    var P = window.GW_PLANS || {};
+    var n = (list || []).slice().sort(function (a, b) { var o = window.GW_PLAN_ORDER || []; return o.indexOf(a) - o.indexOf(b); }).map(function (k) { return P[k] ? P[k].name : k; });
+    return n.length > 1 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n.join('');
+  }
   var STATUS = {
     invited: ['Invited', 'new'], joined: ['Joined, not started', 'new'], started: ['In progress', 'going'],
     finished: ['Finished', 'done'], 'no-seat': ['Admin only, no seat', 'new']
@@ -76,9 +81,9 @@
     var s = data.summary;
     var l = data.licence;
     $('team-title').textContent = data.team.name;
-    document.title = data.team.name + ' · Team · Groundwork AI Training';
+    document.title = data.team.name + ' · Team · Groundwork';
     $('team-plan').textContent = l
-      ? PLAN_NAMES[l.plan] + ' plan. ' + (l.open ? (l.status === 'past_due' ? 'Payment overdue: please check your card. ' : '') + 'Renews on ' + day(l.renews_at) + '.' : 'This subscription has ended.')
+      ? planNames(l.plans || [l.plan]) + '. ' + (l.open ? (l.status === 'past_due' ? 'Payment overdue: please check your card. ' : '') + 'Renews on ' + day(l.renews_at) + '.' : 'This subscription has ended.')
       : 'This team has no plan.';
     var pick = $('team-pick');
     if (data.teams.length > 1) {
@@ -285,7 +290,7 @@
         info.appendChild(el('strong', {}, p.level));
         info.appendChild(el('span', { class: 'dl-meta' }, ' · ' + plural(p.count, 'module', 'modules') + ' · ' + size(p.size)));
         li.appendChild(info);
-        li.appendChild(dlButton(p.file, 'Download all', p.level + ' pathway', l.active));
+        li.appendChild(dlButton(p.file, 'Download all', p.level + (p.course ? ' course' : ' pathway'), l.active));
         paths.appendChild(li);
       });
 

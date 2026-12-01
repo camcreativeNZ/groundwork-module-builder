@@ -108,7 +108,7 @@ def make_slides(body, path):
     prs.slide_width, prs.slide_height = W, H
     set_theme_fonts(prs)
     prs.core_properties.title = 'Using AI tools at work: staff briefing'
-    prs.core_properties.author = 'Groundwork AI Training'
+    prs.core_properties.author = 'Groundwork'
     prs.core_properties.language = 'en-NZ'
     ink, accent = colour('ink'), colour('accent')
 

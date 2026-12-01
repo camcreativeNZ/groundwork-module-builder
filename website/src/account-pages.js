@@ -4,6 +4,7 @@
 const { esc } = require('./layout');
 const { pageHead } = require('./pages');
 const { PATHWAYS } = require('./home');
+const { COURSES } = require('./catalogue');
 
 // The parts every account form shares: a message area for errors and a status area for good news.
 function messages(prefix) {
@@ -59,7 +60,9 @@ function reset() {
 
 // My learning: every module, grouped by pathway. account.js marks what is open, started and finished.
 function myLearning(modules) {
-  const groups = PATHWAYS.map(function (p) {
+  // The Claude pathways, then each other live course as one group.
+  const others = COURSES.filter(function (c) { return c.live && c.level; }).map(function (c) { return { level: c.level, slug: c.slug }; });
+  const groups = PATHWAYS.concat(others).map(function (p) {
     const list = modules.filter(function (m) { return m.level === p.level; });
     const items = list.map(function (m) {
       const aid = m.jobAid ? `<a class="ml-aid" href="learn/${m.id}/assets/${esc(m.jobAid)}" hidden>Job aid<span class="visually-hidden"> for ${m.id} (PDF)</span></a>` : '';
@@ -67,7 +70,7 @@ function myLearning(modules) {
         <span class="mid">${m.id}</span>
         <span class="ml-title">${esc(m.title)}<small>${m.minutes} min</small></span>
         <span class="ml-status" data-status>Not started</span>
-        <span class="ml-actions"><a class="btn btn-secondary btn-sm" href="play.html?m=${m.id}" data-open hidden>Start<span class="visually-hidden"> ${m.id}</span></a>${aid}<span class="ml-locked" data-locked hidden>Full suite</span></span>
+        <span class="ml-actions"><a class="btn btn-secondary btn-sm" href="play.html?m=${m.id}" data-open hidden>Start<span class="visually-hidden"> ${m.id}</span></a>${aid}<span class="ml-locked" data-locked hidden>Not in your plan</span></span>
       </li>`;
     }).join('');
     return `<section class="ml-group" aria-labelledby="ml-${p.slug}">
@@ -83,6 +86,11 @@ function myLearning(modules) {
 </div></section>
 <section class="band" style="padding-top:1rem"><div class="wrap">
   <div class="notice" id="ml-notice" role="status" hidden></div>
+  <section class="note-card ml-kit" id="ml-purchases" aria-labelledby="ml-kit-h" hidden>
+    <h2 class="h3" id="ml-kit-h">Your AI Rollout Toolkit</h2>
+    <p>Policy template, rollout plan, briefing script, slides and more, as Word, PowerPoint and PDF files. <span id="ml-kit-updates"></span></p>
+    <button class="btn btn-secondary btn-sm" type="button" id="ml-kit-download">Download the toolkit (zip)</button>
+  </section>
   <div class="ml" id="ml" aria-busy="true">${groups}</div>
   <p class="small-note"><button class="link-btn" type="button" id="sign-out">Log out</button></p>
 </div></section>`;

@@ -32,7 +32,7 @@ async function overview(ctx) {
   const since = new Date(Date.now() - 30 * 86400000).toISOString();
   const [teams, licences, members, scorm, recent] = await Promise.all([
     t.db(env, 'teams?select=id,name,created_at&order=created_at.desc', 'GET'),
-    t.db(env, 'licences?select=team_id,plan,seats,status,renews_at', 'GET'),
+    t.db(env, 'licences?select=team_id,plan,plans,seats,status,renews_at', 'GET'),
     t.db(env, 'members?removed_at=is.null&select=team_id,email,role,learner,user_id', 'GET'),
     t.db(env, 'scorm_licences?select=team_id,starts_on,ends_on,staff_limit,note&order=ends_on.desc', 'GET'),
     t.db(env, 'progress?updated_at=gte.' + encodeURIComponent(since) + '&select=user_id', 'GET')
@@ -46,7 +46,7 @@ async function overview(ctx) {
     return {
       id: tm.id, name: tm.name, created_at: tm.created_at,
       admins: mine.filter(function (m) { return m.role === 'admin'; }).map(function (m) { return m.email; }),
-      web: lic ? { plan: lic.plan, seats: lic.seats, status: lic.status, renews_at: lic.renews_at, used: mine.filter(function (m) { return m.learner; }).length } : null,
+      web: lic ? { plan: lic.plan, plans: lic.plans && lic.plans.length ? lic.plans : [lic.plan], seats: lic.seats, status: lic.status, renews_at: lic.renews_at, used: mine.filter(function (m) { return m.learner; }).length } : null,
       scorm: sc ? Object.assign({ active: sc.starts_on <= day && day <= sc.ends_on }, sc) : null
     };
   });
@@ -118,7 +118,7 @@ async function notify(ctx, b) {
   const text = [
     'Hello,',
     '',
-    'We have updated Groundwork AI Training modules (' + changed + ').',
+    'We have updated Groundwork modules (' + changed + ').',
     '',
     'What has changed:',
     release.notes.map(function (n) { return '- ' + n; }).join('\n'),
@@ -128,12 +128,12 @@ async function notify(ctx, b) {
     '',
     'Modules that have changed since your last download are marked "Updated". Replace those packages in your LMS. Learner records for unchanged modules are not affected.',
     '',
-    'Groundwork AI Training'
+    'Groundwork'
   ].join('\n');
   let emailed = 0;
   const failed = [];
   for (let i = 0; i < to.length; i += 100) {
-    const res = await t.sendEmails(env, to.slice(i, i + 100).map(function (e) { return { to: e, subject: 'Groundwork AI Training: module updates', text }; }));
+    const res = await t.sendEmails(env, to.slice(i, i + 100).map(function (e) { return { to: e, subject: 'Groundwork: module updates', text }; }));
     emailed += res.sent;
     res.failed.forEach(function (f) { failed.push(f); });
   }
