@@ -22,6 +22,23 @@
     say(el.getAttribute('data-soon'));
   });
 
+  // Homepage "I'm a..." picker: pressing a role shows the course we suggest for it.
+  var picker = document.querySelector('.role-picker');
+  if (picker) {
+    var roles = [];
+    try { roles = JSON.parse(picker.getAttribute('data-roles')) || []; } catch (e) { roles = []; }
+    picker.addEventListener('click', function (e) {
+      var b = e.target.closest('button.role');
+      if (!b) return;
+      var r = roles.find(function (x) { return x.id === b.getAttribute('data-role'); });
+      if (!r) return;
+      picker.querySelectorAll('button.role').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      document.getElementById('role-name').textContent = r.name;
+      document.getElementById('role-detail').textContent = r.detail;
+      document.getElementById('role-link').href = r.href;
+    });
+  }
+
   // Pricing: tick courses, see the total. Courses in the Workplace bundle can't be ticked with it.
   var buyForm = document.getElementById('checkout');
   var seats = document.getElementById('seats');

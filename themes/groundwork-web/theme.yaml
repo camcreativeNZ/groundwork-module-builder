@@ -1,0 +1,161 @@
+# Groundwork website theme: the "C and E mix" chosen by Cam on 2 December 2026.
+# Friendly and rounded: Figtree throughout, navy text, warm orange highlights, soft mint, pale blue and pastel tiles.
+# Modules keep their own house theme (themes/groundwork). The previous website look is on the "original-design" branch.
+# The generator checks every text colour against its background (WCAG AA, 4.5:1).
+
+name: Groundwork website (C and E mix)
+
+fonts:
+  heading:
+    family: Figtree
+    file: fonts/figtree-latin.woff2
+    weights: 300 900
+    fallback: '"Helvetica Neue", Arial, sans-serif'
+  body:
+    family: Figtree
+    file: fonts/figtree-latin.woff2
+    italic_file: fonts/figtree-italic-latin.woff2
+    weights: 300 900
+    fallback: '"Segoe UI", Arial, sans-serif'
+  licences: [fonts/OFL-Figtree.txt]
+
+shape:
+  radius: 24px
+  button_radius: 999px
+  heading_weight: 800
+  heading_size: 2.6rem
+  heading_tracking: -0.02em
+  card_border: 1px solid transparent
+
+light:
+  bg: "#fffdf8"
+  surface: "#ffffff"
+  surface-2: "#f7f5ef"
+  ink: "#0b2545"
+  ink-soft: "#3e4b63"
+  line: "#e4e2da"
+  accent: "#3150b8"
+  accent-ink: "#ffffff"
+  accent-soft: "#e6edfd"
+  mark: "#fde9a8"
+  head-bg: "#fffdf8"
+  head-ink: "#0b2545"
+  bar-bg: "#e4e2da"
+  bar: "#3150b8"
+  focus: "#b86a00"
+  part-1: "#8a4b08"
+  part-1-soft: "#fbeedd"
+  part-2: "#1d6b46"
+  part-2-soft: "#e0f1e8"
+  part-3: "#5b3c99"
+  part-3-soft: "#ece5f8"
+  part-4: "#0b5e7a"
+  part-4-soft: "#dcf0f6"
+  right: "#1d6b46"
+  right-soft: "#e0f1e8"
+  wrong: "#a3261b"
+  wrong-soft: "#fbe5e2"
+  warn: "#7a5200"
+  warn-soft: "#fff2cc"
+  card-shadow: "0 1px 2px rgba(11,37,69,.05), 0 12px 32px rgba(11,37,69,.08)"
+
+dark:
+  bg: "#0e1524"
+  surface: "#172033"
+  surface-2: "#1c263b"
+  ink: "#e8edf5"
+  ink-soft: "#a8b3c7"
+  line: "#2c3850"
+  accent: "#9db3ee"
+  accent-ink: "#0e1524"
+  accent-soft: "#1f2b47"
+  mark: "#5c4d12"
+  head-bg: "#0e1524"
+  head-ink: "#e8edf5"
+  bar-bg: "#2c3850"
+  bar: "#9db3ee"
+  focus: "#f2a541"
+  part-1: "#f0b46a"
+  part-1-soft: "#3a2a17"
+  part-2: "#77d1a2"
+  part-2-soft: "#173226"
+  part-3: "#b9a1f0"
+  part-3-soft: "#2b2340"
+  part-4: "#7cc8e3"
+  part-4-soft: "#163039"
+  right: "#77d1a2"
+  right-soft: "#173226"
+  wrong: "#ff9a8e"
+  wrong-soft: "#3d1c19"
+  warn: "#f3c969"
+  warn-soft: "#3a2f12"
+  card-shadow: "0 1px 2px rgba(0,0,0,.3), 0 12px 32px rgba(0,0,0,.25)"
+
+# Website-only colours (become --site-<name>). "<x>-ink" is text on "<x>"; "tile-ink" is text on every tile.
+site:
+  light:
+    btn: "#0b2545"          # main buttons: navy
+    btn-ink: "#ffffff"
+    warm: "#f2a541"         # small orange buttons and badges
+    warm-ink: "#0b2545"
+    hero: "#e3f5ee"         # soft mint hero panel
+    hero-ink: "#0b2545"
+    hero-ink-soft: "#33435e"
+    fact: "#eaf0fd"         # pale blue fact strip
+    fact-ink: "#0b2545"
+    card: "#ffffff"         # tiles inside the fact strip and the role picker
+    card-ink: "#0b2545"
+    card-ink-num: "#3150b8"
+    card-ink-soft: "#3e4b63"
+    bundle: "#e6edfd"       # Workplace bundle: pale blue with a soft border
+    bundle-ink: "#0b2545"
+    bundle-ink-soft: "#33435e"
+    bundle-line: "#9db3ee"
+    cta: "#ffebd2"          # closing call to action: light peach
+    cta-ink: "#0b2545"
+    cta-ink-soft: "#33435e"
+    pick: "#fff4e3"         # the role picker's suggestion
+    pick-ink: "#0b2545"
+    pick-ink-soft: "#33435e"
+    tile-1: "#ffe6c4"
+    tile-2: "#d3eee4"
+    tile-3: "#dce5fb"
+    tile-4: "#f3dceb"
+    tile-5: "#ede7da"
+    tile-6: "#fbefb8"
+    tile-7: "#e7e3f6"
+    tile-ink: "#0b2545"
+    tile-ink-soft: "#33435e"
+  dark:
+    btn: "#e8edf5"
+    btn-ink: "#0b2545"
+    warm: "#f2a541"
+    warm-ink: "#0b2545"
+    hero: "#13302a"
+    hero-ink: "#e8edf5"
+    hero-ink-soft: "#b9c6c1"
+    fact: "#1a2440"
+    fact-ink: "#e8edf5"
+    card: "#172033"
+    card-ink: "#e8edf5"
+    card-ink-num: "#9db3ee"
+    card-ink-soft: "#a8b3c7"
+    bundle: "#1f2b47"
+    bundle-ink: "#e8edf5"
+    bundle-ink-soft: "#b8c3d8"
+    bundle-line: "#4a63a8"
+    cta: "#33281a"
+    cta-ink: "#f5ede2"
+    cta-ink-soft: "#d6c9b8"
+    pick: "#2e2616"
+    pick-ink: "#f5ede2"
+    pick-ink-soft: "#d6c9b8"
+    tile-1: "#3a2c17"
+    tile-2: "#173226"
+    tile-3: "#1f2b47"
+    tile-4: "#3a2033"
+    tile-5: "#2e2a22"
+    tile-6: "#36301a"
+    tile-7: "#29243f"
+    tile-ink: "#e8edf5"
+    tile-ink-soft: "#c2cbdb"

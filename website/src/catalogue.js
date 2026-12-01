@@ -75,16 +75,26 @@ function bySlug(slug) { return COURSES.find(function (c) { return c.slug === slu
 
 // ---------- Course cards ----------
 // One card per course. Live courses link to their modules; coming-soon courses to their own page.
+// Each course has its own soft tile colour (tile-1 to tile-7 in the website theme). Live courses show
+// their price per seat; coming-soon courses show no price.
 function courseCard(c, pre) {
   const href = c.slug === 'claude' ? pre + 'courses.html#claude' : pre + 'courses/' + c.slug + '.html';
   const status = c.live ? '<span class="tag-live">Available now</span>' : '<span class="tag-soon">Coming soon</span>';
-  return `<li class="course-card${c.live ? ' live' : ''}">
+  const plan = PLANS[c.plan || c.slug];
+  const price = c.live && plan ? `<p class="course-price"><b>US$${plan.price}</b> per seat, per year</p>` : '';
+  return `<li class="course-card tile-${COURSES.indexOf(c) % 7 + 1}${c.live ? ' live' : ''}">
     <p class="course-tool">${esc(c.tool)}</p>
     <h3><a href="${href}">${esc(c.name)}</a></h3>
     <p>${esc(c.summary)}</p>
     <p class="course-who"><strong>For:</strong> ${esc(c.who)}</p>
+    ${price}
     <p class="course-status">${status}${c.separate ? ' <span class="course-sep">Sold separately</span>' : ''}</p>
   </li>`;
+}
+
+// How many modules there are across every course: Claude's come from the module files, the others from their lists.
+function moduleTotal(claudeCount) {
+  return COURSES.reduce(function (t, c) { return t + (c.slug === 'claude' ? claudeCount : (c.modules || []).length); }, 0);
 }
 
 function courseGrid(pre, only) {
@@ -104,7 +114,7 @@ function priceCards(pre, claudeCount, h) {
   return `<div class="prices">
         <div class="price">
           <${h}>Mix and match</${h}>
-          <p class="amount"><span class="from">from</span> ${money(from)}<small>per learner, per year, per course</small></p>
+          <p class="amount"><span class="from">from</span> ${money(from)}<small>per seat, per year, per course</small></p>
           <p class="price-lede">Choose the courses each team needs.</p>
           <ul><li>Learn in the browser: no LMS needed</li><li>Buy any course on its own</li><li>Buy two or more and save ${MULTI_DISCOUNT.percent}% every year</li><li>100 or more learners: save up to a further 25%</li><li>Includes Building with Claude, for technical teams</li></ul>
           <a class="btn btn-secondary" href="${pre}pricing.html#courses">Compare the courses</a>
@@ -112,7 +122,7 @@ function priceCards(pre, claudeCount, h) {
         <div class="price featured" id="full-suite">
           <p class="price-badge">Best value</p>
           <${h}>Workplace bundle</${h}>
-          <p class="amount">${money(PLANS.full.price)}<small>per learner, per year</small></p>
+          <p class="amount">${money(PLANS.full.price)}<small>per seat, per year</small></p>
           <p class="price-lede">Every course for everyday work with AI, for everyone in your organisation.</p>
           <ul><li>Using Claude at work (${claudeCount} modules)</li>${inFull}<li>Learn in the browser, with team management, progress reports and certificates</li><li>${ONE_OFF.toolkit.freeWithBundleSeats} or more seats: the AI Rollout Toolkit is included free</li></ul>
           <p class="small-note">Not included: Building with Claude, our technical course for developers. Add it and save ${MULTI_DISCOUNT.percent}% on both.</p>
@@ -128,4 +138,4 @@ function priceCards(pre, claudeCount, h) {
       </div>`;
 }
 
-module.exports = { COURSES, TOOLKIT, bySlug, courseCard, courseGrid, priceCards };
+module.exports = { COURSES, TOOLKIT, bySlug, courseCard, courseGrid, priceCards, moduleTotal };

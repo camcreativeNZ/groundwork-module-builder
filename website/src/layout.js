@@ -20,7 +20,7 @@ function header(pre, current) {
 <header class="site-head">
   <div class="wrap">
     <a class="brand" href="${pre || './'}" aria-label="Groundwork, home">
-      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="20" width="26" height="6" rx="2" fill="var(--accent)"/><rect x="6" y="12" width="18" height="6" rx="2" fill="var(--accent)" opacity=".7"/><rect x="10" y="4" width="10" height="6" rx="2" fill="var(--accent)" opacity=".45"/></svg>
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="20" width="26" height="6" rx="2" fill="var(--accent)"/><rect x="6" y="12" width="18" height="6" rx="2" fill="var(--accent)" opacity=".7"/><rect x="10" y="4" width="10" height="6" rx="2" fill="var(--site-warm, var(--accent))"/></svg>
       <span>Groundwork<small>Workplace training</small></span>
     </a>
     <nav class="nav" aria-label="Main">
@@ -28,7 +28,7 @@ function header(pre, current) {
       ${link('pricing.html', 'Pricing', 'hide-sm')}
       ${link('how-it-works.html', 'How it works', 'hide-sm')}
       <a id="nav-account" href="${pre}login.html"${current === 'login.html' || current === 'my-learning.html' ? ' aria-current="page"' : ''}>Log in</a>
-      <a class="btn btn-primary" href="${pre}try-f3.html">Try a module</a>
+      <a class="btn btn-warm" href="${pre}try-f3.html">Try a module</a>
     </nav>
   </div>
 </header>`;

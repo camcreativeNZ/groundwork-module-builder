@@ -19,7 +19,7 @@ const { makeZip } = require('../src/zip');
 
 const ROOT = path.join(__dirname, '..');
 const OUT = path.join(ROOT, 'build', 'website');
-const THEME_DIR = path.join(ROOT, 'themes', 'groundwork');
+const THEME_DIR = path.join(ROOT, 'themes', 'groundwork-web');
 const LEVELS = ['Foundations', 'Practitioner', 'Advanced', 'Manager', 'Leader'];
 // Every level on the site: the Claude course's five pathways, then the other live courses (one level each).
 const ALL_LEVELS = LEVELS.concat(COURSES.filter(function (c) { return c.live && c.level; }).map(function (c) { return c.level; }));

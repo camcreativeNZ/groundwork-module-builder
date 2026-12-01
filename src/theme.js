@@ -4,7 +4,7 @@
 const fs = require('fs');
 const path = require('path');
 const { loadYaml } = require('./load');
-const { check, list } = require('./schema');
+const { check, list, map } = require('./schema');
 
 const COLOUR_KEYS = ['bg', 'surface', 'surface-2', 'ink', 'ink-soft', 'line', 'accent', 'accent-ink', 'accent-soft', 'mark',
   'head-bg', 'head-ink', 'bar-bg', 'bar', 'focus', 'part-1', 'part-1-soft', 'part-2', 'part-2-soft', 'part-3', 'part-3-soft',
@@ -19,7 +19,10 @@ const SCHEMA = {
   'logo?': { file: 'file', alt: 'text' },
   'shape?': { 'radius?': 'text', 'button_radius?': 'text', 'heading_weight?': 'int', 'heading_size?': 'text', 'heading_tracking?': 'text', 'card_border?': 'text' },
   light: palette,
-  dark: palette
+  dark: palette,
+  // Optional extra colours for the website only (modules ignore them). Each becomes --site-<name>.
+  // Contrast rule: a colour named "<x>-ink..." is text on "<x>"; text named "tile-ink..." sits on every "tile-<n>".
+  'site?': { light: map('text'), dark: map('text') }
 };
 
 // WCAG contrast pairs: [text or foreground, background, minimum ratio, what it's used for]
@@ -93,7 +96,38 @@ function loadTheme(dir) {
     });
   });
 
+  if (t.site) {
+    ['light', 'dark'].forEach(function (mode) {
+      const pal = t.site[mode];
+      if (!pal || typeof pal !== 'object') return;
+      Object.keys(pal).forEach(function (k) {
+        if (typeof pal[k] === 'string' && !/shadow/.test(k) && lum(pal[k]) == null) y.error(['site', mode, k], '"' + pal[k] + '" should be a colour written as #rrggbb.');
+      });
+      sitePairs(pal).forEach(function (pair) {
+        const r = ratio(pal[pair[0]], pal[pair[1]]);
+        if (r == null) return;
+        const ok = r >= 4.5;
+        contrast.push({ mode: 'site ' + mode, fg: pair[0], bg: pair[1], ratio: Math.round(r * 100) / 100, min: 4.5, use: 'website ' + pair[0], ok });
+        if (!ok) y.error(['site', mode, pair[0]], 'contrast for website text ' + pair[0] + ' on ' + pair[1] + ' is ' + r.toFixed(2) + ':1. It needs at least 4.5:1 for WCAG AA.');
+      });
+    });
+  }
+
   return { dir, data: t, files, problems: y.problems, contrast };
+}
+
+// Which website colours are text on which backgrounds, from their names (see the 'site?' note above).
+function sitePairs(pal) {
+  const keys = Object.keys(pal);
+  const pairs = [];
+  keys.forEach(function (fg) {
+    const m = /^(.*?)-ink(-.*)?$/.exec(fg);
+    if (!m) return;
+    const base = m[1];
+    if (pal[base]) pairs.push([fg, base]);
+    keys.forEach(function (bg) { if (new RegExp('^' + base + '-\\d+$').test(bg)) pairs.push([fg, bg]); });
+  });
+  return pairs;
 }
 
 function vars(pal) {
@@ -117,6 +151,12 @@ function themeCss(theme) {
     ' --radius: ' + (s.radius || '12px') + '; --btn-radius: ' + (s.button_radius || '8px') + '; --card-border: ' + (s.card_border || '1px solid transparent') + '; --btn-shadow: none; }');
   lines.push('@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ' + vars(t.dark) + ' color-scheme: dark; } }');
   lines.push(':root[data-theme="dark"] { ' + vars(t.dark) + ' color-scheme: dark; }');
+  if (t.site) {
+    const sv = function (pal) { return Object.keys(pal || {}).map(function (k) { return '--site-' + k + ': ' + pal[k] + ';'; }).join(' '); };
+    lines.push(':root { ' + sv(t.site.light) + ' }');
+    lines.push('@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { ' + sv(t.site.dark) + ' } }');
+    lines.push(':root[data-theme="dark"] { ' + sv(t.site.dark) + ' }');
+  }
   return lines.join('\n') + '\n';
 }
 

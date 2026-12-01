@@ -34,8 +34,8 @@ function pageHead(eyebrow, title, intro) {
 
 function buyButton(level, pre) {
   return level === 'Foundations'
-    ? `<a class="btn btn-primary" href="${pre}pricing.html?add=foundations#checkout">Buy Foundations: ${usd(PLANS.foundations.price)} per learner, per year</a>`
-    : `<a class="btn btn-primary" href="${pre}pricing.html?add=claude#checkout">Get ${esc(level)} with Using Claude at work: ${usd(PLANS.claude.price)} per learner, per year</a>`;
+    ? `<a class="btn btn-primary" href="${pre}pricing.html?add=foundations#checkout">Buy Foundations: ${usd(PLANS.foundations.price)} per seat, per year</a>`
+    : `<a class="btn btn-primary" href="${pre}pricing.html?add=claude#checkout">Get ${esc(level)} with Using Claude at work: ${usd(PLANS.claude.price)} per seat, per year</a>`;
 }
 
 // The "tell me when it's ready" form on coming-soon pages. site.js sends it to /api/interest.
@@ -68,7 +68,7 @@ function coursePage(c, mods) {
     <p class="prose" style="margin-top:1.5rem">${PLANS.full.includes.includes(c.plan)
       ? 'Buy it on its own, or get it in the <a href="../pricing.html#full-suite">Workplace bundle</a> with every other course except Building with Claude.'
       : 'Sold separately. It isn\'t part of the Workplace bundle, but you get ' + MULTI_DISCOUNT.percent + '% off when you buy it with another course.'}</p>
-    <div class="actions"><a class="btn btn-primary" href="../pricing.html?add=${c.plan}#checkout">Buy this course: ${usd(PLANS[c.plan].price)} per learner, per year</a>${c.plan === 'educators' ? '<a class="btn btn-secondary" href="../pricing.html#school">School licence: ' + usd(schoolPlan.price) + ' a year, up to ' + schoolPlan.staff + ' staff</a>' : PLANS.full.includes.includes(c.plan) ? '<a class="btn btn-secondary" href="../pricing.html#full-suite">See the Workplace bundle</a>' : ''}</div>
+    <div class="actions"><a class="btn btn-primary" href="../pricing.html?add=${c.plan}#checkout">Buy this course: ${usd(PLANS[c.plan].price)} per seat, per year</a>${c.plan === 'educators' ? '<a class="btn btn-secondary" href="../pricing.html#school">School licence: ' + usd(schoolPlan.price) + ' a year, up to ' + schoolPlan.staff + ' staff</a>' : PLANS.full.includes.includes(c.plan) ? '<a class="btn btn-secondary" href="../pricing.html#full-suite">See the Workplace bundle</a>' : ''}</div>
   </div>
   <div>
     <h2 class="h3">Modules in this course</h2>
@@ -148,7 +148,7 @@ function landing(key) {
   <div class="note-card">
     <h2 class="h3">${esc(c.name)} <span class="tag-live">Available now</span></h2>
     <p>${esc(c.summary)}</p>
-    <p>${usd(PLANS[c.plan].price)} per learner, per year, or included in the Workplace bundle.${c.plan === 'educators' ? ' Whole schools can buy a <a href="pricing.html#school">school licence</a>: ' + usd(schoolPlan.price) + ' a year for up to ' + schoolPlan.staff + ' staff.' : ''}</p>
+    <p>${usd(PLANS[c.plan].price)} per seat, per year, or included in the Workplace bundle.${c.plan === 'educators' ? ' Whole schools can buy a <a href="pricing.html#school">school licence</a>: ' + usd(schoolPlan.price) + ' a year for up to ' + schoolPlan.staff + ' staff.' : ''}</p>
     <div class="actions"><a class="btn btn-primary" href="courses/${c.slug}.html">See the course</a></div>
   </div>
 </div></section>
@@ -192,7 +192,7 @@ function courses(modules, all) {
     <p>Each module takes 12 to 18 minutes and teaches one practical skill through a workplace story. Start everyone on Foundations, then add the pathways that fit each role.</p>
   </div>
   <div class="course-map">${map}</div>
-  <div class="actions" style="margin-top:1.5rem"><a class="btn btn-primary" href="pricing.html?add=claude#checkout">Buy Using Claude at work: ${usd(PLANS.claude.price)} per learner, per year</a><a class="btn btn-secondary" href="pricing.html?add=foundations#checkout">Just Foundations: ${usd(PLANS.foundations.price)}</a></div>
+  <div class="actions" style="margin-top:1.5rem"><a class="btn btn-primary" href="pricing.html?add=claude#checkout">Buy Using Claude at work: ${usd(PLANS.claude.price)} per seat, per year</a><a class="btn btn-secondary" href="pricing.html?add=foundations#checkout">Just Foundations: ${usd(PLANS.foundations.price)}</a></div>
 </div></section>
 <section class="band"><div class="wrap">
   <div class="section-head"><h2>Which Claude pathway fits?</h2></div>
@@ -335,7 +335,7 @@ function pricing(modules, all) {
       return row(c.name, c.who, count(c.level), usd(PLANS[c.plan].price), inF ? 'Yes' : 'No, sold separately', c.plan)
         + (c.plan === 'educators' ? row(schoolPlan.name, 'A whole school, up to ' + schoolPlan.staff + ' staff.', count(c.level), usd(schoolPlan.price) + ' per school', 'No', '', '#school') : '');
     }).join('');
-  return pageHead('Pricing', 'Simple pricing, per learner, per year',
+  return pageHead('Pricing', 'Simple pricing, per seat, per year',
     'Prices are in US dollars. Buy 1 seat or 499 with no minimum order. Seats renew each year. Buy two or more courses together and get ' + MULTI_DISCOUNT.percent + '% off, and save more with 100 or more learners. Everything runs in your web browser, so you don\'t need a learning management system (LMS).') + `
 <section class="band" style="padding-top:1rem"><div class="wrap">
   ${foundingOpen() ? '<p class="notice founding" id="founding">Founding-customer offer: ' + FOUNDING.percent + '% off your first year, for our first ' + FOUNDING.customers + ' customers. Ends ' + longDate(FOUNDING.until) + '.</p>' : ''}
@@ -343,7 +343,7 @@ function pricing(modules, all) {
 
   <div class="course-compare" id="courses">
     <h2 class="h3">Mix and match your courses</h2>
-    <p>Choose the courses each team needs. Every price is per learner, per year, and buying two or more saves ${MULTI_DISCOUNT.percent}%.</p>
+    <p>Choose the courses each team needs. Every price is per seat, per year, and buying two or more saves ${MULTI_DISCOUNT.percent}%.</p>
     <div class="table-scroll" tabindex="0" role="region" aria-label="Course prices">
     <table class="data compare">
       <thead><tr><th scope="col">Course</th><th scope="col">Modules</th><th scope="col">Price</th><th scope="col">In the bundle</th><th scope="col"><span class="visually-hidden">Buy</span></th></tr></thead>
@@ -355,7 +355,7 @@ function pricing(modules, all) {
   <form class="checkout" id="checkout" aria-labelledby="checkout-h" data-discount="${MULTI_DISCOUNT.percent}" data-min="${MULTI_DISCOUNT.minCourses}" data-founding="${foundingOpen() ? FOUNDING.percent : 0}" data-volume='${JSON.stringify(VOLUME)}' data-kit="${ONE_OFF.toolkit.freeWithBundleSeats}" novalidate>
     <h2 id="checkout-h" class="h3">Buy seats</h2>
     <fieldset class="plan-picks">
-      <legend>Choose your courses <span class="opt">(prices per learner, per year)</span></legend>
+      <legend>Choose your courses <span class="opt">(prices per seat, per year)</span></legend>
       <ul>${boxes}</ul>
     </fieldset>
     <div class="fields">
