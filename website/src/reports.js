@@ -169,7 +169,7 @@
         }
         data = out;
         $('r-title').textContent = 'Reports: ' + out.team.name;
-        document.title = 'Reports · ' + out.team.name + ' · Groundwork AI Training';
+        document.title = 'Reports · ' + out.team.name + ' · Groundwork';
         document.querySelector('.page-head .eyebrow a').href = 'team.html?team=' + encodeURIComponent(out.team.id);
         $('r-lede').textContent = out.people.length + (out.people.length === 1 ? ' person has' : ' people have') + ' a seat, across ' + out.modules.length + ' modules.';
         var sel = $('r-who');

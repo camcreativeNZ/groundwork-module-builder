@@ -72,7 +72,7 @@ def new_document(title, footer=None):
         doc.styles[name].paragraph_format.space_after = Pt(3)
 
     doc.core_properties.title = title
-    doc.core_properties.author = 'Groundwork AI Training'
+    doc.core_properties.author = 'Groundwork'
     doc.core_properties.language = 'en-NZ'
     _document_language(doc, 'en-NZ')
 

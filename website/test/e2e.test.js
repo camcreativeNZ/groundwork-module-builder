@@ -372,7 +372,7 @@ test('team admins invite people, upload a spreadsheet, add seats, remove people 
   assert.equal(member('new.person@corp.example').name, 'New Person');
   const sent = S.state.emails.slice(before);
   assert.deepEqual(sent.map(function (m) { return m.to; }).sort(), ['existing@corp.example', 'new.person@corp.example']);
-  assert.match(sent[0].subject, /You have been given a place on Groundwork AI Training/);
+  assert.match(sent[0].subject, /You have been given a place on Groundwork/);
   assert.match(sent[0].text, /^Hello/);
   assert.doesNotMatch(sent[0].text, /Kia ora/);
   await page.waitForFunction(function () { return /3 of 3 seats used/.test(document.getElementById('t-seats').textContent); });

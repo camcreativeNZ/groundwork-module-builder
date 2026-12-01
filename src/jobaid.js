@@ -44,7 +44,7 @@ function cardHtml(m, s, theme, parts) {
     (ja.all_together ? '<div class="together"><p class="t">' + esc(ja.all_together_label || 'All together:') + '</p>' +
       String(ja.all_together).split(/\n\s*\n/).map(function (para) { return '<p>' + inline(para.trim()) + '</p>'; }).join('') + '</div>' : '') +
     (ja.footer ? '<p class="foot">' + inline(ja.footer) + '</p>' : '') +
-    '<p class="ver">Version ' + esc(m.version || 1) + '.0 · Groundwork AI Training</p></body></html>';
+    '<p class="ver">Version ' + esc(m.version || 1) + '.0 · Groundwork</p></body></html>';
 }
 
 function fileNames(m, s) {

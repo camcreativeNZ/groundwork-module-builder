@@ -443,9 +443,9 @@ function about() {
     const href = c.slug === 'claude' ? 'courses.html#claude' : 'courses/' + c.slug + '.html';
     return '<li><strong><a href="' + href + '">' + esc(c.name) + '</a>:</strong> ' + esc(c.who) + '</li>';
   }).join('');
-  return pageHead('About', 'About Groundwork AI Training', '') + `
+  return pageHead('About', 'About Groundwork', '') + `
 <section class="band" style="padding-top:1rem"><div class="wrap narrow prose-block">
-  <p>Groundwork AI Training makes short, practical training that helps people at work use AI well. We offer ${live.length} courses: one built around Claude, five that work with any AI tool, and one for technical teams who build with Claude. Our modules are designed by an experienced learning designer. Each one is built around a real workplace situation, with practice on the learner's own tasks and a job aid to keep.</p>
+  <p>Groundwork makes short, practical training that helps people at work use AI well. We offer ${live.length} courses: one built around Claude, five that work with any AI tool, and one for technical teams who build with Claude. Our modules are designed by an experienced learning designer. Each one is built around a real workplace situation, with practice on the learner's own tasks and a job aid to keep.</p>
   <p>We believe everyone at work, not just technical teams, should be able to use AI with confidence and good judgement. So we start with the basics, keep modules short, and write in plain English.</p>
   <h2 class="h3">Our courses</h2>
   <ul class="ticks">${list}</ul>
@@ -461,7 +461,7 @@ function about() {
     <li><strong>Accessible to all:</strong> WCAG 2.2 AA, plain language and mobile friendly.</li>
   </ul>
   <h2 class="h3">Independence</h2>
-  <p>Groundwork AI Training is an independent training provider. We are not affiliated with, or endorsed by, Anthropic, or any other AI company. Claude is a trademark of Anthropic.</p>
+  <p>Groundwork is an independent training provider. We are not affiliated with, or endorsed by, Anthropic, or any other AI company. Claude is a trademark of Anthropic.</p>
 </div></section>`;
 }
 

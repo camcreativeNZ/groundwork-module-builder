@@ -16,7 +16,7 @@
   },
   "observability": { "enabled": true },
   "vars": {
-    // Change SITE_URL to https://groundworkaitraining.com once the domain is bought and connected.
+    // Change SITE_URL to https://groundworkcourses.com once the domain is bought and connected.
     "SITE_URL": "https://groundwork-website.camcreative.workers.dev",
     "SUPABASE_URL": "https://esyosmfaficxhxfwpkfx.supabase.co",
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_AzxVjKeQcGVJv9eDK-Gcdg_yFpjz4cC",
@@ -26,6 +26,6 @@
     // Remove it if the Foundations price changes in worker/plans.mjs, so a new Stripe price is made.
     "STRIPE_PRICE_FOUNDATIONS": "price_1UgERzBDYmQDUXOFJvX0MPkA",
     // Until the domain is set up in Resend, emails come from Resend's test address.
-    "EMAIL_FROM": "Groundwork AI Training <onboarding@resend.dev>"
+    "EMAIL_FROM": "Groundwork <onboarding@resend.dev>"
   }
 }

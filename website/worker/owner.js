@@ -118,7 +118,7 @@ async function notify(ctx, b) {
   const text = [
     'Hello,',
     '',
-    'We have updated Groundwork AI Training modules (' + changed + ').',
+    'We have updated Groundwork modules (' + changed + ').',
     '',
     'What has changed:',
     release.notes.map(function (n) { return '- ' + n; }).join('\n'),
@@ -128,12 +128,12 @@ async function notify(ctx, b) {
     '',
     'Modules that have changed since your last download are marked "Updated". Replace those packages in your LMS. Learner records for unchanged modules are not affected.',
     '',
-    'Groundwork AI Training'
+    'Groundwork'
   ].join('\n');
   let emailed = 0;
   const failed = [];
   for (let i = 0; i < to.length; i += 100) {
-    const res = await t.sendEmails(env, to.slice(i, i + 100).map(function (e) { return { to: e, subject: 'Groundwork AI Training: module updates', text }; }));
+    const res = await t.sendEmails(env, to.slice(i, i + 100).map(function (e) { return { to: e, subject: 'Groundwork: module updates', text }; }));
     emailed += res.sent;
     res.failed.forEach(function (f) { failed.push(f); });
   }

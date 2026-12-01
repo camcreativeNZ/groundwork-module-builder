@@ -388,7 +388,7 @@ async function contact(request, env) {
   await sendEmail(env, {
     to: email,
     subject: 'We\'ve got your message',
-    text: 'Hi ' + name + ',\n\nThanks for getting in touch with Groundwork AI Training. This is a copy of your message so you know it arrived. We\'ll get back to you.\n\n---\n' + lines + '\n\nGroundwork AI Training'
+    text: 'Hi ' + name + ',\n\nThanks for getting in touch with Groundwork. This is a copy of your message so you know it arrived. We\'ll get back to you.\n\n---\n' + lines + '\n\nGroundwork'
   });
   return json({ ok: true });
 }
@@ -408,7 +408,7 @@ async function interest(request, env) {
 }
 
 function emailFrom(env) {
-  return env.EMAIL_FROM || 'Groundwork AI Training <hello@' + new URL(env.SITE_URL).hostname + '>';
+  return env.EMAIL_FROM || 'Groundwork <hello@' + new URL(env.SITE_URL).hostname + '>';
 }
 
 // Several emails in one request (the email service takes up to 100 at a time).

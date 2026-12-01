@@ -178,11 +178,11 @@ function inviteEmail(env, r, from, teamName) {
   const site = env.SITE_URL;
   return {
     to: r.email,
-    subject: 'You have been given a place on Groundwork AI Training',
+    subject: 'You have been given a place on Groundwork',
     text: [
       'Hello' + (r.name ? ' ' + r.name : '') + ',',
       '',
-      from + ' has given you a place on Groundwork AI Training for ' + teamName + '.',
+      from + ' has given you a place on Groundwork for ' + teamName + '.',
       '',
       'To start, create your account using this email address (' + r.email + '):',
       site + '/signup.html',
@@ -192,7 +192,7 @@ function inviteEmail(env, r, from, teamName) {
       '',
       'If you were not expecting this invitation, you can ignore this email.',
       '',
-      'Groundwork AI Training'
+      'Groundwork'
     ].join('\n')
   };
 }

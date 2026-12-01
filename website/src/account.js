@@ -281,7 +281,7 @@
       var notice = $('play-notice');
       if (!mod) { $('play-title').textContent = 'Module not found'; notice.innerHTML = 'We couldn\'t find that module. <a href="my-learning.html">Go to My learning</a>.'; notice.hidden = false; return; }
       $('play-title').textContent = id + ' ' + mod.title;
-      document.title = id + ' ' + mod.title + ' · Groundwork AI Training';
+      document.title = id + ' ' + mod.title + ' · Groundwork';
       return Promise.all([
         sb.rpc('my_plans'),
         sb.from('progress').select('*').eq('user_id', session.user.id).eq('module_id', id).maybeSingle()

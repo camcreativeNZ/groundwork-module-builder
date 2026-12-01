@@ -81,7 +81,7 @@
     var s = data.summary;
     var l = data.licence;
     $('team-title').textContent = data.team.name;
-    document.title = data.team.name + ' · Team · Groundwork AI Training';
+    document.title = data.team.name + ' · Team · Groundwork';
     $('team-plan').textContent = l
       ? planNames(l.plans || [l.plan]) + '. ' + (l.open ? (l.status === 'past_due' ? 'Payment overdue: please check your card. ' : '') + 'Renews on ' + day(l.renews_at) + '.' : 'This subscription has ended.')
       : 'This team has no plan.';
