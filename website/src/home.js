@@ -119,6 +119,21 @@ function home(modules) {
     </div>
   </section>
 
+  <section class="band guessing-band" aria-labelledby="guess-h">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">Why train your team</p>
+        <h2 id="guess-h">Your team is already using AI. Without training, they're guessing.</h2>
+      </div>
+      <ul class="guessing">
+        <li><h3>Vague requests, patchy results</h3><p>People type a one-line request, get a bland answer and decide AI isn't much use.</p></li>
+        <li><h3>Data in the wrong place</h3><p>Customer details and confidential files get pasted into whatever tool is handy.</p></li>
+        <li><h3>Everyone making up their own rules</h3><p>With no shared approach, nobody is sure what's allowed or what good work looks like.</p></li>
+      </ul>
+      <p class="guessing-end">Groundwork gives everyone the same safe, practical basics in short modules, so the guessing stops. <a href="try-f3.html">Try a module free</a></p>
+    </div>
+  </section>
+
   <section class="band" aria-labelledby="courses-h">
     <div class="wrap">
       <div class="section-head">

@@ -11,11 +11,13 @@ const { PLANS, MULTI_DISCOUNT, ONE_OFF } = require('../worker/plans.mjs');
 const COURSES = [
   {
     slug: 'claude', name: 'Using Claude at work', live: true, tool: 'Claude',
+    outcome: 'Get real work done with Claude, from a first clear prompt to a team-wide plan.',
     who: 'Organisations and people who use Claude, from first prompt to leading the change.',
     summary: 'Five pathways, from Foundations to Leader, all built around Claude.'
   },
   {
     slug: 'ai-at-work-essentials', name: 'AI at Work Essentials', tool: 'Any AI tool', live: true, level: 'AI at Work Essentials', plan: 'essentials',
+    outcome: 'Turn a vague request into a useful first draft, and check it before it goes anywhere.',
     who: 'Every worker, whatever AI tool they use or have been given.',
     summary: 'The everyday skills to use any AI tool well: clear prompts, checking the output and keeping data safe.',
     why: 'One course for a mixed workplace, where some people use Copilot, some use ChatGPT and some use Gemini.',
@@ -24,6 +26,7 @@ const COURSES = [
   },
   {
     slug: 'safe-ai-use', name: 'Safe AI Use', tool: 'Any AI tool', live: true, level: 'Safe AI Use', plan: 'safe',
+    outcome: 'Know what never goes into an AI tool, with a certificate that shows the training is done.',
     who: 'All staff, every year, in organisations that want a record that people were trained.',
     summary: 'A short yearly refresher on using AI safely, with a scored check and a certificate.',
     why: 'Unapproved AI tools are now a common data risk. This fits beside the privacy and security training you already run each year.',
@@ -32,6 +35,7 @@ const COURSES = [
   },
   {
     slug: 'leading-ai-at-work', name: 'Leading AI at Work', tool: 'Any AI tool', live: true, level: 'Leading AI at Work', plan: 'leading',
+    outcome: 'Leave with simple team rules for AI and a draft policy you can put to use straight away.',
     who: 'Team leaders, managers and senior leaders.',
     summary: 'A practical plan for leading a team or organisation that uses AI, without a vendor pitch.',
     why: 'Leaders are asked to "do something about AI". This gives them a plan they can start on straight away.',
@@ -40,6 +44,7 @@ const COURSES = [
   },
   {
     slug: 'ai-for-small-business', name: 'AI for Small Business Owners', tool: 'Any AI tool', live: true, level: 'AI for Small Business Owners', plan: 'small-business',
+    outcome: 'Hand off the marketing posts, customer emails and admin that eat into your evenings.',
     who: 'Owners, sole traders and small teams with no IT or HR department.',
     summary: 'Save time on marketing, customer emails and admin, and choose tools you can trust.',
     why: 'When you do every job yourself, time saved is money. Every example comes from a real small business: a café, a builder, an online shop and a consultant.',
@@ -48,6 +53,7 @@ const COURSES = [
   },
   {
     slug: 'ai-for-educators', name: 'AI for Educators', tool: 'Any AI tool', live: true, level: 'AI for Educators', plan: 'educators',
+    outcome: 'Plan lessons with AI, and set assessment that still shows what learners really know.',
     who: 'Teachers, tertiary tutors and workplace trainers.',
     summary: 'Use AI well in teaching, and help learners use it well too.',
     why: 'Schools and training providers are already using AI. Written by a teacher and learning designer, with examples from real classrooms and courses.',
@@ -56,6 +62,7 @@ const COURSES = [
   },
   {
     slug: 'building-with-claude', name: 'Building with Claude', tool: 'Claude (technical)', separate: true, live: true, level: 'Building with Claude', plan: 'building',
+    outcome: 'Ship a working Claude tool with permissions, review and cost controls in place.',
     needs: 'Learners need basic coding skills, and should be comfortable using a terminal and Git.',
     who: 'Developers, IT staff and technical power users who build tools or automate work with Claude.',
     summary: 'Use Claude Code and the Claude API safely and well, from first task to shipping.',
@@ -76,7 +83,8 @@ function bySlug(slug) { return COURSES.find(function (c) { return c.slug === slu
 // ---------- Course cards ----------
 // One card per course. Live courses link to their modules; coming-soon courses to their own page.
 // Each course has its own soft tile colour (tile-1 to tile-7 in the website theme). Live courses show
-// their price per seat; coming-soon courses show no price.
+// their price per seat; coming-soon courses show no price. The outcome line leads with the result for the
+// learner (sell results, not features); keep it free of numbers we can't back up.
 function courseCard(c, pre) {
   const href = c.slug === 'claude' ? pre + 'courses.html#claude' : pre + 'courses/' + c.slug + '.html';
   const status = c.live ? '<span class="tag-live">Available now</span>' : '<span class="tag-soon">Coming soon</span>';
@@ -85,6 +93,7 @@ function courseCard(c, pre) {
   return `<li class="course-card tile-${COURSES.indexOf(c) % 7 + 1}${c.live ? ' live' : ''}">
     <p class="course-tool">${esc(c.tool)}</p>
     <h3><a href="${href}">${esc(c.name)}</a></h3>
+    ${c.outcome ? `<p class="course-outcome">${esc(c.outcome)}</p>` : ''}
     <p>${esc(c.summary)}</p>
     <p class="course-who"><strong>For:</strong> ${esc(c.who)}</p>
     ${price}
