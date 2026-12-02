@@ -1,0 +1,225 @@
+# Groundwork module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: Your Voice, Your AI (tool-neutral, sold on its own). No product names, logos or screenshots,
+# and no names of any tool's settings or features.
+# tells_check is on: learner text must not use long dashes or AI-sounding words, except in the samples
+# learners pick apart (the AI reply on screen 1 and the "before" text).
+# Storyboard (approved by Cam, 3 December 2026): https://claude.ai/artifact/NaHXCeVqKTCcwkxqtwoLkk
+
+id: V2
+title: Finding your own voice
+level: Your Voice, Your AI
+version: 1
+minutes: 15
+language: en-NZ
+pass_mark: 4
+tells_check: true
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: words, label: Words }
+  - { id: rhythm, label: Rhythm }
+  - { id: warmth, label: Warmth }
+  - { id: shape, label: Shape }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Sienna
+    image:
+      file: assets/v2-sienna.webp
+      alt: A support team lead with a headset smiles at a message on her screen while a colleague looks over her shoulder.
+      wide: true
+    story: |
+      Sienna leads a customer support team. Customers love her replies: short, warm, straight to the answer.
+
+      When she asks her AI tool for a reply "in a friendly and professional tone", she gets something else. Her colleague Bram reads it over her shoulder and laughs: "Who's that? That's not you."
+    prompt:
+      label: Sienna's prompt
+      text: Reply to this customer in a friendly and professional tone. They want to know why their refund is taking so long.
+    reply:
+      label: AI assistant's reply
+      text: |
+        Dear Valued Customer,
+
+        Thank you for reaching out to us regarding your refund. We sincerely apologise for any inconvenience this delay may have caused. Please be assured that your request is being processed and our team is working diligently to resolve this matter as quickly as possible.
+
+        Should you have any further questions, please do not hesitate to contact us.
+
+        Kind regards, Customer Support Team
+      note: "How Sienna would write it: \"Hi Odile, sorry, that's taking longer than it should. Your refund was approved on Monday and the bank usually takes 3 to 5 working days, so it should land by Friday. If it hasn't by then, reply here and I'll chase it myself. Sienna\""
+    reflection:
+      question: "\"Friendly and professional\" didn't work. What would the AI tool need to know to write like Sienna?"
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **Specifics, not labels.** Everyone thinks they're "friendly and professional", so those words tell an AI almost nothing.
+
+        Sienna's voice is in the details: she uses first names, says sorry plainly, gives the actual date, keeps it to three sentences and signs with just her name. In this module you'll find the details that make your writing yours.
+
+  # ---------- 2. Four parts ----------
+  - template: flip-cards
+    title: Four parts of your voice
+    menu_title: The four parts
+    intro: Your writing voice is made of small habits. Most of them fit into four parts. Select each card.
+    cards:
+      - { part: words, back: "the words you reach for and the ones you'd never use. \"Hi\" or \"Dear\"? \"Thanks heaps\" or \"Many thanks\"? Jargon, or plain words?" }
+      - { part: rhythm, back: "how long your sentences and messages are. Short and punchy, or longer and flowing? One paragraph, or several?" }
+      - { part: warmth, back: "how formal you are, and how much of you shows. A joke now and then? \"Sorry\" or \"We apologise\"? Emojis, or never?" }
+      - { part: shape, back: "how you organise a message. Answer first, or reasons first? Bullet points, or sentences? How you sign off." }
+    tip: "**Tip:** you don't need to describe everything. Three or four clear habits do more than a long list."
+
+  # ---------- 3. This or that ----------
+  - template: this-or-that
+    title: This or that
+    intro: Eight quick choices. For each pair, pick the line that sounds more like you on a normal work day. There are no right answers. At the end you'll get a short summary of your voice to copy.
+    summary_title: Your voice summary
+    done_message: That's a start on your voice. Copy the summary and keep it, because you'll use it in V3. If a line didn't sound like you, change it to what you'd really say.
+    pairs:
+      - part: words
+        this: { text: "Hi Sam,", summary: "I start with \"Hi\" and a first name." }
+        that: { text: "Dear Sam,", summary: "I start with \"Dear\" and a name." }
+      - part: words
+        this: { text: "Thanks heaps for this!", summary: "I say thanks in a casual way." }
+        that: { text: "Thank you for sending this through.", summary: "I say thanks in a polite, more formal way." }
+      - part: rhythm
+        this: { text: "Done. Sent it this morning.", summary: "I use short sentences, sometimes very short." }
+        that: { text: "I wanted to let you know that I sent it through this morning.", summary: "I use full, complete sentences." }
+      - part: rhythm
+        this: { text: "Two quick paragraphs, then done.", summary: "I keep messages short." }
+        that: { text: "A fuller message that covers the background.", summary: "I include background so nothing is missed." }
+      - part: warmth
+        this: { text: "Fingers crossed the printer behaves this time.", summary: "A little light humour is fine." }
+        that: { text: "Please let me know if you have any issues with the printer.", summary: "I keep it straightforward, without jokes." }
+      - part: warmth
+        this: { text: "Sorry, that's my mistake.", summary: "I say sorry plainly, as \"I\"." }
+        that: { text: "We apologise for the error.", summary: "I apologise formally, often as \"we\"." }
+      - part: shape
+        this: { text: "Short answer: yes. Here's why.", summary: "I give the answer first, then the reasons." }
+        that: { text: "I've looked into it, checked with the team, and yes, we can.", summary: "I explain the reasons, then give the answer." }
+      - part: shape
+        this: { text: "Cheers, Sam", summary: "I sign off casually, with my first name." }
+        that: { text: "Kind regards, Sam Lee", summary: "I sign off formally, with my full name." }
+    tip: "**Tip:** your voice can change with the reader. Pick what you'd write to a colleague you know. You can make another version for customers or senior leaders later."
+
+  # ---------- 4. Before and after ----------
+  - template: before-and-after
+    title: Vague voice, clear voice
+    menu_title: Before and after
+    intro: Sienna wrote two descriptions of her voice. The first took ten seconds. The second took ten minutes, looking back at messages customers had thanked her for.
+    before:
+      label: Vague
+      text: Friendly and professional. Clear and concise. Warm but not too casual.
+    after:
+      label: Clear
+      text: |
+        - **Words:** "Hi" and the customer's first name. Plain words. Never "valued customer", "inconvenience" or "do not hesitate".
+        - **Rhythm:** three to five sentences. Short ones are fine.
+        - **Warmth:** say sorry plainly, as "I". Light and kind, no jokes when someone is upset.
+        - **Shape:** the answer or the date first, then what happens next. Sign off with just "Sienna".
+    changes:
+      items:
+        - "**Specific words in and out.** The AI tool knows exactly what to use and what to avoid."
+        - "**Numbers instead of adjectives.** \"Three to five sentences\" is clearer than \"concise\"."
+        - "**Rules for tricky moments.** No jokes when a customer is upset."
+        - "**Taken from real messages.** Sienna looked at what already worked, rather than guessing."
+    tip: "**Tip:** if a line could describe anyone, it's too vague."
+
+  # ---------- 5. Practice ----------
+  - template: try-it
+    title: "Try it: let your AI tool spot your habits"
+    menu_title: Try it
+    intro: It's hard to see your own habits. Your AI tool can help, if you give it real examples of your writing.
+    task: Find two or three short messages you wrote yourself, without AI, that you were happy with. Remove names and private details. Then ask your AI tool to describe your voice.
+    fields:
+      - label: What to ask
+        placeholder: Here are three short messages I wrote. Describe my writing voice in four short lists, covering the words I use, how long my sentences are, how warm or formal I am, and how I organise a message. Quote examples. Don't rewrite anything.
+        rows: 4
+      - label: Your messages
+        placeholder: Paste two or three of your own messages here, with names and private details removed.
+        rows: 6
+    result_label: Your prompt
+    copied_text: Copied. Now paste it into your AI tool.
+    checklist:
+      title: Compare the reply with your This or that summary
+      items:
+        - Something it noticed matches my summary
+        - It spotted a habit I didn't know I had
+        - Something it said is wrong, and I know what I'd change
+        - I've added the useful bits to my voice notes
+    privacy: Only use messages you're allowed to share with your AI tool. Take out names, contact details, and anything about customers or colleagues.
+
+  # ---------- 6. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your voice notes.
+    questions:
+      - question: Tevita tells his AI tool to write "in a professional but approachable tone". The drafts still don't sound like him. Why?
+        options:
+          a: His AI tool doesn't understand tone
+          b: Those words describe almost everyone, so they don't say what's special about him
+          c: He needs to say it in capital letters
+        answer: b
+        feedback: Labels like "professional" are too general. Specific habits work better.
+
+      - type: match
+        question: Match each habit to the part of voice it belongs to.
+        choice_word: part
+        choices: [Words, Rhythm, Warmth, Shape]
+        lines:
+          - { text: "\"I never say 'per my last email'.\"", answer: Words }
+          - { text: "\"My messages are rarely more than five sentences.\"", answer: Rhythm }
+          - { text: "\"I say sorry as 'I', not 'we'.\"", answer: Warmth }
+          - { text: "\"I put the decision in the first line.\"", answer: Shape }
+        feedback: Thinking in four parts helps you notice habits you'd otherwise miss.
+
+      - question: Lorna wants her AI tool to help describe her voice. What should she give it?
+        options:
+          a: A list of adjectives she likes
+          b: Two or three real messages she wrote herself, with names removed
+          c: Her whole inbox
+        answer: b
+        feedback: Real samples show real habits. Remove names and private details first.
+
+      - question: Which voice note is most useful?
+        options:
+          a: "\"Warm and engaging.\""
+          b: "\"Clear and concise.\""
+          c: "\"Start with the answer. No more than four sentences. Sign off with my first name.\""
+        answer: c
+        feedback: Specific, checkable habits are what an AI tool can follow.
+
+      - question: Elias writes casually to his team but formally to clients. What should he do?
+        options:
+          a: Pick one voice and use it for everyone
+          b: Keep notes for both, and say which one he wants each time
+          c: Let the AI tool decide
+        answer: b
+        feedback: Your voice can change with the reader. Notes for each audience keep it consistent.
+
+  # ---------- 7. Take away ----------
+  - template: take-away
+    title: Your voice notes
+    menu_title: Take away
+    intro: Here's a simple way to note down your voice, with Sienna's notes as an example. Download the card, fill in your own, and keep it for V3.
+    table:
+      caption: Voice notes
+      columns: [Part, Ask yourself, Sienna's notes]
+      rows:
+        - part: words
+          cells: ["Which words do I always use? Which would I never use?", "\"Hi\" and first names. Never \"valued customer\" or \"do not hesitate\"."]
+        - part: rhythm
+          cells: ["How long are my sentences and messages?", "Three to five sentences. Short ones are fine."]
+        - part: warmth
+          cells: ["How formal am I? How do I say sorry or thanks? Any humour?", "Sorry as \"I\". Kind, light, no jokes when someone's upset."]
+        - part: shape
+          cells: ["What comes first? Bullets or sentences? How do I sign off?", "Answer or date first, then next step. Sign off \"Sienna\"."]
+    job_aid:
+      title: My voice notes
+      intro: Fill in three or four specific habits for each part. Look at real messages you've written, not how you'd like to sound.
+      footer: "**Remember:** if a line could describe anyone, make it more specific."
+    next: "**Next module:** V3 Teaching your AI your voice, where you'll turn these notes into a voice guide your AI tool can follow."

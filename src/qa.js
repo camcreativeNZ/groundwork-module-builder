@@ -82,6 +82,17 @@ async function runQa(buildReport) {
         check('Screen ' + (i + 1) + ': every phrase can be selected by keyboard and gives feedback', pressed === await spots.count() && (await game.locator('.spot-item').count()) === pressed, pressed + ' selected');
         check('Screen ' + (i + 1) + ': finding every tell is counted and shows the done message', count.indexOf(tells + ' of ' + tells) === 0 && await game.locator('.spot-done').isVisible(), count);
       }
+      const tots = scr.locator('.tot');
+      for (let k = 0; k < await tots.count(); k++) {
+        const box = tots.nth(k);
+        const total = parseInt(await box.getAttribute('data-total'), 10);
+        for (let j = 0; j < total; j++) {
+          const opt = box.locator('.tot-pair:not([hidden]) .tot-option').nth(j % 2);
+          await opt.focus(); await page.keyboard.press('Enter');
+        }
+        const lines = ((await box.locator('.tot-summary').textContent()) || '').split('\n').filter(function (l) { return /^- /.test(l); });
+        check('Screen ' + (i + 1) + ': every this-or-that pair can be chosen by keyboard and the summary lists each choice', await box.locator('.tot-result').isVisible() && lines.length === total, lines.length + ' of ' + total + ' lines');
+      }
       const tries = scr.locator('textarea[data-try]');
       if (await tries.count()) {
         for (let k = 0; k < await tries.count(); k++) await tries.nth(k).fill('Sample answer ' + (k + 1));

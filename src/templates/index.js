@@ -7,6 +7,7 @@ const list = [
   require('./before-and-after'),
   require('./try-it'),
   require('./spot-the-tells'),
+  require('./this-or-that'),
   require('./knowledge-check'),
   require('./take-away'),
   require('./certificate')
