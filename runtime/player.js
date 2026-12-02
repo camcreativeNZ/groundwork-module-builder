@@ -155,6 +155,61 @@
     });
   });
 
+  /* ---------- This or that ---------- */
+  // One pair at a time. Choosing a line moves on to the next pair; after the last one the learner
+  // sees a plain-text summary of their choices, grouped by part, to copy.
+  document.querySelectorAll('.tot').forEach(function (box) {
+    var pairs = Array.prototype.slice.call(box.querySelectorAll('.tot-pair'));
+    var result = box.querySelector('.tot-result');
+    var summary = box.querySelector('.tot-summary');
+    var live = box.querySelector('.tot-live');
+    var status = box.querySelector('.tot-status');
+    function showPair(i) {
+      pairs.forEach(function (p, n) { p.hidden = n !== i; });
+      result.hidden = true;
+      pairs[i].querySelector('legend').focus();
+    }
+    function build() {
+      var groups = [], byPart = {};
+      pairs.forEach(function (p) {
+        var picked = p.querySelector('.tot-option[aria-pressed="true"]');
+        if (!picked) return;
+        var part = p.dataset.part || '';
+        if (!byPart[part]) { byPart[part] = []; groups.push(part); }
+        byPart[part].push(picked.dataset.summary);
+      });
+      return groups.map(function (g) {
+        return (g ? g + ':\n' : '') + byPart[g].map(function (l) { return '- ' + l; }).join('\n');
+      }).join('\n\n');
+    }
+    pairs.forEach(function (p, i) {
+      p.querySelectorAll('.tot-option').forEach(function (opt) {
+        opt.addEventListener('click', function () {
+          p.querySelectorAll('.tot-option').forEach(function (o) { o.setAttribute('aria-pressed', String(o === opt)); });
+          if (i < pairs.length - 1) { showPair(i + 1); live.textContent = 'Saved. Pair ' + (i + 2) + ' of ' + pairs.length + '.'; return; }
+          pairs.forEach(function (x) { x.hidden = true; });
+          summary.textContent = build();
+          status.textContent = '';
+          result.hidden = false;
+          result.querySelector('.tot-result-title').focus();
+          live.textContent = 'All done. Your summary is ready to copy.';
+        });
+      });
+      var back = p.querySelector('.tot-back');
+      if (back) back.addEventListener('click', function () { showPair(i - 1); });
+    });
+    box.querySelector('.tot-copy').addEventListener('click', function () {
+      var btn = this;
+      copyText(summary.textContent,
+        function () { status.textContent = btn.getAttribute('data-copied'); },
+        function () { status.textContent = 'Copy didn\'t work. Select the summary and copy it yourself.'; });
+    });
+    box.querySelector('.tot-restart').addEventListener('click', function () {
+      box.querySelectorAll('.tot-option').forEach(function (o) { o.setAttribute('aria-pressed', 'false'); });
+      showPair(0);
+    });
+  });
+
   /* ---------- Try it ---------- */
   document.querySelectorAll('.screen').forEach(function (screen) {
     var fields = Array.prototype.slice.call(screen.querySelectorAll('textarea[data-try]'));

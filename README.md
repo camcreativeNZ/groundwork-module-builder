@@ -71,6 +71,7 @@ one template:
 | `before-and-after` | A weak and a strong result side by side, with a "What changed" list to reveal |
 | `try-it` | Guided practice: write a prompt in parts, copy it, open Claude, self-check |
 | `spot-the-tells` | A passage (email, post, message) with selectable phrases. The learner finds the problem ones and gets feedback on each, with a running count and a "show the ones I missed" button |
+| `this-or-that` | Quick pairs of lines: the learner picks the one that sounds more like them, then copies a summary of their choices grouped by part. Not marked |
 | `knowledge-check` | Scored multiple-choice and matching questions with feedback and retries |
 | `take-away` | Job aid table, PDF downloads, the completion message and what's next |
 
