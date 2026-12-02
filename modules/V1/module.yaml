@@ -1,0 +1,285 @@
+# Groundwork module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: Your Voice, Your AI (tool-neutral, sold on its own). No product names, logos or screenshots,
+# and no names of any tool's settings or features.
+# tells_check is on: learner text must not use long dashes or AI-sounding words, except in the samples
+# learners pick apart (Marisol's email, the "before" text and the spot-the-tells passage).
+# Storyboard (approved by Cam, 3 December 2026): https://claude.ai/artifact/7hvKnmS5Ev8r6PS6siwNs7
+
+id: V1
+title: Why AI writing sounds like AI
+level: Your Voice, Your AI
+version: 1
+minutes: 15
+language: en-NZ
+pass_mark: 4
+tells_check: true
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: phrases, label: Stock phrases }
+  - { id: patterns, label: Patterns }
+  - { id: formatting, label: Formatting }
+  - { id: tone, label: Tone }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Marisol
+    image:
+      file: assets/v1-marisol.webp
+      alt: A woman in a mustard cardigan smiles thoughtfully at a draft on her laptop, with two lines highlighted.
+      wide: true
+    story: |
+      Marisol is an operations manager. Her team is moving to a new rostering app, so she asks her AI tool for an email about it and sends it with one small change.
+
+      Ten minutes later, Jasper replies to everyone: "Did a robot write this? Also, when does it actually start?"
+    prompt:
+      label: Marisol's prompt
+      text: Write an upbeat email to the team about the new rostering system.
+    reply:
+      label: Marisol's email
+      text: |
+        **Subject: Exciting news: our new rostering system!**
+
+        Hi team,
+
+        I hope this message finds you well!
+
+        In today's fast-paced world, staying organised is more important than ever. That's why I'm thrilled to announce that we're rolling out a new rostering system — a real game-changer for how we plan our weeks.
+
+        It's not just a new tool, it's a whole new way of working. It's faster, smarter and more flexible. Let's delve into the key benefits:
+
+        - **Seamless scheduling:** plan shifts with ease.
+        - **Real-time updates:** stay in the loop, wherever you are.
+        - **Effortless swaps:** swapping shifts has never been easier.
+
+        Rest assured, we'll support you every step of the way on this exciting journey.
+
+        In summary, this change will empower each and every one of us to thrive. Let me know if you have any questions!
+
+        Warm regards,
+        Marisol
+    reflection:
+      question: What made Jasper think a robot wrote it?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **Lots of small things, all at once.** The cheerful opener, the big claims, the "not just X, it's Y" line, the neat list of three, the bold labels and the empty wrap-up. None of these is wrong on its own. Together, they sound like nobody in particular.
+
+        And the email never says when the change starts, which is the one thing the team needed. In this module you'll learn to spot these signs, so your messages sound like you and say what matters.
+
+  # ---------- 2. Spot the tells ----------
+  - template: spot-the-tells
+    title: Spot the tells
+    intro: Here's Marisol's email again. Select each part you think sounds like AI. You'll find out straight away if you're right. There are eight to find, and some of the parts you can select are fine.
+    label: Marisol's email
+    find: 6
+    passage: |
+      {Hi team,}
+
+      {I hope this message finds you well!}
+
+      {In today's fast-paced world}, staying organised is more important than ever. That's why I'm thrilled to announce that we're rolling out a new rostering system — {a real game-changer} for how we plan our weeks.
+
+      {It's not just a new tool, it's a whole new way of working.} It's {faster, smarter and more flexible}. {Let's delve into the key benefits:}
+
+      - **Seamless scheduling:** plan shifts with ease.
+      - **Real-time updates:** stay in the loop, wherever you are.
+      - **Effortless swaps:** swapping shifts has never been easier.
+
+      {Rest assured, we'll support you every step of the way on this exciting journey.}
+
+      {In summary, this change will empower each and every one of us to thrive.} {Let me know if you have any questions!}
+
+      {Warm regards,}
+      Marisol
+    spots:
+      - text: Hi team,
+        tell: false
+        feedback: Normal and friendly. Nothing to change.
+      - text: I hope this message finds you well!
+        tell: true
+        feedback: A stock opener. It fills space before the point.
+      - text: In today's fast-paced world
+        tell: true
+        feedback: A big, vague scene-setter that could start any email about anything.
+      - text: a real game-changer
+        tell: true
+        feedback: Hype words after a dramatic long dash. Real people rarely talk about a roster like this.
+      - text: It's not just a new tool, it's a whole new way of working.
+        tell: true
+        feedback: The "not just X, it's Y" pattern. AI tools use it a lot to make things sound important.
+      - text: faster, smarter and more flexible
+        tell: true
+        feedback: A neat list of three. Three words in a row often means none of them is backed up.
+      - text: "Let's delve into the key benefits:"
+        tell: true
+        feedback: '"Delve" is a well-known AI word. So is a bold label on every bullet point, like the list below it.'
+      - text: Rest assured, we'll support you every step of the way on this exciting journey.
+        tell: true
+        feedback: Stock reassurance. It promises a lot and says nothing specific, like who to ask or when.
+      - text: In summary, this change will empower each and every one of us to thrive.
+        tell: true
+        feedback: An empty wrap-up. It sums up nothing and sounds like a poster.
+      - text: Let me know if you have any questions!
+        tell: false
+        feedback: Fine. It's a common sign-off, but people really do write this.
+      - text: Warm regards,
+        tell: false
+        feedback: That's just Marisol signing off.
+    done_message: "**You found {found} of {total}.** The biggest problem isn't any one phrase. It's that the email never says when the change starts or what the team needs to do."
+    tip: "**Tip:** one tell doesn't prove AI wrote something. People use these phrases too. Use them to improve your own writing, not to accuse others."
+
+  # ---------- 3. Four kinds of tell ----------
+  - template: flip-cards
+    title: Four kinds of tell
+    menu_title: The four kinds
+    intro: Most AI tells fall into four groups. Select each card.
+    cards:
+      - { part: phrases, back: "ready-made lines that fit any message, like \"I hope this finds you well\", \"in today's fast-paced world\", \"delve\", \"seamless\", \"game-changer\" and \"rest assured\"." }
+      - { part: patterns, back: "the same shapes again and again: lists of three, \"it's not X, it's Y\", questions you then answer yourself, and a summary at the end of a short message." }
+      - { part: formatting, back: "more structure than the message needs: lots of long dashes, bold words in every line, headings and bullet points in a three-line email, and emojis as bullet points." }
+      - { part: tone, back: "too keen or too smooth: gushing praise (\"Great question!\"), big claims, constant hedging, and no opinions, details or personality." }
+    tip: "**Tip:** dashes, bullet points and lists of three aren't wrong. It's when they pile up in a short, everyday message that readers notice."
+
+  # ---------- 4. Before and after ----------
+  - template: before-and-after
+    title: Marisol's email, before and after
+    menu_title: Before and after
+    intro: Marisol rewrote the email in about five minutes. Compare the two, then show what changed.
+    before:
+      label: Before (shortened)
+      text: |
+        **Subject: Exciting news: our new rostering system!**
+
+        ==I hope this message finds you well!== ==In today's fast-paced world==, staying organised is more important than ever. We're rolling out a new rostering system — ==a real game-changer==. ==It's not just a new tool, it's a whole new way of working.== ==Let's delve into the key benefits==... ==In summary, this change will empower each and every one of us to thrive.==
+    after:
+      label: After (Marisol's rewrite)
+      text: |
+        **Subject: New rostering app starts next Monday**
+
+        Hi team,
+
+        Quick heads-up: we're switching to the new rostering app next Monday.
+
+        What changes for you:
+
+        - Your shifts will be on your phone, and any changes show up straight away.
+        - You can swap shifts yourself. A manager just needs to approve it.
+
+        There's a 20-minute training session this Thursday at 2 pm in the staff room, or you can join online. The paper roster stops on Friday.
+
+        Honestly, I think this will save us a lot of back-and-forth texts. If anything's confusing, grab me or Jasper.
+
+        Thanks,
+        Marisol
+    changes:
+      items:
+        - "**The point comes first.** The start date is in the subject line and the first sentence."
+        - "**Specific, not shiny.** \"On your phone\" and \"a manager approves it\" replace \"seamless\" and \"real-time\"."
+        - "**Only what's needed.** Two bullet points, no bold labels, no summary."
+        - "**Sounds like a person.** \"Honestly\" and \"grab me or Jasper\" are things Marisol would actually say."
+    tip: "**Tip:** the fix wasn't removing AI. Marisol could have asked her AI tool for a better draft. You'll learn how in V3."
+
+  # ---------- 5. Practice ----------
+  - template: try-it
+    title: Try it with your own AI tool
+    menu_title: Try it
+    intro: Let's see how your own AI tool writes when you give it very little to go on.
+    task: Ask for a short, everyday work message, the kind you'd normally write in two minutes. Copy the prompt, paste it into your AI tool, then check the reply against the list below.
+    fields:
+      - label: Your prompt
+        placeholder: Write a short message to my team about moving our weekly meeting to Thursdays.
+        rows: 2
+    result_label: Your prompt
+    copied_text: Copied. Now paste it into your AI tool.
+    checklist:
+      title: Tick any you spot in the reply
+      items:
+        - A stock opener or sign-off
+        - Hype words, such as "exciting", "seamless" or "game-changer"
+        - A list of three, or "it's not X, it's Y"
+        - More dashes, bold or bullet points than the message needs
+        - A summary at the end of a short message
+        - Missing details you'd actually include
+    privacy: Use a made-up or everyday topic. Don't include names or private details.
+
+  # ---------- 6. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your tells checklist.
+    questions:
+      - question: Delphine's AI draft starts "I hope this email finds you well! In today's busy world...". What's the best fix?
+        options:
+          a: Add an emoji to make it friendlier
+          b: Delete both lines and start with the point of the email
+          c: Swap "busy" for "fast-paced"
+        answer: b
+        feedback: Stock openers delay the point. Start with what the reader needs.
+
+      - type: match
+        question: Match each line to the kind of tell.
+        choice_word: kind
+        choices: [Stock phrase, Pattern, Formatting, Tone]
+        lines:
+          - { text: "\"Let's delve into the details.\"", answer: Stock phrase }
+          - { text: "\"It's not a report, it's a roadmap.\"", answer: Pattern }
+          - { text: "A three-line message with two headings and bold on every line", answer: Formatting }
+          - { text: "\"What a fantastic question! You're absolutely right!\"", answer: Tone }
+        feedback: Knowing the four kinds makes tells easier to spot in your own drafts.
+
+      - question: Eamon thinks a colleague's report was written by AI because it has a list of three. What's true?
+        options:
+          a: He's right, because a list of three proves it was AI
+          b: One tell doesn't prove anything, because people use these too
+          c: He should report it to his manager
+        answer: b
+        feedback: Tells are a guide for improving writing, not proof of anything.
+
+      - question: Why do readers trust messages full of tells less?
+        options:
+          a: Because AI is always wrong
+          b: Because the message sounds like nobody in particular and often misses real details
+          c: Because long dashes are bad grammar
+        answer: b
+        feedback: Readers want to hear from you, with the details that matter to them.
+
+      - question: What made Marisol's rewrite work best?
+        options:
+          a: She stopped using AI completely
+          b: She put the point first and added details only she knew
+          c: She added more bullet points
+        answer: b
+        feedback: The start date, the training time and her own way of talking made it useful and real.
+
+  # ---------- 7. Take away ----------
+  - template: take-away
+    title: Your tells checklist
+    menu_title: Take away
+    intro: Keep this checklist handy. Run any AI draft past it before you send it. It takes about a minute.
+    table:
+      caption: Tells checklist
+      columns: [Look for, Try instead]
+      rows:
+        - label: Stock openers and sign-offs, like "I hope this finds you well" or "rest assured"
+          cells: ["Start with the point. End with a clear next step."]
+        - label: Hype words, like "seamless", "game-changer", "delve" or "empower"
+          cells: ["Say exactly what changes, in plain words."]
+        - label: Patterns, like lists of three or "it's not X, it's Y"
+          cells: ["Keep the one reason that matters most."]
+        - label: Heavy formatting, like lots of dashes, bold, headings or emoji bullets
+          cells: ["Use the least structure the message needs."]
+        - label: A gushing or hedging tone
+          cells: ["Say what you think, kindly and plainly."]
+        - label: Missing details, like dates, names or what to do
+          cells: ["Add the facts only you know."]
+    job_aid:
+      title: Tells checklist
+      intro: Check any AI draft against this list before you send it.
+      footer: "**Remember:** the goal isn't to hide AI. It's to send something that sounds like you and says what matters."
+    next: "**Next module:** V2 Finding your own voice, where you'll work out what your own writing sounds like."

@@ -87,6 +87,74 @@
     });
   });
 
+  /* ---------- Spot the tells ---------- */
+  // Each phrase is a button. Selecting one reveals whether it's a tell, adds it to the "found" list
+  // and reads the feedback out. After three tries the learner can ask to see the ones they missed.
+  document.querySelectorAll('.spot-game').forEach(function (game) {
+    var spots = Array.prototype.slice.call(game.querySelectorAll('.spot'));
+    var total = parseInt(game.dataset.tells, 10);
+    var need = parseInt(game.dataset.need, 10);
+    var word = game.dataset.word;
+    var count = game.querySelector('.spot-count');
+    var live = game.querySelector('.spot-live');
+    var listEl = game.querySelector('.spot-list');
+    var empty = game.querySelector('.spot-empty');
+    var done = game.querySelector('.spot-done');
+    var showBtn = game.querySelector('.spot-show');
+    var tries = 0, found = 0, finished = false;
+
+    function addItem(spot, kind, label) {
+      var li = document.createElement('li');
+      li.className = 'spot-item ' + kind;
+      var name = spot.dataset.name.replace(/[,:;]+$/, '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      li.innerHTML = '<strong>' + label + ': \u201c' + name + '\u201d</strong><br>' + spot.dataset.fb;
+      listEl.appendChild(li);
+      empty.hidden = true;
+    }
+    function mark(spot, kind, label) {
+      spot.setAttribute('aria-pressed', 'true');
+      spot.classList.add(kind);
+      var badge = spot.querySelector('.spot-badge');
+      badge.textContent = label;
+      badge.hidden = false;
+      addItem(spot, kind, label);
+    }
+    function update() {
+      count.textContent = found + ' of ' + total + ' ' + word + 's found';
+      if (finished) done.innerHTML = game.dataset.done.replace('{found}', found).replace('{total}', total);
+      else if (found >= need) finish(false);
+      showBtn.hidden = found >= total || (!finished && tries < 3) || game.classList.contains('all-shown');
+    }
+    function finish(gaveUp) {
+      finished = true;
+      done.hidden = false;
+      done.innerHTML = game.dataset.done.replace('{found}', found).replace('{total}', total);
+      showBtn.hidden = found >= total || game.classList.contains('all-shown');
+      if (gaveUp) done.focus();
+    }
+    spots.forEach(function (spot) {
+      spot.addEventListener('click', function () {
+        if (spot.getAttribute('aria-pressed') === 'true') { live.textContent = ''; live.textContent = spot.querySelector('.spot-badge').textContent + '. ' + spot.dataset.fb.replace(/<[^>]+>/g, ''); return; }
+        tries++;
+        var isTell = spot.dataset.tell === 'yes';
+        if (isTell) found++;
+        mark(spot, isTell ? 'tell' : 'fine', isTell ? 'Tell' : 'Fine');
+        live.textContent = (isTell ? 'Tell. ' : 'This one is fine. ') + spot.dataset.fb.replace(/<[^>]+>/g, '') + ' ' + found + ' of ' + total + ' found.';
+        update();
+      });
+    });
+    showBtn.addEventListener('click', function () {
+      spots.forEach(function (spot) {
+        if (spot.dataset.tell === 'yes' && spot.getAttribute('aria-pressed') !== 'true') mark(spot, 'missed', 'Missed');
+      });
+      showBtn.hidden = true;
+      game.classList.add('all-shown');
+      if (!finished) finish(true);
+      else done.focus();
+      live.textContent = 'All the ' + word + 's are now shown, with feedback, in the list.';
+    });
+  });
+
   /* ---------- Try it ---------- */
   document.querySelectorAll('.screen').forEach(function (screen) {
     var fields = Array.prototype.slice.call(screen.querySelectorAll('textarea[data-try]'));

@@ -71,6 +71,17 @@ async function runQa(buildReport) {
         await flips.nth(k).focus(); await page.keyboard.press('Enter');
         check('Screen ' + (i + 1) + ': card ' + (k + 1) + ' turns over by keyboard', (await flips.nth(k).getAttribute('aria-pressed')) === 'true');
       }
+      const games = scr.locator('.spot-game');
+      for (let k = 0; k < await games.count(); k++) {
+        const game = games.nth(k);
+        const spots = game.locator('.spot');
+        const tells = parseInt(await game.getAttribute('data-tells'), 10);
+        for (let j = 0; j < await spots.count(); j++) { await spots.nth(j).focus(); await page.keyboard.press('Enter'); }
+        const count = await game.locator('.spot-count').textContent();
+        const pressed = await game.locator('.spot[aria-pressed="true"]').count();
+        check('Screen ' + (i + 1) + ': every phrase can be selected by keyboard and gives feedback', pressed === await spots.count() && (await game.locator('.spot-item').count()) === pressed, pressed + ' selected');
+        check('Screen ' + (i + 1) + ': finding every tell is counted and shows the done message', count.indexOf(tells + ' of ' + tells) === 0 && await game.locator('.spot-done').isVisible(), count);
+      }
       const tries = scr.locator('textarea[data-try]');
       if (await tries.count()) {
         for (let k = 0; k < await tries.count(); k++) await tries.nth(k).fill('Sample answer ' + (k + 1));

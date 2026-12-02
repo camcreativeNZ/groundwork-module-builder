@@ -202,3 +202,27 @@ input[type="checkbox"], input[type="radio"] { width: 1.25rem; height: 1.25rem; a
   body, main { background: var(--surface) !important; }
   .cert { box-shadow: none; margin: 2cm auto 0; }
 }
+
+/* ---------- Spot the tells ---------- */
+.spot-game { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.25rem; align-items: start; }
+.spot-game > * { min-width: 0; }
+@media (max-width: 760px) { .spot-game { grid-template-columns: 1fr; } }
+.spot-passage, .spot-side { background: var(--surface); border: var(--card-border); box-shadow: var(--card-shadow); border-radius: var(--radius); padding: 1.1rem 1.2rem; }
+.spot-passage p, .spot-passage ul { margin: 0 0 .8rem; }
+.spot-passage ul { padding-left: 1.3rem; }
+.spot { display: inline; font: inherit; color: inherit; text-align: left; background: transparent; border: 0; border-bottom: 2px dashed var(--ink-soft); border-radius: 3px; padding: 0 .1em; margin: 0; cursor: pointer; line-height: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.spot:hover { background: var(--accent-soft); }
+.spot.tell { background: var(--mark); border-bottom: 2px solid var(--wrong); }
+.spot.fine { background: var(--right-soft); border-bottom: 2px solid var(--right); }
+.spot.missed { background: var(--warn-soft); border-bottom: 2px solid var(--warn); }
+.spot-badge { display: inline-block; margin-left: .35em; padding: 0 .45em; border-radius: 999px; font-family: var(--font-head); font-size: .72rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; vertical-align: .1em; background: var(--surface); border: 1.5px solid currentColor; }
+.spot.tell .spot-badge { color: var(--wrong); } .spot.fine .spot-badge { color: var(--right); } .spot.missed .spot-badge { color: var(--warn); }
+.spot-count { font-family: var(--font-head); font-weight: 800; font-size: 1.15rem; margin: 0 0 .6rem; }
+.spot-list-title { font-size: 1rem; margin: 0 0 .4rem; }
+.spot-list { margin: 0 0 .8rem; padding-left: 1.3rem; display: grid; gap: .5rem; }
+.spot-item { padding-left: .4rem; border-left: 4px solid var(--line); }
+.spot-item.tell { border-left-color: var(--wrong); } .spot-item.fine { border-left-color: var(--right); } .spot-item.missed { border-left-color: var(--warn); }
+.spot-done { margin-bottom: .8rem; }
+.illustration.wide { margin: 0 0 1.25rem; }
+.illustration.wide img { max-width: 100%; aspect-ratio: 21 / 9; object-fit: cover; object-position: center 35%; }
+@media (max-width: 640px) { .illustration.wide img { aspect-ratio: 16 / 9; } }

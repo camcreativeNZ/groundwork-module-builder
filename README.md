@@ -70,6 +70,7 @@ one template:
 | `step-builder` | Builds something up one step per screen, with the prompt so far and Claude's reply. A reply can include an `image:` (for example a chart), with alt text |
 | `before-and-after` | A weak and a strong result side by side, with a "What changed" list to reveal |
 | `try-it` | Guided practice: write a prompt in parts, copy it, open Claude, self-check |
+| `spot-the-tells` | A passage (email, post, message) with selectable phrases. The learner finds the problem ones and gets feedback on each, with a running count and a "show the ones I missed" button |
 | `knowledge-check` | Scored multiple-choice and matching questions with feedback and retries |
 | `take-away` | Job aid table, PDF downloads, the completion message and what's next |
 
@@ -78,6 +79,17 @@ Run `node bin/groundwork.js templates` for the list with every field.
 **Job aid PDFs:** add `job_aid:` to the take-away screen (a title, and optional `intro`,
 `all_together` and `footer`) and the generator makes one-page A4 and US Letter PDFs from the
 table, in the house style, with download buttons. No hand-made PDFs needed.
+
+**Spot the tells:** put `{curly brackets}` round each phrase the learner can select, then list them
+under `spots:` in the same order, each with `tell: true` or `tell: false` and `feedback`. `find:` is how
+many tells unlock the done message (default: all of them).
+
+**Wide pictures:** add `wide: true` to a scenario-hook `image:` to show a painted scene full width above
+the story (it's cropped to a letterbox shape).
+
+**Tells check:** add `tells_check: true` at the top of a module to refuse long dashes and well-known
+AI-sounding words in learner text. Words in "quotation marks" are treated as examples, and the sample
+text learners pick apart (a scenario's reply, the "before" side, a spot-the-tells passage) is skipped.
 
 **Try it fields:** add `in_prompt: false` to a field that shouldn't be part of the copied prompt
 (for example, "what will you call this chat?").
