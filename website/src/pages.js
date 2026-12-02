@@ -338,7 +338,7 @@ function pricing(modules, all) {
   return pageHead('Pricing', 'Simple pricing, per seat, per year',
     'Prices are in US dollars. Buy 1 seat or 499 with no minimum order. Seats renew each year. Buy two or more courses together and get ' + MULTI_DISCOUNT.percent + '% off, and save more with 100 or more learners. Everything runs in your web browser, so you don\'t need a learning management system (LMS).') + `
 <section class="band" style="padding-top:1rem"><div class="wrap">
-  ${foundingOpen() ? '<p class="notice founding" id="founding">Founding-customer offer: ' + FOUNDING.percent + '% off your first year, for our first ' + FOUNDING.customers + ' customers. Ends ' + longDate(FOUNDING.until) + '.</p>' : ''}
+  ${foundingOpen() ? '<p class="notice founding" id="founding">Founding-customer offer: ' + FOUNDING.percent + '% off your first year, for our first ' + FOUNDING.customers + ' customers. Ends ' + longDate(FOUNDING.until) + '. In return, we\'d love a short quote about how it went, with your name and organisation, if you\'re happy to share one.</p>' : ''}
   ${priceCards('', modules.length, 'h2')}
 
   <div class="course-compare" id="courses">
@@ -387,6 +387,11 @@ function pricing(modules, all) {
     <p>Every module of AI for Educators for up to ${schoolPlan.staff} staff at one school, with the same team page, progress reports and certificates. For larger schools or groups of schools, <a href="contact.html">contact us</a>.</p>
     <p class="form-error" id="school-error" role="alert" hidden></p>
     <button class="btn btn-primary" type="button" id="school-buy">Buy a school licence</button>
+  </div>
+  <div class="toolkit-note" id="multi-site" style="margin-top:1rem">
+    <h2 class="h3">Several locations, franchises and groups</h2>
+    <p>Running more than one site? Buy seats for every location in one order, so all your staff count towards the volume discount: ${volumeWords}. You manage everyone from one team page.</p>
+    <p>Franchise groups, business associations and other networks that want to offer Groundwork to their members can <a href="contact.html">talk to us</a>.</p>
   </div>
 </div></section>
 <section class="band alt"><div class="wrap narrow">

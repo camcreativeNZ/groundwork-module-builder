@@ -125,6 +125,12 @@ function home(modules) {
         <p class="eyebrow">Why train your team</p>
         <h2 id="guess-h">Your team is already using AI. Without training, they're guessing.</h2>
       </div>
+      <ul class="fact-strip guess-stats">
+        <li><b>75%</b><span>of knowledge workers use AI at work</span></li>
+        <li><b>78%</b><span>of those AI users bring their own AI tools</span></li>
+        <li><b>39%</b><span>of AI users have had AI training from their employer</span></li>
+      </ul>
+      <p class="small-note stat-source">Source: <a href="https://blogs.microsoft.com/blog/2024/05/08/microsoft-and-linkedin-release-the-2024-work-trend-index-on-the-state-of-ai-at-work/">Microsoft and LinkedIn, 2024 Work Trend Index</a>, a survey of 31,000 people in 31 countries.</p>
       <ul class="guessing">
         <li><h3>Vague requests, patchy results</h3><p>People type a one-line request, get a bland answer and decide AI isn't much use.</p></li>
         <li><h3>Data in the wrong place</h3><p>Customer details and confidential files get pasted into whatever tool is handy.</p></li>
