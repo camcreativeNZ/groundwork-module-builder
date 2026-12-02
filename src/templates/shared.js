@@ -51,7 +51,7 @@ function renderBlocks(list) {
 
 // Images: alt text is required. SVGs are placed inline so they follow light and dark mode.
 const imageSchema = custom(function (img, p, ctx) {
-  check({ file: 'file', 'alt?': 'text', 'decorative?': 'bool' }, img, p, ctx);
+  check({ file: 'file', 'alt?': 'text', 'decorative?': 'bool', 'wide?': 'bool' }, img, p, ctx);
   if (!img || typeof img !== 'object') return;
   if (!img.decorative && isBlank(img.alt)) ctx.error(p, 'alt text is missing. Add "alt:" describing the image for screen reader users, or "decorative: true" if it\'s purely decoration.');
   if (typeof img.file === 'string') {

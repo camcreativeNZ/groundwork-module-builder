@@ -14,6 +14,40 @@ function partsMap(parts) {
   return map;
 }
 
+// The "tells check" (turn on with tells_check: true). Flags long dashes and well-known AI-sounding words
+// in learner text. Words inside "quotation marks" are fine (they're examples), and so is the sample text
+// learners are meant to pick apart: a scenario's AI reply, the "before" side of a before-and-after, and a
+// spot-the-tells passage.
+const TELL_WORDS = [
+  /\bdelv(e|es|ed|ing)\b/i, /\bseamless(ly)?\b/i, /\bgame[- ]changer\b/i, /\btapestry\b/i, /\btestament to\b/i,
+  /\bembark(s|ed|ing)? on\b/i, /\bunlock (the|your) (full )?potential\b/i, /\bin today's (fast-paced|busy|digital) world\b/i,
+  /\brest assured\b/i, /\bhope this (email|message|note) finds you well\b/i, /\bempower(s|ed|ing)?\b/i, /\bin (summary|conclusion),/i
+];
+const SAMPLE_FIELDS = { 'scenario-hook': [['reply', 'text']], 'before-and-after': [['before', 'text']], 'spot-the-tells': [['passage'], ['spots', '*', 'text']] };
+function isSample(template, rest) {
+  return (SAMPLE_FIELDS[template] || []).some(function (f) {
+    return f.length === rest.length && f.every(function (k, i) { return k === '*' || k === rest[i]; });
+  });
+}
+function checkTells(m, y) {
+  const visit = function (v, p, template) {
+    if (typeof v === 'string') {
+      if (isSample(template, p.slice(2))) return;
+      if (/[\u2014\u2013]/.test(v)) y.error(p, 'this has a long dash (\u2014 or \u2013). This course teaches that lots of dashes sound like AI, so use a comma, full stop or brackets instead.');
+      const outsideQuotes = v.replace(/"[^"]*"|\u201c[^\u201d]*\u201d/g, ' ');
+      TELL_WORDS.forEach(function (re) {
+        const hit = outsideQuotes.match(re);
+        if (hit) y.error(p, '"' + hit[0] + '" is a well-known AI-sounding phrase. Reword it, or put it in "quotation marks" if it\'s an example.');
+      });
+      return;
+    }
+    if (Array.isArray(v)) v.forEach(function (x, i) { visit(x, p.concat(i), template); });
+    else if (v && typeof v === 'object') Object.keys(v).forEach(function (k) { visit(v[k], p.concat(k), template); });
+  };
+  (Array.isArray(m.screens) ? m.screens : []).forEach(function (s, i) { if (s) visit(s, ['screens', i], s.template); });
+  ['title'].forEach(function (k) { if (typeof m[k] === 'string') visit(m[k], [k], null); });
+}
+
 function validateModule(file) {
   const y = loadYaml(file);
   if (!y.data) return { file, problems: y.problems, ok: false };
@@ -41,8 +75,11 @@ function validateModule(file) {
     'parts?': list({ id: 'text', label: 'text' }, { min: 1, max: 4 }),
     // For courses that aren't about one product: how to name the AI tool, and where (if anywhere) "Open" links go.
     'tool?': { name: 'text', 'reply_label?': 'text', 'open_url?': 'url', 'open_label?': 'text' },
+    // Courses that teach people to spot AI-sounding writing must not use it themselves.
+    'tells_check?': 'bool',
     screens: list(screen, { min: 1 })
   }, m, [], ctx);
+  if (m.tells_check === true) checkTells(m, y);
 
   // Rules that look across the whole module.
   if (Array.isArray(m.parts)) {

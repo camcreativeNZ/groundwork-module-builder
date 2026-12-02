@@ -6,6 +6,7 @@ const list = [
   require('./step-builder'),
   require('./before-and-after'),
   require('./try-it'),
+  require('./spot-the-tells'),
   require('./knowledge-check'),
   require('./take-away'),
   require('./certificate')
