@@ -93,6 +93,24 @@ async function runQa(buildReport) {
         const lines = ((await box.locator('.tot-summary').textContent()) || '').split('\n').filter(function (l) { return /^- /.test(l); });
         check('Screen ' + (i + 1) + ': every this-or-that pair can be chosen by keyboard and the summary lists each choice', await box.locator('.tot-result').isVisible() && lines.length === total, lines.length + ' of ' + total + ' lines');
       }
+      const chats = scr.locator('.chat');
+      for (let k = 0; k < await chats.count(); k++) {
+        const chat = chats.nth(k);
+        const total = parseInt(await chat.getAttribute('data-total'), 10);
+        let weakOk = true;
+        for (let j = 0; j < total; j++) {
+          const step = chat.locator('.chat-step:not([hidden])');
+          const weak = step.locator('.chat-choice[data-best="no"]');
+          for (let w = 0; w < await weak.count(); w++) {
+            await weak.nth(w).focus(); await page.keyboard.press('Enter');
+            if (!(await step.locator('.chat-try').isVisible()) || !(await step.locator('.chat-try .chat-note').count())) weakOk = false;
+          }
+          await step.locator('.chat-choice[data-best="yes"]').focus(); await page.keyboard.press('Enter');
+        }
+        const turns = await chat.locator('.chat-turn').count();
+        check('Screen ' + (i + 1) + ': every chat choice can be chosen by keyboard, weaker ones show a reply and coach note', weakOk);
+        check('Screen ' + (i + 1) + ': the best choices complete the chat and show the done message', turns === total && await chat.locator('.chat-done').isVisible(), turns + ' of ' + total + ' steps');
+      }
       const tries = scr.locator('textarea[data-try]');
       if (await tries.count()) {
         for (let k = 0; k < await tries.count(); k++) await tries.nth(k).fill('Sample answer ' + (k + 1));

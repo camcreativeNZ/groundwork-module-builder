@@ -23,7 +23,8 @@ const TELL_WORDS = [
   /\bembark(s|ed|ing)? on\b/i, /\bunlock (the|your) (full )?potential\b/i, /\bin today's (fast-paced|busy|digital) world\b/i,
   /\brest assured\b/i, /\bhope this (email|message|note) finds you well\b/i, /\bempower(s|ed|ing)?\b/i, /\bin (summary|conclusion),/i
 ];
-const SAMPLE_FIELDS = { 'scenario-hook': [['reply', 'text']], 'before-and-after': [['before', 'text']], 'spot-the-tells': [['passage'], ['spots', '*', 'text']] };
+const SAMPLE_FIELDS = { 'scenario-hook': [['reply', 'text']], 'before-and-after': [['before', 'text']], 'spot-the-tells': [['passage'], ['spots', '*', 'text']],
+  'chat-sim': [['start', '*', 'ai'], ['steps', '*', 'choices', '*', 'reply']] };
 function isSample(template, rest) {
   return (SAMPLE_FIELDS[template] || []).some(function (f) {
     return f.length === rest.length && f.every(function (k, i) { return k === '*' || k === rest[i]; });
