@@ -210,6 +210,65 @@
     });
   });
 
+  /* ---------- Chat simulation ---------- */
+  // The best choice adds the message, the reply and a coach note to the chat, then shows the next step.
+  // A weaker choice shows what would have happened in a panel, and the learner picks again.
+  document.querySelectorAll('.chat').forEach(function (chat) {
+    var log = chat.querySelector('.chat-log');
+    var steps = Array.prototype.slice.call(chat.querySelectorAll('.chat-step'));
+    var done = chat.querySelector('.chat-done');
+    var live = chat.querySelector('.chat-live');
+    function out(step, k) { return step.querySelector('.chat-out[data-k="' + k + '"]'); }
+    function showStep(i) {
+      steps.forEach(function (s, n) { s.hidden = n !== i; });
+      done.hidden = true;
+    }
+    steps.forEach(function (step, i) {
+      var tryBox = step.querySelector('.chat-try');
+      step.querySelectorAll('.chat-choice').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var o = out(step, btn.dataset.k);
+          if (btn.dataset.best === 'yes') {
+            var turn = document.createElement('div');
+            turn.className = 'chat-turn';
+            turn.tabIndex = -1;
+            turn.innerHTML = o.innerHTML;
+            log.appendChild(turn);
+            tryBox.hidden = true;
+            if (i < steps.length - 1) {
+              showStep(i + 1);
+              live.textContent = 'Message sent and reply added. Step ' + (i + 2) + ' of ' + steps.length + ' is below.';
+            } else {
+              steps.forEach(function (s) { s.hidden = true; });
+              done.hidden = false;
+              live.textContent = 'Message sent and reply added. That\'s the end of the chat.';
+            }
+            turn.focus();
+            return;
+          }
+          btn.classList.add('tried');
+          btn.querySelector('.chat-tried').hidden = false;
+          tryBox.querySelector('.chat-try-body').innerHTML = o.innerHTML;
+          tryBox.hidden = false;
+          tryBox.focus();
+          live.textContent = 'That one doesn\'t help much. The reply and a coach note are shown.';
+        });
+      });
+      step.querySelector('.chat-again').addEventListener('click', function () {
+        tryBox.hidden = true;
+        step.querySelector('legend').focus();
+      });
+    });
+    chat.querySelector('.chat-restart').addEventListener('click', function () {
+      chat.querySelectorAll('.chat-turn').forEach(function (t) { t.remove(); });
+      chat.querySelectorAll('.chat-choice').forEach(function (b) { b.classList.remove('tried'); b.querySelector('.chat-tried').hidden = true; });
+      chat.querySelectorAll('.chat-try').forEach(function (t) { t.hidden = true; });
+      showStep(0);
+      steps[0].querySelector('legend').focus();
+      live.textContent = 'Chat cleared. Step 1 of ' + steps.length + '.';
+    });
+  });
+
   /* ---------- Try it ---------- */
   document.querySelectorAll('.screen').forEach(function (screen) {
     var fields = Array.prototype.slice.call(screen.querySelectorAll('textarea[data-try]'));

@@ -8,6 +8,7 @@ const list = [
   require('./try-it'),
   require('./spot-the-tells'),
   require('./this-or-that'),
+  require('./chat-sim'),
   require('./knowledge-check'),
   require('./take-away'),
   require('./certificate')

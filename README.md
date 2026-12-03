@@ -72,6 +72,7 @@ one template:
 | `try-it` | Guided practice: write a prompt in parts, copy it, open Claude, self-check |
 | `spot-the-tells` | A passage (email, post, message) with selectable phrases. The learner finds the problem ones and gets feedback on each, with a running count and a "show the ones I missed" button |
 | `this-or-that` | Quick pairs of lines: the learner picks the one that sounds more like them, then copies a summary of their choices grouped by part. Not marked |
+| `chat-sim` | A pretend chat with an AI tool. At each step the learner picks what the character sends next; the best choice moves the chat on, a weaker one shows the reply it would get and a coach note. Not marked |
 | `knowledge-check` | Scored multiple-choice and matching questions with feedback and retries |
 | `take-away` | Job aid table, PDF downloads, the completion message and what's next |
 
@@ -85,12 +86,17 @@ table, in the house style, with download buttons. No hand-made PDFs needed.
 under `spots:` in the same order, each with `tell: true` or `tell: false` and `feedback`. `find:` is how
 many tells unlock the done message (default: all of them).
 
+**Chat simulation:** `who:` is the character's name. `start:` lists messages already in the chat, each
+`- me: ...` (the character) or `- ai: ...` (the AI tool). Each of the `steps:` has a `question:` and two to
+four `choices:`, each with `text` (what the character sends), `reply` (what comes back) and `note` (the
+coach note). Exactly one choice per step has `best: true`.
+
 **Wide pictures:** add `wide: true` to a scenario-hook `image:` to show a painted scene full width above
 the story (it's cropped to a letterbox shape).
 
 **Tells check:** add `tells_check: true` at the top of a module to refuse long dashes and well-known
 AI-sounding words in learner text. Words in "quotation marks" are treated as examples, and the sample
-text learners pick apart (a scenario's reply, the "before" side, a spot-the-tells passage) is skipped.
+text learners pick apart (a scenario's reply, the "before" side, a spot-the-tells passage, the AI replies in a chat simulation) is skipped.
 
 **Try it fields:** add `in_prompt: false` to a field that shouldn't be part of the copied prompt
 (for example, "what will you call this chat?").

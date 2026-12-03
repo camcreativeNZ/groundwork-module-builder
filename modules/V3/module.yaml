@@ -1,0 +1,293 @@
+# Groundwork module file
+# Text formatting you can use anywhere: **bold**, *italic*, ==highlight==
+# Leave a blank line between paragraphs. Start lines with "1. " or "- " for lists.
+# Course: Your Voice, Your AI (tool-neutral, sold on its own). No product names, logos or screenshots,
+# and no names of any tool's settings or features.
+# tells_check is on: learner text must not use long dashes or AI-sounding words, except in the samples
+# learners pick apart (the AI replies on screens 1 and 3, and the "before" text).
+# Storyboard (approved by Cam, 3 December 2026): https://claude.ai/artifact/FA9C9DjKe45GeEju6rzzab
+
+id: V3
+title: Teaching your AI your voice
+level: Your Voice, Your AI
+version: 1
+minutes: 18
+language: en-NZ
+pass_mark: 4
+tells_check: true
+
+tool:
+  name: your AI tool
+  reply_label: AI assistant's reply
+
+parts:
+  - { id: describe, label: Describe }
+  - { id: show, label: Show }
+  - { id: save, label: Save }
+  - { id: test, label: Test }
+
+screens:
+
+  # ---------- 1. Hook ----------
+  - template: scenario-hook
+    title: Meet Maeve
+    image:
+      file: assets/v3-maeve.webp
+      alt: An older woman with short grey hair and glasses, at a desk piled with children's books and thank-you cards, smiles as she types on her laptop.
+      wide: true
+    story: |
+      Maeve runs fundraising for a small charity that funds after-school reading clubs. Every week she sends about thirty thank-you emails to donors.
+
+      She worked out her voice in V2: short, warm, specific, a bit of fun. But every time she opens a new chat, her AI tool forgets all of it. She pastes in a few rules when she remembers. Most weeks she doesn't, and she spends longer fixing drafts than writing them.
+    prompt:
+      label: Maeve's prompt
+      text: Write a thank-you email to a donor who gave $50 to our reading clubs.
+    reply:
+      label: AI assistant's reply
+      text: |
+        Dear Valued Supporter,
+
+        On behalf of everyone at our organisation, we extend our heartfelt gratitude for your generous contribution. Your kindness makes a profound difference in the lives of young learners, empowering them to unlock a lifelong love of reading.
+
+        With deepest appreciation, The Team
+    reflection:
+      question: Maeve knows her voice. Why does her AI tool keep forgetting it, and what could she do?
+      hint: Write a quick thought. This isn't marked or saved.
+      answer: |
+        **Her voice lives in her head, not where the tool can see it.** Most AI tools start each new chat fresh, unless you give them instructions to keep.
+
+        Maeve needs a voice guide: her rules, plus a couple of real examples, saved somewhere her tool uses in every chat (or kept ready to paste). In this module you'll build one and test it.
+
+  # ---------- 2. Four parts ----------
+  - template: flip-cards
+    title: Four parts of a voice guide
+    menu_title: The four parts
+    intro: A good voice guide has four parts. Select each card.
+    cards:
+      - { part: describe, back: "your voice as short rules. Words to use and avoid, sentence length, how warm or formal you are, how you start and end. Your V2 notes are the starting point." }
+      - { part: show, back: "two or three short pieces you wrote yourself, with a line that says \"match the style, not the content\". Examples teach what rules can't." }
+      - { part: save, back: "put the guide where your AI tool can use it in every chat. Many tools have a place for instructions that apply to all chats. If yours doesn't, keep it in a document you paste in at the start." }
+      - { part: test, back: "try it on a real task, see what's still off, and add a rule or a better example. Guides get better after a few rounds." }
+    tip: "**Tip:** keep it short. A one-page guide that the tool follows beats a three-page guide it half follows."
+
+  # ---------- 3. Chat simulation ----------
+  - template: chat-sim
+    title: Maeve's chat
+    intro: Help Maeve fix her draft. At each step, choose what she sends next and see how the reply changes. If a choice doesn't help, you'll see why and can pick again.
+    who: Maeve
+    ai_label: AI assistant
+    start:
+      - me: Write a thank-you email to a donor who gave $50 to our reading clubs.
+      - ai: |
+          Dear Valued Supporter,
+
+          On behalf of everyone at our organisation, we extend our heartfelt gratitude for your generous contribution. Your kindness makes a profound difference in the lives of young learners...
+    steps:
+      - question: What should Maeve send next?
+        choices:
+          - text: Make it more personal.
+            reply: |
+              Dear Valued Supporter,
+
+              We are truly touched by your heartfelt generosity. Each and every child we serve...
+            note: Vague asks get vague changes. It added more feeling, not more Maeve.
+          - text: Make it shorter.
+            reply: |
+              Dear Valued Supporter,
+
+              Thank you for your generous gift. It makes a real difference.
+
+              With gratitude, The Team
+            note: Shorter, but still nobody's voice.
+          - text: "Follow these rules: start with \"Hi\" and their name. Three to five short sentences. Say exactly what the money does. A little fun is fine. Never use \"valued\", \"heartfelt\" or \"profound\". Sign off \"Maeve\"."
+            reply: |
+              Hi there,
+
+              Thank you so much for your $50 gift! It will help children in our reading clubs discover the joy of books. We couldn't do it without you.
+
+              Maeve
+            note: Much better. The rules fixed the words and the length. It's still a bit plain, because rules can't show what Maeve sounds like.
+            best: true
+      - question: Rules are in. What next?
+        choices:
+          - text: Make it warmer and more fun!
+            reply: |
+              Hi there!!!
+
+              WOW, thank you SO much!!! You are an absolute superstar...
+            note: "\"More fun\" with no example overshoots."
+          - text: "Here are two thank-you emails I wrote last month. Match the style, not the content. *(She pastes in her emails to Gideon and Ruby.)*"
+            reply: |
+              Hi there,
+
+              Thank you! Your $50 is going straight onto the bookshelf, and the kids will be thrilled. New books get fought over every Tuesday.
+
+              Maeve
+            note: "Now it sounds like her. The samples showed her short lines and light humour. \"Not the content\" stopped it copying her old emails."
+            best: true
+      - question: Nearly there. What's missing?
+        choices:
+          - text: Add some facts about how reading helps children.
+            reply: |
+              ...Studies show children who read 20 minutes a day hear 1.8 million more words a year...
+            note: The tool may invent or misquote figures. Only add facts you can check.
+          - text: Her name is Mrs Alvarez. Add that $50 buys five new books for the Tuesday club, and that I'll send a photo of the shelf.
+            reply: |
+              Hi Mrs Alvarez,
+
+              Thank you! Your $50 buys five new books for our Tuesday reading club, and honestly, the kids go wild for new books. Someone always sniffs the pages.
+
+              I'll send you a photo of the shelf once they arrive.
+
+              Maeve
+            note: That's Maeve. Her voice came from the rules and samples. The facts came from her.
+            best: true
+    done_message: Three messages, and the draft sounds like Maeve. Next, she saves her rules and samples as a voice guide, so she never has to type them again.
+
+  # ---------- 4. Before and after ----------
+  - template: before-and-after
+    title: From voice notes to voice guide
+    menu_title: Before and after
+    intro: Here are Maeve's notes from V2, and the voice guide she made from them. The guide is what she saves.
+    before:
+      label: Voice notes
+      text: Short and warm. Says what the money does. Bit of fun. First names. No big words.
+    after:
+      label: Voice guide
+      text: |
+        **Voice guide for Maeve: donor emails.** Use this for every email I ask you to write, unless I say otherwise.
+
+        - Start with "Hi" and the person's name.
+        - Three to five short sentences. One-line paragraphs are fine.
+        - Say exactly what the money or help does, with a number.
+        - A little fun is good. One light joke at most.
+        - Never use: "valued", "heartfelt", "profound", "journey", "each and every", "empower".
+        - Sign off "Maeve".
+
+        **Examples. Match the style, not the content:**
+
+        1. "Hi Gideon, you legend. Your books arrived today and three were borrowed before lunch. Thank you! Maeve"
+        2. "Hi Ruby, thanks so much for the $20. That's our crayon budget sorted for the term, and the walls are grateful. Maeve"
+
+        **For businesses and funders:** a little more formal, no jokes, sign off with my full name and role.
+    changes:
+      items:
+        - "**A clear first line.** It says when to use the guide."
+        - "**Rules you could check.** \"Three to five sentences\" and a \"never use\" list, instead of \"short and warm\"."
+        - "**Two real examples.** They show the humour and rhythm the rules can't."
+        - "**A second reader.** One line covers when to change the voice."
+    tip: "**Tip:** start from your V2 voice notes. Turn each note into a rule you could check."
+
+  # ---------- 5. Practice ----------
+  - template: try-it
+    title: "Try it: build and save your voice guide"
+    menu_title: Try it
+    intro: Use your voice notes from V2 to build your own guide. Fill in the boxes, copy the guide, then save it and test it.
+    fields:
+      - part: describe
+        label: When to use it
+        placeholder: Voice guide for [your name]. Use this for everything you write for me, unless I say otherwise.
+        rows: 2
+      - part: describe
+        label: My rules
+        placeholder: Start with "Hi" and a first name. Answer first. No more than five sentences...
+        rows: 4
+      - part: describe
+        label: Never use
+        placeholder: "Never use: [words and phrases you'd never say]"
+        rows: 2
+      - part: show
+        label: Example 1
+        placeholder: "Examples. Match the style, not the content: [a short message you wrote, with names removed]"
+        rows: 4
+      - part: show
+        label: Example 2
+        placeholder: "[another short message you wrote]"
+        rows: 4
+      - label: Other readers
+        placeholder: "For [customers, senior leaders...]: [what changes]"
+        rows: 2
+    result_label: Your voice guide
+    copy_label: Copy my guide
+    copied_text: Copied. Now save it in your AI tool, or in a document you can paste from.
+    checklist:
+      title: Save it and test it
+      items:
+        - I saved it where my AI tool keeps instructions for every chat (look for words like "instructions", "personalise" or "settings"), or in a document I can paste from
+        - I opened a new chat and asked for a real piece of writing
+        - I checked the reply against the tells from V1
+        - I added a rule or a better example for anything still off
+    privacy: Remove names and private details from your examples. Your guide is saved in your AI tool, so don't put anything in it you wouldn't want stored there.
+
+  # ---------- 6. Knowledge check ----------
+  - template: knowledge-check
+    title: Check your learning
+    pass_message: Well done, you've passed. Select Next for your voice guide template.
+    questions:
+      - question: Saul gives his AI tool his voice notes, then pastes in a long report as an example. The replies copy facts from the report. What should he add?
+        options:
+          a: More examples from the same report
+          b: "\"Match the style of these examples, not the content.\""
+          c: Nothing, it will sort itself out
+        answer: b
+        feedback: Say what the examples are for. Otherwise the AI tool may borrow their content too.
+
+      - type: match
+        question: Match each step to the part of a voice guide it belongs to.
+        choice_word: part
+        choices: [Describe, Show, Save, Test]
+        lines:
+          - { text: "\"I keep messages under five sentences.\"", answer: Describe }
+          - { text: "\"Here are two emails I wrote that worked well.\"", answer: Show }
+          - { text: "\"I keep my guide where my AI tool uses it in every chat.\"", answer: Save }
+          - { text: "\"I asked for a reply to a tricky email and checked it against my notes.\"", answer: Test }
+        feedback: A guide that's described, shown, saved and tested is one you can rely on.
+
+      - question: Nell's voice guide says "be friendly". What would make it more useful?
+        options:
+          a: "\"Be very friendly\""
+          b: "\"Start with 'Hi' and a first name. Say thanks in the first line.\""
+          c: "\"Be friendly, but professional\""
+        answer: b
+        feedback: Specific habits are things an AI tool can follow and you can check.
+
+      - question: Harriet's voice guide works well for her team, but replies to the board sound too casual. What should she do?
+        options:
+          a: Delete the guide and start again
+          b: Add a short section for senior readers, and say which one to use
+          c: Stop using AI for board emails
+        answer: b
+        feedback: One guide can hold notes for different readers.
+
+      - question: Josiah has finished his voice guide. What's the best next step?
+        options:
+          a: Test it on a real, tricky message and fix anything that doesn't sound like him
+          b: Share it with the whole company straight away
+          c: Never change it again
+        answer: a
+        feedback: Testing shows the gaps. A voice guide gets better each time you adjust it.
+
+  # ---------- 7. Take away ----------
+  - template: take-away
+    title: Your voice guide
+    menu_title: Take away
+    intro: Here's a simple layout for a voice guide, with Maeve's as an example. Download the template, fill it in from your voice notes, and test it this week.
+    table:
+      caption: Voice guide
+      columns: [Section, What to write, Maeve's example]
+      rows:
+        - label: When to use it
+          cells: ["Who you're writing to, and what for", "Thank-you emails and updates to supporters"]
+        - label: My rules
+          cells: ["Three or four habits for each part of your voice, from your V2 notes", "First names. Thanks in the first line. Three to five short sentences. Sign off \"Maeve\"."]
+        - label: Never use
+          cells: ["Words and phrases that aren't you", "\"Valued supporter\", \"generous contribution\", \"do not hesitate\""]
+        - label: Examples
+          cells: ["Two short messages you wrote yourself, names removed, with \"match the style, not the content\"", "Her emails to Gideon and Ruby"]
+        - label: Other readers
+          cells: ["What changes for a different audience", "Businesses and funders: more formal, no jokes, full name and role"]
+    job_aid:
+      title: Voice guide template
+      intro: Fill in each section, then paste the guide in before you ask, or save it where your AI tool keeps instructions for every chat.
+      footer: "**Remember:** test your guide on a real message, then fix what doesn't sound like you."
+    next: "**Next module:** V4 Editing out the tells, fast, where you'll learn a quick way to check and fix any AI draft before you send it."
